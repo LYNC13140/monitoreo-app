@@ -1,0 +1,612 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Luz, clima y contingencias · Guayas</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" onerror="this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';s.onload=function(){window._lfOK&&window._lfOK()};document.head.appendChild(s)"></script>
+<style>
+:root{--bg:#0a1020;--card:#131f35;--line:#273a59;--tx:#eaf1ff;--mu:#9badca;--ok:#30a46c;--bad:#e5484d;--warn:#f5a524;--agua:#4f8cff;--lila:#a78bfa;--pri:#2f6fd6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,Segoe UI,Arial,sans-serif;font-size:15px}
+header{position:sticky;top:0;z-index:1000;background:#0d1730;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;flex:1;min-width:200px}a{color:#9cc2ff}
+main{max-width:1250px;margin:0 auto;padding:14px 16px 60px}
+input,select{background:#0b1427;color:#fff;border:1px solid #3d5170;border-radius:9px;padding:10px 12px;font-size:15px}
+button{background:#22324f;color:#fff;border:1px solid #3d5170;border-radius:9px;padding:9px 12px;font-size:14px;cursor:pointer}
+button.pri{background:var(--pri);border-color:var(--pri)}
+.kpis{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}.kpi b{display:block;font-size:26px}.kpi small{color:var(--mu)}.kpi.on{outline:2px solid #fff}
+.grid{display:grid;grid-template-columns:3fr 1fr;gap:12px;margin-bottom:14px}
+#mapa{height:62vh;min-height:380px;border-radius:14px;border:1px solid var(--line)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.panel h3{margin:0 0 8px;font-size:15px}.ley div{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px}
+.pt{width:14px;height:14px;border-radius:50%;display:inline-block;border:2px solid #fff3}
+.capas label{display:flex;gap:6px;align-items:center;font-size:13px;margin:4px 0;cursor:pointer}
+.bar{height:8px;border-radius:4px;background:#22324f;overflow:hidden;margin-top:2px}.bar i{display:block;height:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;border-left:6px solid var(--line)}
+.card.k{border-left-color:var(--bad)}.card.l{border-left-color:var(--warn)}.card.i{border-left-color:var(--agua)}.card.c{border-left-color:var(--lila)}.card.v{border-left-color:var(--ok)}
+.muted{color:var(--mu);font-size:13px}.chip{display:inline-block;border-radius:20px;padding:3px 10px;font-size:13px;margin:2px 4px 2px 0;background:#22324f}
+.box{margin-top:8px;padding:8px 10px;border-radius:10px;font-size:14px}.box.k{background:#e5484d22;border:1px solid #e5484d77}.box.c{background:#a78bfa1a;border:1px solid #a78bfa66}
+.ct{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.leaflet-popup-content{font-size:13px;line-height:1.4}
+.modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:16px;z-index:2000}.modal .card{max-width:380px;width:100%}.modal input{width:100%;margin:6px 0}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr}#mapa{height:55vh}}
+@media(max-width:480px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.gcant{grid-template-columns:1fr!important}}
+@media(max-width:700px){#gmap{height:520px!important}#gHora{top:58px!important;font-size:12px}#gLey{font-size:10px;bottom:18px!important}#gDet{max-height:none!important}}
+.gesc{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;transform:translate(-9px,-11px);cursor:pointer}
+.gesc .ic{font-size:17px;filter:drop-shadow(0 0 2px #000)}.gesc .tx{background:#0b1730e6;border:1px solid var(--c);color:#eaf1ff;border-radius:6px;padding:1px 5px;font-size:11px;font-weight:600}
+.gesc.nov .tx{background:var(--c);color:#0b1730;font-weight:800}.gesc.nov .ic{background:var(--c);border-radius:50%;padding:1px 2px;box-shadow:0 0 0 2px #0b1730}.gesc.sel .tx{outline:2px solid #fff;font-size:13px}.gesc.sel .ic{font-size:24px}
+.gcan{transform:translate(-50%,-50%);white-space:nowrap;color:#fff;font-size:11px;font-weight:700;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}.gcan b{color:#ffd400}
+.gpar{transform:translate(-50%,-50%);white-space:nowrap;text-align:center;background:#13254ae8;border:2px solid #7fd3ff;border-radius:10px;padding:3px 8px;font-size:12px;color:#fff;cursor:pointer;box-shadow:0 2px 8px #0008}
+.gpar.nov{border-color:#ffd400;background:#3a2f06e8}
+.gfila{display:flex;justify-content:space-between;gap:8px;padding:7px 4px;border-bottom:1px solid #8883;cursor:pointer;font-size:14px}.gfila:hover{background:#22324f}
+.gclima{margin-top:8px;padding:8px 10px;border-radius:10px;background:#2f6fd618;border:1px solid #2f6fd677;font-size:14px;display:grid;gap:3px}
+.gkp{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:16px;font-weight:700}
+#gBread a{color:#9cc2ff;text-decoration:none}#gBread a:hover{text-decoration:underline}
+
+/* 🚨 incidencias: punto que titila en el mapa + panel */
+.inc-dot{width:22px;height:22px;border-radius:50%;background:#ff2d2d;border:3px solid #fff;box-shadow:0 0 0 0 rgba(255,45,45,.8);animation:incPulso 1s infinite}
+.inc-dot.i{background:#2f8cff;box-shadow:0 0 0 0 rgba(47,140,255,.8);animation-name:incPulsoA}
+@keyframes incPulso{0%{box-shadow:0 0 0 0 rgba(255,45,45,.85);opacity:1}50%{opacity:.35}70%{box-shadow:0 0 0 18px rgba(255,45,45,0)}100%{box-shadow:0 0 0 0 rgba(255,45,45,0);opacity:1}}
+@keyframes incPulsoA{0%{box-shadow:0 0 0 0 rgba(47,140,255,.85);opacity:1}50%{opacity:.35}70%{box-shadow:0 0 0 18px rgba(47,140,255,0)}100%{box-shadow:0 0 0 0 rgba(47,140,255,0);opacity:1}}
+.inc-gira{display:inline-block;animation:incGira 1.6s linear infinite}@keyframes incGira{to{transform:rotate(360deg)}}
+.inc-luz{display:inline-block;animation:incBlink .8s steps(2,start) infinite}@keyframes incBlink{to{visibility:hidden}}
+#incid .it{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid #8883}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"><style id="tema2026">/* ===================== ✨ TEMA 2026 «futurista» — SOLO aspecto (colores, bordes, botones, letras). No cambia nada de cómo funciona. */
+:root{--t-bg:#050a17;--t-bg2:#0a1430;--t-glass:rgba(17,29,54,.72);--t-glass2:rgba(23,38,70,.78);--t-line:rgba(120,170,255,.16);--t-line2:rgba(120,170,255,.32);
+ --t-cyan:#22d3ee;--t-blue:#3b82f6;--t-vio:#8b5cf6;--t-tx:#e9f1ff;--t-mu:#93a8cc;--t-grad:linear-gradient(135deg,#3b82f6 0%,#22d3ee 100%);--t-grad2:linear-gradient(135deg,#6d5dfc 0%,#3b82f6 55%,#22d3ee 100%);
+ --t-glow:0 0 0 1px rgba(34,211,238,.35),0 8px 30px -8px rgba(34,211,238,.45);--t-sh:0 10px 30px -12px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.04);
+ --t-font:'Inter','Segoe UI',system-ui,-apple-system,Arial,sans-serif;--t-head:'Space Grotesk','Inter','Segoe UI',system-ui,sans-serif}
+html{background:var(--t-bg)}
+body{font-family:var(--t-font)!important;color:var(--t-tx);background:
+ radial-gradient(1100px 600px at 8% -10%,rgba(59,130,246,.20),transparent 60%),
+ radial-gradient(900px 520px at 100% 0%,rgba(139,92,246,.16),transparent 60%),
+ radial-gradient(800px 600px at 50% 120%,rgba(34,211,238,.10),transparent 60%),
+ linear-gradient(rgba(120,170,255,.035) 1px,transparent 1px) 0 0/40px 40px,
+ linear-gradient(90deg,rgba(120,170,255,.035) 1px,transparent 1px) 0 0/40px 40px,
+ var(--t-bg)!important;background-attachment:fixed!important;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(34,211,238,.35);color:#fff}
+h1,h2,h3,.brand{font-family:var(--t-head);letter-spacing:.2px}
+h1{color:#f3f8ff;text-shadow:0 0 24px rgba(34,211,238,.35),0 0 2px rgba(125,211,252,.4)}
+/* encabezado de vidrio */
+header{background:linear-gradient(180deg,rgba(10,20,45,.86),rgba(8,15,34,.80))!important;backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);
+ border-bottom:1px solid transparent!important;border-image:linear-gradient(90deg,transparent,rgba(34,211,238,.55),rgba(139,92,246,.55),transparent) 1!important;box-shadow:0 10px 30px -18px rgba(34,211,238,.35)}
+.brand{font-weight:800;background:var(--t-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-transform:uppercase;letter-spacing:1.2px}
+/* menú: pastillas con brillo */
+nav{gap:4px!important}
+nav a{position:relative;border-radius:999px!important;transition:background .2s,color .2s,box-shadow .2s,transform .15s;border:1px solid transparent}
+nav a:hover{background:rgba(59,130,246,.14)!important;color:#fff!important;border-color:var(--t-line2)}
+nav a.on{background:linear-gradient(135deg,rgba(59,130,246,.38),rgba(34,211,238,.22))!important;color:#fff!important;border-color:rgba(34,211,238,.55);box-shadow:var(--t-glow)}
+nav a:active{transform:scale(.97)}
+/* paneles y tarjetas de vidrio */
+.panel,.metric,.tech,.site,.card,.kpi,.box:not(.k):not(.c),.gclima{background:var(--t-glass)!important;border:1px solid var(--t-line)!important;box-shadow:var(--t-sh);
+ backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:16px}
+.panel{position:relative}
+.panel::before,.metric::before,.kpi::before{content:"";position:absolute;inset:0 18px auto 18px;height:1px;background:linear-gradient(90deg,transparent,rgba(34,211,238,.55),transparent);pointer-events:none}
+.metric,.kpi,.tech{position:relative;transition:transform .18s ease,box-shadow .2s ease,border-color .2s}
+.metric:hover,.kpi:hover,.tech:hover,.kp:hover{transform:translateY(-3px)!important;border-color:rgba(34,211,238,.45)!important;box-shadow:var(--t-glow),var(--t-sh)}
+.metric b,.kpi b,.kp b{font-family:var(--t-head);letter-spacing:-.5px}
+.kp.sel,.kpi.on{outline:none!important;border-color:rgba(34,211,238,.8)!important;box-shadow:var(--t-glow);background:linear-gradient(160deg,rgba(59,130,246,.22),rgba(17,29,54,.75))!important}
+.card{border-left-width:4px!important}
+/* botones: degradado, brillo al pasar, se «hunden» al tocar */
+button,.btn{font-family:var(--t-font);font-weight:600;letter-spacing:.2px;border-radius:11px!important;border:1px solid var(--t-line2)!important;
+ background:linear-gradient(180deg,rgba(40,64,110,.95),rgba(28,46,84,.95))!important;color:#eaf4ff!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 16px -10px rgba(0,0,0,.8);transition:transform .12s ease,box-shadow .2s ease,filter .2s ease,border-color .2s}
+button:hover,.btn:hover{border-color:rgba(34,211,238,.7)!important;box-shadow:var(--t-glow);filter:brightness(1.12)}
+button:active,.btn:active{transform:translateY(1px) scale(.97)}
+button:focus-visible,.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--t-cyan)!important;outline-offset:2px}
+button.pri,.btn.pri{background:var(--t-grad2)!important;border-color:rgba(125,211,252,.6)!important;color:#fff!important;text-shadow:0 1px 1px rgba(0,0,0,.35);box-shadow:0 8px 24px -10px rgba(59,130,246,.85),inset 0 1px 0 rgba(255,255,255,.25)}
+button.danger,.btn.danger{background:linear-gradient(135deg,#b4233a,#7a1f3d)!important;border-color:rgba(255,120,140,.55)!important}
+button.danger:hover{box-shadow:0 0 0 1px rgba(255,120,140,.45),0 8px 26px -8px rgba(229,72,77,.6)}
+button:disabled,.btn[disabled]{opacity:.5;cursor:not-allowed;filter:grayscale(.4);transform:none!important;box-shadow:none}
+/* casilleros */
+input,select,textarea{font-family:var(--t-font);background:rgba(6,12,28,.75)!important;border:1px solid var(--t-line2)!important;color:#fff!important;border-radius:11px!important;
+ transition:border-color .2s,box-shadow .2s,background .2s}
+input:hover,select:hover,textarea:hover{border-color:rgba(125,211,252,.55)!important}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--t-cyan)!important;box-shadow:0 0 0 3px rgba(34,211,238,.20),0 0 18px -4px rgba(34,211,238,.55);background:rgba(8,16,36,.9)!important}
+input::placeholder,textarea::placeholder{color:#6f86ad}
+input[type=checkbox],input[type=radio]{accent-color:var(--t-cyan)}
+input[type=range]{accent-color:var(--t-cyan);background:transparent!important;border:0!important;box-shadow:none!important}
+/* tablas */
+table{border-collapse:separate!important;border-spacing:0}
+th{font-family:var(--t-head);font-size:12px!important;text-transform:uppercase;letter-spacing:.8px;color:#8fb4e8!important;background:rgba(59,130,246,.08);border-bottom:1px solid rgba(34,211,238,.28)!important}
+th:first-child{border-top-left-radius:10px}th:last-child{border-top-right-radius:10px}
+td{border-bottom:1px solid rgba(120,170,255,.10)!important}
+tbody tr,table tr{transition:background .15s}
+table tr:hover td{background:rgba(34,211,238,.06)}
+/* chips y avisos */
+.chip{border-radius:999px!important;border:1px solid rgba(255,255,255,.06)}
+.notice,.good,.empty{border-radius:14px!important;backdrop-filter:blur(8px)}
+.muted,small{color:var(--t-mu)}
+a{transition:color .15s}
+/* barras */
+.bar{background:rgba(255,255,255,.06)!important;border-radius:999px!important}.bar i{border-radius:999px;box-shadow:0 0 10px -2px currentColor}
+/* barra de desplazamiento */
+*{scrollbar-width:thin;scrollbar-color:rgba(59,130,246,.55) transparent}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,rgba(59,130,246,.7),rgba(34,211,238,.6));border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+/* mapas */
+.leaflet-container{background:#081022!important;font-family:var(--t-font)!important}
+.leaflet-bar a{background:rgba(17,29,54,.92)!important;color:#dff3ff!important;border-color:var(--t-line2)!important}
+.leaflet-bar a:hover{background:rgba(59,130,246,.45)!important}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip,.leaflet-tooltip{background:rgba(12,22,44,.95)!important;color:#eaf4ff!important;border:1px solid var(--t-line2)!important;box-shadow:0 10px 28px -10px rgba(0,0,0,.8)!important}
+.leaflet-control-attribution{background:rgba(6,12,28,.7)!important;color:#7f97bd!important}.leaflet-control-attribution a{color:#9cc2ff!important}
+/* entrada suave de los paneles */
+@media (prefers-reduced-motion:no-preference){.panel,.metric,.kpi,.card{animation:t-in .45s ease both}@keyframes t-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+
+
+.kpi small{text-transform:uppercase;letter-spacing:.5px;font-size:11.5px}
+#vivo{border:1px solid rgba(34,211,238,.45)!important;box-shadow:0 0 0 1px rgba(34,211,238,.15),0 20px 60px -30px rgba(34,211,238,.55)!important}
+#vivo h2{color:#f3f8ff;text-shadow:0 0 20px rgba(34,211,238,.4)}
+#gHora,#gLey{background:rgba(6,12,28,.82)!important;border:1px solid var(--t-line2);backdrop-filter:blur(8px)}
+.gfila{border-radius:10px;transition:background .15s,transform .12s}.gfila:hover{background:rgba(34,211,238,.08)!important;transform:translateX(2px)}
+.gpar{box-shadow:0 0 0 1px rgba(125,211,252,.35),0 8px 22px -8px rgba(34,211,238,.6)!important}
+</style><!--/tema2026--><link rel="stylesheet" href="/tema_futuro.css"></head><body>
+<header><h1>🌧️💡 Luz, clima y contingencias · Guayas</h1><span id="yo" class="muted"></span><a href="/salir">Salir</a></header>
+<main>
+<div class="kpis" id="kpis"></div>
+<div id="incid"></div>
+<div id="sect"></div>
+<div class="panel" id="vivo" style="margin-bottom:14px;border:2px solid #2f6fd6;padding:10px 12px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0;font-size:19px">🗺️ Guayas EN VIVO <span class="muted" style="font-size:12px;font-weight:400">— satélite real + lo que reportan las escuelas · toque para entrar: cantón › parroquia › escuela</span></h2>
+<div id="gCapas" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+<div id="gBread" style="margin:8px 0 6px;font-size:15px"></div>
+<div class="grid gcant" style="grid-template-columns:3fr 2fr;gap:12px;margin:0">
+<div><div style="position:relative"><div id="gmap" style="height:640px;border-radius:12px;background:#0b1730"></div>
+<div id="gHora" style="position:absolute;top:10px;right:10px;z-index:500;background:#0b1730e8;border-radius:10px;padding:6px 10px;font-weight:700;font-size:14px;pointer-events:none;min-width:170px"></div>
+<div id="gLey" style="position:absolute;bottom:22px;left:10px;z-index:500;background:#0b1730e8;border-radius:10px;padding:6px 10px;font-size:12px;max-width:94%"></div>
+<div style="position:absolute;top:10px;left:56px;z-index:500;display:flex;gap:6px"><button id="gPlay" onclick="gPausa()" title="Pausar / seguir la animación">⏸</button><button id="gAtras" onclick="gSubir()" style="display:none">⬅ Volver</button><button onclick="gIr('guayas')">🌎 Todo Guayas</button></div></div>
+<div class="muted" id="gFuente" style="margin-top:6px;font-size:12px"></div></div>
+<div id="gDet" style="max-height:700px;overflow:auto"><div class="panel muted">Cargando…</div></div></div></div>
+<div id="viejo" style="display:none">
+<div class="grid">
+  <div id="mapa"></div>
+  <div>
+    <div class="panel capas" style="margin-bottom:12px"><h3>🗺️ Qué mostrar en el mapa</h3>
+      <label><input type="checkbox" id="cTodas" checked onchange="pintarMapa()"> Todas las escuelas (riesgo de lluvia)</label>
+      <label><input type="checkbox" id="cNov" checked onchange="pintarMapa()"> Solo resaltar novedades (luz, agua, contingencia)</label>
+    </div>
+    <div class="panel ley" style="margin-bottom:12px"><h3>🌧️ Riesgo de lluvia / inundación</h3>
+      <div><span class="pt" style="background:#d7263d"></span>Muy alto</div><div><span class="pt" style="background:#f97316"></span>Alto</div>
+      <div><span class="pt" style="background:#eab308"></span>Medio</div><div><span class="pt" style="background:#22c55e"></span>Bajo</div><div><span class="pt" style="background:#64748b"></span>Sin datos</div>
+      <h3 style="margin-top:10px">⚠️ Novedades</h3>
+      <div>🚨 Contingencia</div><div>⚡ Sin luz</div><div>🌊 Inundado</div><div>✅ Volvió la luz</div><div>🔁 Luz intermitente</div>
+    </div>
+    <div class="panel"><h3>🏙️ Cantones con más riesgo</h3><div id="cant" class="muted">—</div></div>
+  </div>
+</div>
+<div class="panel" style="margin-bottom:14px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">🗺️ Guayas por cantón: ¿el pronóstico coincide con lo que pasa en las escuelas?</h3>
+<select id="capC" onchange="pintarCant()"><option value="valida">✅ Validación (pronóstico vs. escuelas)</option><option value="prob">🌧️ Lluvia probable (%)</option><option value="mm">💧 Lluvia en la hora (mm)</option><option value="mm24">🌊 Posible anegamiento (mm en 24 h)</option><option value="esc">⚡ Problemas en escuelas (luz, agua, contingencia)</option><option value="sitrep">📚 Afectaciones por lluvias (SitRep)</option></select></div>
+<div class="grid gcant" style="grid-template-columns:3fr 2fr;margin:10px 0 0">
+<div><div style="position:relative"><div id="cgeo" style="border-radius:12px;overflow:hidden;background:#102a34"></div><button id="czoom" style="display:none;position:absolute;top:8px;left:8px" onclick="CZOOM=false;CESC=null;CSECT=null;pintarCant()">🔍 Ver todo Guayas</button>
+<div style="position:absolute;bottom:8px;left:8px;background:#0b1730cc;border-radius:8px;padding:5px 8px;font-size:12px"><span style="color:#ffd400">●</span> sin luz · <span style="color:#4f8cff">●</span> inundada · <span style="color:#ff2d2d">●</span> contingencia · <span style="color:#b06bff">●</span> cerrada · <span style="color:#ff9b00">◌</span> sector sin luz</div></div>
+<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button id="cplay" onclick="playCant()">▶ Reproducir</button><input type="range" id="ctime" style="flex:1;min-width:160px" oninput="CI=+this.value;pintarCant()"><span id="cfecha" class="muted"></span><button onclick="CI=(CS.ahora||0);pintarCant()">Ahora</button></div>
+<div id="cley" class="muted" style="margin-top:6px"></div></div>
+<div id="cdet"></div></div>
+<div class="muted" id="cfuente" style="margin-top:8px"></div></div>
+</div>
+<div class="grid" style="grid-template-columns:2fr 1fr">
+<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">🕘 Lo que pasó en las últimas 24 horas</h3><span class="muted" id="h24r"></span></div><div id="h24" style="max-height:420px;overflow:auto;margin-top:8px"></div></div>
+<div class="panel"><h3>📲 Avisos por Telegram (24 h)</h3><div class="muted" style="margin-bottom:8px">Hasta <b>2 números</b>. A los dos les llega lo mismo: <b>se fue la luz, volvió la luz, inundación y contingencias</b>.</div><div id="tquien"></div>
+<input id="t1" placeholder="Celular 1 (09…)" style="width:100%;margin-bottom:6px"><input id="t2" placeholder="Celular 2 (09…)" style="width:100%;margin-bottom:6px"><button class="pri" onclick="guardarTels()" style="width:100%">💾 Guardar números</button>
+<div class="muted" id="tmsg" style="margin-top:8px"></div><div class="muted" style="margin-top:8px">Después, cada persona abre el bot de Telegram, toca <b>Iniciar</b> y comparte su número. Listo: le empiezan a llegar los avisos.</div></div>
+</div>
+<div class="tools"><input id="q" placeholder="🔎 Código, escuela, cantón, parroquia…" style="flex:1;min-width:220px" oninput="pintar()"><button onclick="cargar()">🔄 Actualizar</button><button onclick="informeLuz()" style="background:#1d4ed8;color:#fff">📤 Enviar informe</button><a href="/api/luz.xlsx" style="background:#1f7a4d;color:#fff;border-radius:9px;padding:9px 12px;text-decoration:none">⬇ Reporte Excel</a></div>
+<div id="lista">Cargando…</div><div class="muted" id="hora" style="margin-top:8px"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D={lista:[],kpi:{},mapa:[],clima:{}},F='',MAP=null,CAPA=null,primera=true;
+const COL={'muy alto':'#d7263d','alto':'#f97316','medio':'#eab308','bajo':'#22c55e','sin datos':'#64748b'};
+const NOV={k:'🚨 Contingencia',l:'⚡ Sin luz',i:'🌊 Inundado',v:'✅ Volvió la luz',r:'🔁 Luz intermitente'};
+async function api(u,b){const r=await fetch(u,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{cache:'no-store'});const j=await r.json().catch(()=>({}));if(r.status===401){location.href='/login';throw 0}if(!r.ok)throw new Error(j.error||('Error '+r.status));return j}
+let GINC=null;
+function pintarIncid(){const LI=D.incid||[],ab=LI.filter(x=>x.estado==='abierta'),rs=LI.filter(x=>x.estado!=='abierta');
+  $('incid').innerHTML=ab.length||rs.length?`<div class="panel" style="border:2px solid ${ab.length?'#ff2d2d':'#30a46c'};margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">${ab.length?'<span class="inc-gira">🚨</span> ':'✅ '}Incidencias recientes · gestionar <span class="chip">${ab.length} abierta(s)</span></h3><span class="muted" style="font-size:12px">Lo que reportan las escuelas al instante (sin luz, inundación, lluvia). En el mapa titilan hasta que pongan ✅ Resuelto.</span></div>
+${ab.map(x=>`<div class="it"><span class="inc-luz" style="font-size:22px">${x.tipo==='luz'?'💡':x.tipo==='inundacion'?'🌊':'🌧️'}</span><div style="flex:1;min-width:220px"><b>${safe(x.txt)}</b>${['ensayo','prueba','simulacro'].includes(x.modo)?' <span class="chip" style="background:#7a4bd1">🧪 '+safe(x.modo)+'</span>':''} · <b>${safe(x.codigo)}</b> ${safe(x.recinto)} <span class="muted">${safe(x.canton||'')}</span><br><span class="muted" style="font-size:12px">Reportado hace ${x.hace_min} min por ${safe(x.por)}${x.detalle?' · «'+safe(x.detalle)+'»':''}${x.guardada_por?' · 💾 el supervisor general la guardó':''}</span></div>
+<button onclick="incIr('${safe(x.codigo)}',${x.la||0},${x.lo||0})">📍 Ver en el mapa</button><button class="pri" onclick="incResolver('${safe(x.id)}','${safe(x.codigo)}')">✅ Resuelto</button></div>`).join('')}
+${rs.length?`<details style="margin-top:6px"><summary class="muted">✅ Resueltas en las últimas 24 h (${rs.length})</summary>${rs.map(x=>`<div class="muted" style="font-size:13px;padding:3px 0">${safe(x.txt)} · ${safe(x.codigo)} ${safe(x.recinto)} · resuelta ${safe((x.resuelta||'').slice(11,16))} por ${safe(x.resuelta_por||'')}</div>`).join('')}</details>`:''}</div>`:'';
+  if(!window.L)return;if(!GM){pintarIncid.n=(pintarIncid.n||0)+1;if(pintarIncid.n<20)setTimeout(pintarIncid,800);return}pintarIncid.n=0;if(GINC)GINC.clearLayers();else GINC=L.layerGroup().addTo(GM);if(!GM.hasLayer(GINC))GINC.addTo(GM);
+  ab.filter(x=>x.la&&x.lo).forEach(x=>{L.marker([x.la,x.lo],{icon:L.divIcon({className:'',html:`<div class="inc-dot${x.tipo==='luz'?'':' i'}"></div>`,iconSize:[22,22],iconAnchor:[11,11]}),zIndexOffset:1000})
+    .bindPopup(`<b>${safe(x.txt)} · ${safe(x.codigo)}</b><br>${safe(x.recinto)}<br>Hace ${x.hace_min} min · ${safe(x.por)}<br><button onclick="incResolver('${safe(x.id)}','${safe(x.codigo)}')">✅ Resuelto</button>`).addTo(GINC)})}
+function incIr(c,la,lo){if(GM&&la&&lo){GM.setView([la,lo],15);$('vivo').scrollIntoView({behavior:'smooth'})}else verEsc(c)}
+async function incResolver(id,c){if(!confirm('✅ ¿La incidencia de '+c+' ya está RESUELTA?\n\nDeja de titilar en el mapa.'))return;try{await api('/api/incidencia',{id});cargar()}catch(e){alert('⚠️ '+e.message)}}
+async function cargar(){try{D=await api('/api/luz');try{gPintar()}catch(e){console.log(e)}try{pintarIncid()}catch(e){console.log(e)}pintarSect();pintar();pintarMapa();pintar24();await iniCant();if(!CPLAY)pintarCant()}catch(e){if(e)$('lista').innerHTML='⚠️ '+safe(e.message)}}
+function filtro(k){F=F===k?'':k;pintar();pintarMapa();if(F&&window.gIr&&window.L)gIr('filtro',F);else if(F)setTimeout(()=>$('lista').scrollIntoView({behavior:'smooth',block:'start'}),50);else if(window.gIr)gIr('guayas')}
+function iniMapa(){if(MAP||!window.L)return;MAP=L.map('mapa',{zoomControl:true}).setView([-2.15,-79.95],9);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(MAP);CAPA=L.layerGroup().addTo(MAP)}
+function pasa(x){return !F||(F==='k'&&x.f.includes('k'))||(F==='l'&&x.f.includes('l'))||(F==='i'&&x.f.includes('i'))||(F==='v'&&x.f.includes('v'))||(F==='r'&&x.f.includes('r'))||(F==='c'&&(x.nv==='alto'||x.nv==='muy alto'))}
+window._lfOK=function(){if(D.mapa&&D.mapa.length)pintarMapa();try{gPintar()}catch(e){}};
+// ===================================================== 🗺️ GUAYAS EN VIVO: UN SOLO MAPA (satélite real + escuelas) · cantón › parroquia › escuela
+let GM=null,GGEO=null,GMASK=null,GMARK=null,GSAT=[],GSI=0,GPLAY=null,GPAUSA=false,GCAP='ir',GSAT_KEY='',GB=null,GLAB=null;
+const GN={nivel:'guayas',canton:null,parroquia:null,escuela:null,ficha:null,filtro:null};
+const FDEF={k:['🚨 Contingencias',m=>(m.f||'').includes('k')],x:['🔒 Cerradas / no dejaron entrar',m=>(m.f||'').includes('c')],l:['⚡ Sin luz',m=>(m.f||'').includes('l')],i:['🌊 Inundadas',m=>(m.f||'').includes('i')],
+  c:['🌧️ Riesgo de lluvia',m=>m.nv==='alto'||m.nv==='muy alto'],v:['✅ Volvió la luz (24 h)',m=>(m.f||'').includes('v')],r:['🔁 Luz intermitente (se fue 2 o más veces hoy)',m=>(m.f||'').includes('r')]};
+function escFiltro(k){const f=FDEF[k];if(!f)return[];let l=(D.mapa||[]).filter(f[1]);if(k==='v'){const ya=new Set(l.map(m=>m.c));((D.ultimas_24h||{}).eventos||[]).filter(e=>e.volvio).forEach(e=>{const m=(D.mapa||[]).find(x=>x.c===e.codigo);if(m&&!ya.has(m.c)){l.push(m);ya.add(m.c)}})}
+  return l.sort((a,b)=>(a.k||'').localeCompare(b.k||'')||(a.p||'').localeCompare(b.p||''))}
+const GIBS=(capa,nivel,t)=>`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${capa}/default/${t}/GoogleMapsCompatible_${nivel}/{z}/{y}/{x}.png`;
+const isoMenos=(iso,min)=>new Date(Date.parse(iso)-min*60000).toISOString().slice(0,19)+'Z';
+const horaEc=iso=>new Date(Date.parse(iso)-5*3600000).toISOString().slice(11,16);
+const haceMin=iso=>Math.max(0,Math.round((Date.now()-Date.parse(iso))/60000));
+const GCAPS={ir:['⛈️ Satélite: nubes y tormentas','GOES-19 infrarrojo, cada 10 min. El color es la temperatura del tope de la nube: rojo/negro/rosado (−60 °C o menos) = TORMENTA con lluvia fuerte y rayos; amarillo/verde = nubes de lluvia; gris = sin lluvia.'],
+  color:['🌎 Satélite: color real','GOES-19 GeoColor: como una foto desde el espacio (de día; de noche se ven nubes bajas y las luces de las ciudades).'],
+  lluvia:['💧 Lluvia medida','NASA IMERG: la lluvia que MIDIERON los satélites (mm por hora). Llega con unas 5 horas de retraso.'],
+  pron:['🌧️ Pronóstico por cantón','Open-Meteo / INAMHI: probabilidad de lluvia ahora en cada cantón (es un pronóstico).'],
+  nada:['🗺️ Solo el mapa','Sin capa de clima: solo cantones, parroquias y escuelas.']};
+const ESNOV=m=>/[likc]/.test(m.f||'');
+const COLF=f=>f.includes('k')?'#ff2d2d':f.includes('c')?'#b06bff':f.includes('l')?'#ffd400':f.includes('i')?'#4f8cff':f.includes('v')?'#30a46c':'#cfe3ff';
+const ICOF=f=>(f.includes('k')?'🚨':'')+(f.includes('c')?'🔒':'')+(f.includes('l')?'⚡':'')+(f.includes('i')?'🌊':'')+(f.includes('v')?'✅':'')+(f.includes('r')?'🔁':'');
+const nomCorto=n=>String(n||'').replace(/^(UNIDAD EDUCATIVA|ESCUELA DE EDUCACI[OÓ]N B[AÁ]SICA|ESCUELA FISCAL|ESCUELA|COLEGIO)( FISCAL( MIXTA)?)?( PARTICULAR)?( N[°ºO.]?\s*\d+)?\s*/i,'').trim()||n;
+const titulo=s=>String(s||'').toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase());
+const SATC={tormenta:['⛈️','TORMENTA','#ff5a36'],lluvia:['🌧️','Nubes de lluvia','#ffd400'],nublado:['☁️','Nublado','#9fb3d1'],despejado:['🌤️','Despejado','#7fd3ff']};
+function catT(t){return t==null?'':t<=-60?'tormenta':t<=-40?'lluvia':t<=-20?'nublado':'despejado'}
+// ---------- datos agrupados
+function escDe(k){return (D.mapa||[]).filter(m=>m.k===k)}
+function parroquias(k){const g={};escDe(k).forEach(m=>{const p=m.p||'SIN PARROQUIA';(g[p]=g[p]||[]).push(m)});return Object.entries(g).map(([p,l])=>({p,l,la:l.reduce((a,m)=>a+m.la,0)/l.length,lo:l.reduce((a,m)=>a+m.lo,0)/l.length,nov:l.filter(ESNOV).length,f:l.map(m=>m.f||'').join('')})).sort((a,b)=>b.nov-a.nov||b.l.length-a.l.length)}
+function climaGrupo(l){const ts=l.map(m=>m.st).filter(v=>v!=null),mm=l.map(m=>m.mm).filter(v=>v!=null),nv={};l.forEach(m=>{nv[m.nv]=(nv[m.nv]||0)+1});
+  const t=ts.length?Math.min(...ts):null;return {t,cat:catT(t),mm:mm.length?Math.max(...mm):null,tor:l.filter(m=>m.s==='t').length,llu:l.filter(m=>m.s==='l').length,nv,ah:[...new Set(l.map(m=>m.ah).filter(Boolean))].slice(0,3)}}
+function estCanton(k){const c=((D.cantonal||{}).cantones||{})[k]||{},s=((D.satelite||{}).cantones||{})[k]||{},l=escDe(k);
+  return {c,s,n:l.length,nov:l.filter(ESNOV).length,sl:l.filter(m=>m.f.includes('l')).length,inu:l.filter(m=>m.f.includes('i')).length,k_:l.filter(m=>m.f.includes('k')).length,ce:l.filter(m=>m.f.includes('c')).length,f:l.map(m=>m.f||'').join('')}}
+// ---------- mapa base (gratis, sin clave: Esri + NASA)
+function gIni(){if(GM||!window.L||!$('gmap'))return;
+  GM=L.map('gmap',{zoomControl:true,minZoom:7.5,zoomSnap:0.25,maxBoundsViscosity:0.8}).setView([-2.1,-79.9],8.5);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:'Mapa: Esri'}).addTo(GM);
+  GM.createPane('sat');GM.getPane('sat').style.zIndex=350;
+  GM.createPane('mask');GM.getPane('mask').style.zIndex=380;
+  GM.createPane('etiq');GM.getPane('etiq').style.zIndex=390;GM.getPane('etiq').style.pointerEvents='none';
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{pane:'etiq',maxZoom:16,opacity:.9}).addTo(GM);
+  GMARK=L.layerGroup().addTo(GM);GLAB=L.layerGroup().addTo(GM);
+  fetch('/luz/cantones.geojson').then(r=>r.json()).then(g=>{
+    GGEO=L.geoJSON(g,{style:gEstilo,onEachFeature:(f,l)=>{l.on('click',e=>{L.DomEvent.stop(e);gIr('canton',f.properties.nombre)});l.on('mouseover',()=>l.setStyle({weight:2.5}));l.on('mouseout',()=>GGEO.resetStyle(l))}}).addTo(GM);
+    GB=GGEO.getBounds();GM.setMaxBounds(GB.pad(0.25));GM.on('zoomend moveend',()=>setTimeout(gColision,30));
+    const hoyos=[];g.features.forEach(f=>f.geometry.coordinates.forEach(pl=>hoyos.push(pl[0].map(([lo,la])=>[la,lo]))));
+    GMASK=L.polygon([[[-15,-95],[-15,-60],[10,-60],[10,-95]],...hoyos],{pane:'mask',stroke:false,fillColor:'#070d1a',fillOpacity:.88,interactive:false}).addTo(GM);
+    gDibujar(true)}).catch(()=>{})}
+function gEstilo(f){const k=f.properties.nombre,e=estCanton(k),sel=GN.canton===k,dentro=GN.nivel!=='guayas';
+  let fill='transparent',op=0;
+  if(GCAP==='pron'){const p=e.c.prob??0;fill=p>=70?'#2f6fd6':p>=40?'#5aa0ff':p>=20?'#9cc8ff':'#1b2a44';op=.55}
+  else if(GCAP==='nada'){fill=e.k_?'#ff2d2d':e.ce?'#b06bff':e.sl?'#ffd400':e.inu?'#4f8cff':'#1b2a44';op=e.nov?.35:.25}
+  else{if(e.nov){fill=e.k_?'#ff2d2d':e.ce?'#b06bff':e.sl?'#ffd400':'#4f8cff';op=.18}}
+  if(dentro&&!sel){fill='#070d1a';op=.55}
+  if(sel&&GCAP!=='pron'&&GCAP!=='nada')op=Math.min(op,.06)
+  return {color:sel?'#ffd400':'#ffffff',weight:sel?3:1,opacity:sel?1:.6,fillColor:fill,fillOpacity:op}}
+// ---------- capas del satélite (se mueven SOLAS)
+function gFrames(){const S=D.satelite||{},c=(S.capas||{})[GCAP];if(!c)return[];let ult=c.ultima;if(GCAP==='color')ult=S.ir_utc?isoMenos(S.ir_utc,60):'';
+  if(!ult)return[];const n=GCAP==='lluvia'?8:12;return Array.from({length:n},(_,i)=>isoMenos(ult,(n-1-i)*c.paso))}
+function gSatCapas(){if(!GM)return;const S=D.satelite||{},key=GCAP+(S.ir_utc||'')+(S.lluvia_utc||'');if(key===GSAT_KEY)return;GSAT_KEY=key;
+  GSAT.forEach(f=>GM.removeLayer(f.l));GSAT=[];const c=(S.capas||{})[GCAP];
+  if(c){gFrames().forEach(t=>{const l=L.tileLayer(GIBS(c.capa,c.nivel,t),{pane:'sat',opacity:0,maxNativeZoom:c.nivel==='Level7'?7:6,maxZoom:16,bounds:[[-4.5,-82],[0.5,-78]],
+      attribution:'NASA GIBS · NOAA GOES-19'+(GCAP==='lluvia'?' · NASA GPM IMERG':'')});const f={t,l,mal:0};l.on('tileerror',()=>{f.mal++});l.addTo(GM);GSAT.push(f)})}
+  gFrame(GSAT.length-1);gAnimar()}
+function gFrame(i){if(!GSAT.length){$('gHora').innerHTML=`${GCAPS[GCAP][0]}`;return}GSI=(i+GSAT.length)%GSAT.length;
+  GSAT.forEach((f,j)=>f.l.setOpacity(j===GSI?(GCAP==='color'?.95:.72):0));const t=GSAT[GSI].t,ult=GSI===GSAT.length-1;
+  $('gHora').innerHTML=`🛰️ ${horaEc(t)} <span style="font-weight:400;color:#9badca">${ult?'· lo más reciente':'· hace '+haceMin(t)+' min'}</span><div style="height:4px;background:#22324f;border-radius:3px;margin-top:4px"><div style="height:4px;width:${(GSI+1)*100/GSAT.length}%;background:#7fd3ff;border-radius:3px"></div></div>`}
+function gAnimar(){clearTimeout(GPLAY);if(GPAUSA||GSAT.length<2)return;const paso=()=>{gFrame(GSI+1);GPLAY=setTimeout(paso,GSI===GSAT.length-1?2600:700)};GPLAY=setTimeout(paso,1500)}
+function gPausa(){GPAUSA=!GPAUSA;$('gPlay').textContent=GPAUSA?'▶':'⏸';if(GPAUSA){clearTimeout(GPLAY);gFrame(GSAT.length-1)}else gAnimar()}
+// ---------- marcadores según el nivel
+const casita=(m,sel)=>L.divIcon({className:'',iconSize:null,html:`<div class="gesc${ESNOV(m)?' nov':''}${sel?' sel':''}" style="--c:${COLF(m.f||'')}"><span class="ic">🏫</span><span class="tx">${safe(m.c)} ${safe(titulo(nomCorto(m.n)).slice(0,26))}${m.f?' '+ICOF(m.f):''}</span></div>`});
+function gDibujar(encuadrar){if(!GM||!GGEO)return;GGEO.setStyle(gEstilo);GMARK.clearLayers();GLAB.clearLayers();
+  if(GN.nivel==='guayas'){
+    GGEO.eachLayer(l=>{const k=l.feature.properties.nombre,e=estCanton(k),c=l.getBounds().getCenter();
+      L.marker(c,{interactive:false,icon:L.divIcon({className:'',iconSize:null,html:`<div class="gcan">${safe(k)}${e.nov?' <b>'+ICOF(e.f).replace(/(.)\1+/g,'$1')+' '+e.nov+'</b>':''}${e.s.cat==='tormenta'?' ⛈️':''}</div>`})}).addTo(GLAB)});
+    (D.mapa||[]).filter(ESNOV).forEach(m=>L.circleMarker([m.la,m.lo],{radius:6,color:'#0b1730',weight:1.5,fillColor:COLF(m.f),fillOpacity:1}).on('click',()=>gIr('escuela',m.c)).bindTooltip(`${m.c} · ${m.n} ${ICOF(m.f)}`).addTo(GMARK));
+    (D.sectores||[]).forEach(S=>L.circle(S.centro,{radius:Math.max(800,(S.radio_km+0.6)*1000),color:'#ff9b00',weight:2,dashArray:'6 5',fill:false}).bindTooltip('⚡ '+S.titulo).addTo(GMARK));
+    if(encuadrar&&GB)GM.fitBounds(GB,{padding:[10,10]})}
+  else if(GN.nivel==='filtro'){const l=escFiltro(GN.filtro);
+    l.forEach(m=>L.marker([m.la,m.lo],{icon:casita(m,false),zIndexOffset:500}).on('click',()=>gIr('escuela',m.c)).bindTooltip(`🏫 ${m.c} · ${m.n} ${ICOF(m.f||'')}`,{direction:'top',offset:[0,-12]}).addTo(GMARK));
+    if(GN.filtro==='l')(D.sectores||[]).forEach(S=>L.circle(S.centro,{radius:Math.max(800,(S.radio_km+0.6)*1000),color:'#ff9b00',weight:2,dashArray:'6 5',fill:false}).addTo(GMARK));
+    if(encuadrar&&l.length){const b=L.latLngBounds(l.map(m=>[m.la,m.lo]));GM.fitBounds(b.pad(l.length>1?0.15:0),{padding:[40,40],maxZoom:14})}else if(encuadrar&&GB)GM.fitBounds(GB)}
+  else if(GN.nivel==='canton'){const P=parroquias(GN.canton);
+    P.forEach(p=>{const cl=climaGrupo(p.l),top=Math.max(...p.l.map(m=>m.la));L.marker([p.l.length>1?top+0.004:p.la+0.004,p.lo],{icon:L.divIcon({className:'',iconSize:null,html:`<div class="gpar${p.nov?' nov':''}" data-n="${p.l.length}">${safe(titulo(p.p))}<br><b>🏫 ${p.l.length}</b>${p.nov?' · '+ICOF(p.f).replace(/(.)\1+/g,'$1')+' '+p.nov:''}${cl.cat==='tormenta'?' · ⛈️':cl.cat==='lluvia'?' · 🌧️':''}</div>`})}).on('click',()=>gIr('parroquia',p.p)).addTo(GLAB)});
+    escDe(GN.canton).forEach(m=>L.circleMarker([m.la,m.lo],{radius:ESNOV(m)?6:3,color:'#0b1730',weight:1,fillColor:COLF(m.f||''),fillOpacity:ESNOV(m)?1:.7}).on('click',()=>gIr('escuela',m.c)).bindTooltip(`${m.c} · ${m.n}`).addTo(GMARK));
+    (D.sectores||[]).filter(S=>S.canton===GN.canton).forEach(S=>L.circle(S.centro,{radius:Math.max(600,(S.radio_km+0.4)*1000),color:'#ff9b00',weight:2,dashArray:'6 5',fill:false}).addTo(GMARK));
+    if(encuadrar){const l=escDe(GN.canton);let b=null;GGEO.eachLayer(x=>{if(x.feature.properties.nombre===GN.canton)b=x.getBounds()});
+      if(l.length>2){const bb=L.latLngBounds(l.map(m=>[m.la,m.lo]));b=bb.pad(0.25)}if(b)GM.fitBounds(b,{padding:[20,20],maxZoom:14})}}
+  else{const l=escDe(GN.canton).filter(m=>(m.p||'SIN PARROQUIA')===GN.parroquia);
+    escDe(GN.canton).filter(m=>(m.p||'SIN PARROQUIA')!==GN.parroquia).forEach(m=>L.circleMarker([m.la,m.lo],{radius:3,color:'#0b1730',weight:1,fillColor:'#7a8aa6',fillOpacity:.6}).on('click',()=>{GN.parroquia=m.p||'SIN PARROQUIA';gIr('escuela',m.c)}).addTo(GMARK));
+    l.forEach(m=>L.marker([m.la,m.lo],{icon:casita(m,GN.escuela===m.c),zIndexOffset:GN.escuela===m.c?900:ESNOV(m)?500:0}).on('click',()=>gIr('escuela',m.c)).bindTooltip(`🏫 ${m.c} · ${m.n} ${ICOF(m.f||'')}`,{direction:'top',offset:[0,-12]}).addTo(GMARK));
+    const f=GN.ficha;if(GN.nivel==='escuela'&&f&&f.plan&&f.plan.desde){const p=f.plan,o=p.desde;
+      if(p.alterna&&p.alterna.la!=null){L.polyline([o,[p.alterna.la,p.alterna.lo]],{color:'#3ee08f',weight:3,dashArray:'8 6'}).addTo(GMARK);L.marker([p.alterna.la,p.alterna.lo],{icon:L.divIcon({className:'',iconSize:null,html:`<div class="gesc" style="--c:#3ee08f"><span class="ic">➡️</span><span class="tx">Ir aquí: ${safe(p.alterna.codigo)} (${p.alterna.km} km)</span></div>`})}).addTo(GMARK)}
+      if(p.cpe&&p.cpe_km!=null&&p.cpe_km<40){L.polyline([o,p.cpe],{color:'#7fd3ff',weight:2,dashArray:'4 6'}).addTo(GMARK);L.marker(p.cpe,{icon:L.divIcon({className:'',iconSize:null,html:`<div class="gesc" style="--c:#7fd3ff"><span class="ic">🏢</span><span class="tx">CPE (${p.cpe_km} km)</span></div>`})}).addTo(GMARK)}}
+    if(encuadrar){let pts=l.map(m=>[m.la,m.lo]);if(GN.nivel==='escuela'){const m=l.find(x=>x.c===GN.escuela);if(m)pts=[[m.la,m.lo]];const f=GN.ficha;if(f&&f.plan&&f.plan.alterna&&f.plan.alterna.la!=null)pts.push([f.plan.alterna.la,f.plan.alterna.lo])}
+      if(pts.length){const b=L.latLngBounds(pts);GM.fitBounds(b.pad(pts.length>1?0.35:0),{padding:[40,40],maxZoom:pts.length>1?15:15})}}}
+  gMigas();setTimeout(gColision,60)}
+function gColision(){const el=[...document.querySelectorAll('#gmap .gesc .tx,#gmap .gcan,#gmap .gpar')];const pr=e=>e.closest('.gesc.sel')?4:e.classList.contains('gpar')?(e.classList.contains('nov')?3.5:3)+(+e.dataset.n||0)/1000:e.closest('.gesc.nov')?2:(e.classList.contains('gcan')&&e.querySelector('b'))?2:1;
+  el.forEach(e=>e.style.visibility='');el.sort((a,b)=>pr(b)-pr(a));const R_=[];
+  el.forEach(e=>{const r=e.getBoundingClientRect();if(!r.width)return;if(R_.some(q=>r.left<q.right+2&&r.right>q.left-2&&r.top<q.bottom+1&&r.bottom>q.top-1)){e.style.visibility='hidden'}else R_.push(r)})}
+// ---------- navegación
+async function gIr(nivel,val){
+  if(nivel==='guayas'){Object.assign(GN,{nivel,canton:null,parroquia:null,escuela:null,ficha:null,filtro:null})}
+  else if(nivel==='filtro'){Object.assign(GN,{nivel,canton:null,parroquia:null,escuela:null,ficha:null,filtro:val})}
+  else if(nivel==='canton'){Object.assign(GN,{nivel,canton:val,parroquia:null,escuela:null,ficha:null,filtro:null})}
+  else if(nivel==='parroquia'){Object.assign(GN,{nivel,parroquia:val,escuela:null,ficha:null})}
+  else if(nivel==='escuela'){const m=(D.mapa||[]).find(x=>x.c===val);if(GN.nivel!=='filtro'&&!(GN.nivel==='escuela'&&GN.filtro))GN.filtro=null;if(m){GN.canton=m.k;GN.parroquia=m.p||'SIN PARROQUIA'}GN.nivel='escuela';GN.escuela=val;GN.ficha=null;
+    $('gDet').innerHTML='<div class="panel muted">Cargando la ficha de la escuela…</div>';
+    try{GN.ficha=(D.lista||[]).find(x=>x.codigo===val)||await api('/api/luz/escuela?c='+encodeURIComponent(val))}catch(e){GN.ficha={codigo:val,recinto:(m||{}).n||val,error:e.message}}}
+  gDibujar(true);gDetalle();$('vivo').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function gSubir(){if(GN.nivel==='escuela'&&GN.filtro)gIr('filtro',GN.filtro);else if(GN.nivel==='escuela')gIr('parroquia',GN.parroquia);else if(GN.nivel==='parroquia')gIr('canton',GN.canton);else gIr('guayas')}
+function gMigas(){const p=[`<a href="#" onclick="gIr('guayas');return false">🌎 Guayas</a>`];
+  if(GN.filtro&&FDEF[GN.filtro])p.push(`<a href="#" onclick="gIr('filtro','${GN.filtro}');return false">${FDEF[GN.filtro][0]} (${escFiltro(GN.filtro).length})</a>`);
+  else if(GN.canton)p.push(`<a href="#" onclick="gIr('canton','${safe(GN.canton)}');return false">📍 ${safe(GN.canton)}</a>`);
+  if(GN.parroquia&&!GN.filtro)p.push(`<a href="#" onclick="gIr('parroquia','${safe(GN.parroquia)}');return false">🏘️ ${safe(titulo(GN.parroquia))}</a>`);
+  if(GN.escuela)p.push(`<b>🏫 ${safe(GN.escuela)} ${safe(titulo(nomCorto((GN.ficha||{}).recinto||'')).slice(0,40))}</b>`);
+  $('gBread').innerHTML=p.join(' <span class="muted">›</span> ');$('gAtras').style.display=GN.nivel==='guayas'?'none':''}
+// ---------- tarjetas de clima (cada nivel)
+function cardClima(t,o){return `<div class="gclima"><div style="font-weight:700;margin-bottom:4px">${t}</div>${o.filter(Boolean).map(x=>`<div>${x}</div>`).join('')}</div>`}
+function satLinea(cat,t,extra){if(!cat)return '🛰️ Satélite: sin dato todavía';const c=SATC[cat];return `🛰️ <b style="color:${c[2]}">${c[0]} ${c[1]}</b>${t!=null?' · nubes a '+t+' °C':''}${extra||''} <span class="muted">(${safe(String((D.satelite||{}).ir_hora||'').slice(11))})</span>`}
+function lluviaLinea(mm){return mm==null?'':`💧 Lluvia medida por satélite: <b>${mm} mm/h</b> <span class="muted">(${safe(String((D.satelite||{}).lluvia_hora||'').slice(11))})</span>`}
+function gDetalle(){const S=D.satelite||{},X=D.cantonal||{},k=D.kpi||{};let h='';
+  if(GN.nivel==='guayas'){const C=Object.keys((X.cantones||{})).map(c=>[c,estCanton(c)]),ord={tormenta:0,lluvia:1,nublado:2,despejado:3};
+    C.sort((a,b)=>(b[1].nov-a[1].nov)||((ord[a[1].s.cat]??9)-(ord[b[1].s.cat]??9))||((b[1].c.prob||0)-(a[1].c.prob||0)));
+    const tor=C.filter(c=>c[1].s.cat==='tormenta'),llu=C.filter(c=>c[1].s.cat==='lluvia');
+    h=`<div class="panel"><div style="font-size:18px;font-weight:800">${tor.length?'⛈️ TORMENTA sobre '+tor.map(c=>c[0]).join(', '):llu.length?'🌧️ Nubes de lluvia sobre '+llu.map(c=>c[0]).join(', '):'🌤️ Sin nubes de tormenta sobre Guayas'}</div>
+     <div class="muted">${S.ir_utc?`Satélite GOES-19 · ${safe(String(S.ir_hora).slice(11))} (hace ${haceMin(S.ir_utc)} min) · se actualiza solo`:safe(S.error||'Cargando el satélite…')}</div>
+     <div class="gkp">${[['k','🚨',k.contingencia],['x','🔒',k.cerradas],['l','⚡',k.sin_luz],['i','🌊',k.inundado],['v','✅',k.volvio]].map(([f,i,n])=>`<span style="cursor:pointer;background:#22324f;border-radius:8px;padding:2px 8px" onclick="gIr('filtro','${f}')" title="${FDEF[f][0]}">${i} ${n||0}</span>`).join('')}</div>
+     ${X.aeropuerto&&X.aeropuerto.texto?`<div style="margin-top:6px">✈️ <b>Aeropuerto de Guayaquil (medido):</b> ${safe(X.aeropuerto.texto)} <span class="muted">(${safe(X.aeropuerto.hora)})</span></div>`:''}
+     <div style="margin-top:10px;font-weight:700">📍 Cantones <span class="muted" style="font-weight:400">— toque uno para entrar</span></div>
+     ${C.map(([c,e])=>`<div class="gfila" onclick="gIr('canton','${safe(c)}')"><span>${e.s.icono||''} <b>${safe(c)}</b> <span class="muted">${e.n} esc.</span></span><span>${e.nov?ICOF(e.f).replace(/(.)\1+/g,'$1')+' '+e.nov+' · ':''}${e.c.prob!=null?'🌧️ '+e.c.prob+'%':''}${e.s.mmh_max?' · 💧'+e.s.mmh_max:''} ›</span></div>`).join('')}</div>`}
+  else if(GN.nivel==='filtro'){const l=escFiltro(GN.filtro),ix={};(D.lista||[]).forEach(x=>ix[x.codigo]=x);const ev={};((D.ultimas_24h||{}).eventos||[]).forEach(e=>{if(!ev[e.codigo])ev[e.codigo]=e});
+    h=`<div class="panel"><div style="font-size:20px;font-weight:800">${FDEF[GN.filtro][0]}: ${l.length}</div><div class="muted">Toque una escuela: se marca en el mapa y sale todo — dónde está, contactos y a dónde replegar.</div>
+     ${l.length?l.map(m=>{const x=ix[m.c]||{},p=x.plan,e=ev[m.c];return `<div class="gfila" style="display:block" onclick="gIr('escuela','${safe(m.c)}')">
+      <div style="display:flex;justify-content:space-between;gap:6px"><span>${ICOF(m.f||'')} <b>${safe(m.c)}</b> ${safe(titulo(nomCorto(m.n)))}</span><span>${p&&p.dificultad?p.dificultad.icono:''} ›</span></div>
+      <div class="muted">📍 ${safe(m.k)} › ${safe(titulo(m.p||''))}${x.sin_luz_txt?' · ⚡ sin luz hace '+safe(x.sin_luz_txt):''}${GN.filtro==='r'&&x.caidas_hoy?' · 🔁 se fue '+x.caidas_hoy+' veces hoy'+((x.cortes_hoy||[]).length?' ('+x.cortes_hoy.map(c=>safe(c[0])+(c[1]?'→'+safe(c[1]):'→sigue')).join(', ')+')':''):''}${GN.filtro==='k'&&x.contingencia?' · 🚨 '+safe((x.contingencia.motivo||[]).join(', '))+' ('+safe(String(x.contingencia.fecha||'').slice(11,16))+')':''}${GN.filtro==='v'&&e?' · se fue '+safe(String(e.se_fue).slice(11,16))+' · volvió '+safe(String(e.volvio||'').slice(11,16))+' ('+safe(e.duro)+')':''}</div>
+      ${p?`<div style="font-size:13px;color:#ffcf8a">${safe(p.destino)}</div>`:''}</div>`}).join(''):'<div class="muted" style="margin-top:8px">✅ Ninguna escuela en esta lista ahora.</div>'}</div>`}
+  else if(GN.nivel==='canton'){const e=estCanton(GN.canton),c=e.c,P=parroquias(GN.canton),SS=(D.sectores||[]).filter(s=>s.canton===GN.canton);
+    h=`<div class="panel"><div class="muted">📍 CANTÓN</div><div style="font-size:20px;font-weight:800">${safe(GN.canton)}</div><div class="muted">${e.n} escuelas · ${P.length} parroquias</div>
+     ${c.valida_txt?`<div class="box ${c.valida==='si'||c.valida==='otra'?'k':'c'}">${safe(c.valida_txt)}</div>`:''}
+     ${cardClima('🌦️ Clima en '+safe(GN.canton),[satLinea(e.s.cat,e.s.t5,e.s.tormenta_pct?` · ${e.s.tormenta_pct}% del cantón con tormenta`:''),lluviaLinea(e.s.mmh_max),
+        c.prob!=null?`🌧️ Pronóstico: <b>${c.prob}%</b> de lluvia ahora · ${c.mm??0} mm en la hora · próximas 6 h: ${c.mm6??0} mm (${c.prob6??0}%)`:'',c.mm24!=null?`🌊 Últimas 24 h: <b>${c.mm24} mm</b>`:'',
+        c.inamhi?`🇪🇨 INAMHI hoy: ${c.inamhi.lluvia?'🌧️ con lluvia':'sin lluvia'} · ${safe(c.inamhi.min)}–${safe(c.inamhi.max)} °C<br><span class="muted">${(c.inamhi.periodos||[]).map(p=>safe(p.p)+': '+safe(p.c)).join(' · ')}</span>`:'',
+        c.sitrep?`📚 Afectaciones registradas (Gestión de Riesgos): ${c.sitrep}`:''])}
+     ${SS.map(s=>`<div class="box k">⚡ <b>${safe(s.titulo)}</b><br><span style="font-size:12px">${safe(s.causa)}</span></div>`).join('')}
+     <div style="margin-top:10px;font-weight:700">🏘️ Parroquias de ${safe(GN.canton)} <span class="muted" style="font-weight:400">— toque una para ver sus escuelas</span></div>
+     ${P.map(p=>{const cl=climaGrupo(p.l);return `<div class="gfila" onclick="gIr('parroquia','${safe(p.p)}')"><span>🏘️ <b>${safe(titulo(p.p))}</b> <span class="muted">🏫 ${p.l.length}</span></span><span>${p.nov?ICOF(p.f).replace(/(.)\1+/g,'$1')+' '+p.nov+' · ':''}${cl.cat?SATC[cl.cat][0]:''} ›</span></div>`}).join('')}</div>`}
+  else if(GN.nivel==='parroquia'){const l=escDe(GN.canton).filter(m=>(m.p||'SIN PARROQUIA')===GN.parroquia).sort((a,b)=>(ESNOV(b)-ESNOV(a))||a.c.localeCompare(b.c)),cl=climaGrupo(l),c=estCanton(GN.canton).c;
+    h=`<div class="panel"><div class="muted">📍 ${safe(GN.canton)} › 🏘️ PARROQUIA</div><div style="font-size:20px;font-weight:800">${safe(titulo(GN.parroquia))}</div><div class="muted">${l.length} escuela(s)</div>
+     ${cardClima('🌦️ Clima en la parroquia',[satLinea(cl.cat,cl.t,cl.tor?` · ${cl.tor} escuela(s) bajo tormenta`:cl.llu?` · ${cl.llu} bajo nubes de lluvia`:''),lluviaLinea(cl.mm),
+        cl.ah.length?'🌡️ Ahora (pronóstico en las escuelas): '+cl.ah.map(safe).join(' · '):'',Object.keys(cl.nv).filter(a=>a!=='sin datos').length?'⚠️ Riesgo de lluvia/inundación: '+Object.entries(cl.nv).filter(([a])=>a!=='sin datos').map(([a,b])=>`${safe(a)} ${b}`).join(' · '):'',c.prob!=null?`🌧️ Cantón: ${c.prob}% de lluvia ahora`:''])}
+     <div style="margin-top:10px;font-weight:700">🏫 Escuelas <span class="muted" style="font-weight:400">— toque una para ver toda su información</span></div>
+     ${l.map(m=>`<div class="gfila" onclick="gIr('escuela','${safe(m.c)}')"><span>🏫 <b>${safe(m.c)}</b> ${safe(titulo(nomCorto(m.n)))}</span><span>${ICOF(m.f||'')}${m.s==='t'?' ⛈️':m.s==='l'?' 🌧️':''} ›</span></div>`).join('')}</div>`}
+  else{const x=GN.ficha||{},se=x.satelite;
+    if(x.error){h=`<div class="panel">⚠️ ${safe(x.error)}</div>`}else{
+    h=`<div class="panel"><div class="muted">📍 ${safe(GN.canton)} › 🏘️ ${safe(titulo(GN.parroquia||''))}</div>
+     <div style="font-size:19px;font-weight:800;margin-top:2px">${ICO(x)} 🏫 ${safe(x.codigo)} · ${safe(x.recinto)}</div><div class="muted">${safe(x.direccion||'')}</div>
+     ${x.contingencia?`<div class="box k" style="border:2px solid #ff2d2d;margin-top:8px"><div style="font-weight:800;font-size:15px">🚨 CONTINGENCIA ${x.contingencia.nivel?'· nivel '+safe(String(x.contingencia.nivel).toUpperCase()):''}</div>
+       <div>🕘 Desde: <b>${safe(String(x.contingencia.fecha||'').slice(5,16))}</b></div><div>❓ Motivo: <b>${safe((x.contingencia.motivo||[]).join(', '))}</b></div>
+       ${x.contingencia.recomendacion?'<div>💡 '+safe(x.contingencia.recomendacion)+'</div>':''}${x.contingencia.decision?'<div>✅ Decisión: <b>'+safe(x.contingencia.decision)+'</b></div>':'<div class="muted">Todavía no hay decisión del supervisor.</div>'}</div>`:''}
+     ${planHtml(x)}
+     ${!x.con_novedad&&x.con_novedad!==undefined?'<div class="box" style="background:#30a46c22;border:1px solid #30a46c77">✅ Sin novedades reportadas en esta escuela.</div>':''}
+     ${cardClima('🌦️ Clima encima de la escuela',[se?satLinea(se.cat,se.t,''):'🛰️ Satélite: sin dato',se&&se.mmh!=null?lluviaLinea(se.mmh):'',x.clima&&x.clima.ahora?'🌡️ Ahora (pronóstico): '+safe(x.clima.ahora):'',x.clima&&x.clima.nivel&&x.clima.nivel!=='sin datos'?'⚠️ Riesgo de lluvia/inundación: <b>'+safe(x.clima.nivel)+'</b>':'',x.clima&&x.clima.zona?'🌊 Zona: '+safe(x.clima.zona):'',x.clima&&(x.clima.riesgos||[]).length?x.clima.riesgos.map(safe).join(' · '):''])}
+     ${detEscHtml(x,1).replace(/^<div class="panel" style="height:100%">/,'<div>').replace(/<button[^>]*>← Volver[^<]*<\/button>/,'')}
+     <button style="width:100%;margin-top:8px" onclick="gSubir()">⬅ Volver a ${GN.filtro&&FDEF[GN.filtro]?FDEF[GN.filtro][0]:safe(titulo(GN.parroquia||GN.canton||'Guayas'))}</button></div>`}}
+  $('gDet').innerHTML=h}
+function gLeyenda(){const L_={ir:`<div style="display:flex;align-items:center;gap:6px"><span>−80 °C</span><span style="display:inline-block;width:170px;height:9px;border-radius:4px;background:linear-gradient(90deg,#ff7fcb,#fff 6%,#000 14%,#800 20%,#f00 26%,#ff0 34%,#0f0 42%,#004056 50%,#00ffff 58%,#c5c5c5 62%,#555 100%)"></span><span>+20 °C</span></div>⛈️ rojo/negro = TORMENTA · 🌧️ amarillo/verde = lluvia · gris = sin lluvia`,
+   lluvia:`<div style="display:flex;align-items:center;gap:6px"><span>0,1</span><span style="display:inline-block;width:160px;height:9px;border-radius:4px;background:linear-gradient(90deg,#007a4b,#5fc800,#f5e000,#ff7a1a,#ff0000,#900000)"></span><span>50 mm/h</span></div>💧 lluvia medida por satélite`,
+   pron:`<span style="color:#2f6fd6">■</span> 70%+ · <span style="color:#5aa0ff">■</span> 40–70% · <span style="color:#9cc8ff">■</span> 20–40% de lluvia (pronóstico)`,color:'🌎 imagen en color real',nada:''}[GCAP];
+  $('gLey').innerHTML=(L_?L_+'<br>':'')+`<span style="color:#ff2d2d">●</span> contingencia <span style="color:#b06bff">●</span> cerrada <span style="color:#ffd400">●</span> sin luz <span style="color:#4f8cff">●</span> inundada <span style="color:#ff9b00">◌</span> sector sin luz`;
+  $('gFuente').innerHTML=`${safe(GCAPS[GCAP][1])} · Fuentes: NASA GIBS, NOAA GOES-19, NASA IMERG, Open-Meteo, INAMHI y los reportes de las escuelas. Mapa base: Esri (gratuito).`}
+window.verEsc=function(c){gIr('escuela',String(c))};
+function gPintar(){$('gCapas').innerHTML=Object.entries(GCAPS).map(([k,v])=>`<button class="${GCAP===k?'pri':''}" onclick="GCAP='${k}';gPintar()">${v[0]}</button>`).join('');gLeyenda();
+  if(!window.L){$('viejo').style.display='';$('vivo').querySelector('#gmap').innerHTML='<div class="muted" style="padding:20px">Sin conexión al mapa: se muestra la vista simple de abajo.</div>';return}
+  if(!GM){gIni()}else{gDibujar(false)}gSatCapas();if(GN.nivel!=='escuela')gDetalle();else gMigas()}
+
+function mapaSvg(){   // 🗺️ sin internet: el mismo mapa dibujado aquí (sin calles), con los mismos colores
+  const P=(D.mapa||[]).filter(pasa).filter(x=>$('cTodas').checked||x.f);if(!P.length){$('mapa').innerHTML='<div class="muted" style="padding:20px">Sin escuelas para mostrar.</div>';return}
+  const la=P.map(x=>x.la),lo=P.map(x=>x.lo),a0=Math.min(...la),a1=Math.max(...la),o0=Math.min(...lo),o1=Math.max(...lo),W=1000,H=Math.max(500,Math.round(W*(a1-a0)/((o1-o0)||1))),pad=30;
+  const X=v=>pad+(v-o0)/((o1-o0)||1)*(W-2*pad),Y=v=>pad+(a1-v)/((a1-a0)||1)*(H-2*pad);
+  const cc={};P.forEach(x=>{(cc[x.ca]=cc[x.ca]||[]).push(x)});
+  let h=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%;background:#0b1730">`;
+  Object.entries(cc).forEach(([c,l])=>{if(l.length<4)return;const mx=l.reduce((s,x)=>s+X(x.lo),0)/l.length,my=l.reduce((s,x)=>s+Y(x.la),0)/l.length;h+=`<text x="${mx}" y="${my-14}" fill="#9badca" font-size="13" text-anchor="middle">${safe(c)}</text>`});
+  P.slice().sort((a,b)=>(a.f?1:0)-(b.f?1:0)).forEach(x=>{const t=$('cNov').checked&&x.f;h+=`<circle cx="${X(x.lo).toFixed(1)}" cy="${Y(x.la).toFixed(1)}" r="${t?(x.f.includes('k')?10:8):4}" fill="${COL[x.nv]||COL['sin datos']}" stroke="${t?(x.f.includes('k')?'#ff2d2d':x.f.includes('l')?'#ffd400':x.f.includes('i')?'#4f8cff':'#fff'):'#0008'}" stroke-width="${t?3:1}" style="cursor:pointer" onclick="verEsc('${safe(x.c)}')"><title>${safe(x.c)} · ${safe(x.n)} · ${safe(x.ca)} · riesgo ${safe(x.nv)}${x.f?' · '+x.f.split('').map(k=>NOV[k]).join(' · '):''}</title></circle>`});
+  $('mapa').innerHTML=h+'</svg>'}
+function pintarMapa(){if(!window.L)return mapaSvg();if(!MAP)$('mapa').innerHTML='';iniMapa();CAPA.clearLayers();const todas=$('cTodas').checked,nov=$('cNov').checked,b=[];
+  (D.mapa||[]).forEach(x=>{if(!pasa(x))return;if(!todas&&!x.f)return;const tiene=nov&&x.f;
+    const m=L.circleMarker([x.la,x.lo],{radius:tiene?(x.f.includes('k')?11:9):5,color:tiene?(x.f.includes('k')?'#ff2d2d':x.f.includes('l')?'#ffd400':x.f.includes('i')?'#4f8cff':'#ffffff'):'#0006',weight:tiene?3:1,fillColor:COL[x.nv]||COL['sin datos'],fillOpacity:tiene?.95:.75});
+    m.bindPopup(`<b>${safe(x.c)} · ${safe(x.n)}</b><br>${safe(x.ca)}<br>🌧️ Riesgo: <b>${safe(x.nv.toUpperCase())}</b>${x.z?' · zona que se inunda seguido':''}${x.ah?'<br>Ahora: '+safe(x.ah):''}${x.f?'<br>'+x.f.split('').map(k=>NOV[k]).join(' · '):''}<br><a href="#" onclick="verEsc('${safe(x.c)}');return false">Ver detalle ↓</a>`);
+    m.addTo(CAPA);b.push([x.la,x.lo])});
+  (D.sectores||[]).forEach(s=>{L.circle(s.centro,{radius:Math.max(800,(s.radio_km+0.6)*1000),color:'#ff9b00',weight:3,dashArray:'6 5',fillColor:'#ffd400',fillOpacity:.12}).bindPopup(`<b>⚡ ${safe(s.titulo)}</b><br>${safe(s.texto)}`).addTo(CAPA)});
+  if(primera&&b.length){MAP.fitBounds(b,{padding:[20,20]});primera=false}}
+function pintarSect(){const S=D.sectores||[];$('sect').innerHTML=S.length?`<div class="panel" style="border:2px solid #ff9b00;margin-bottom:12px"><h3 style="margin-top:0">⚡🗺️ Sectores que parecen SIN LUZ <span class="muted" style="font-size:12px;font-weight:400">— varias escuelas cercanas sin luz a la vez (por su ubicación), cruzado con el pronóstico</span></h3>
+${S.map(s=>`<div style="padding:8px 0;border-top:1px solid #8883"><b style="font-size:16px">${s.todo_canton?'🔴':'🟠'} ${safe(s.titulo)}</b> <span class="chip">${s.escuelas_sin_luz} escuelas sin luz${s.escuelas_canton?` · ${s.sin_luz_canton} de ${s.escuelas_canton} del cantón`:''}</span> <span class="chip" style="background:${s.llueve?'#2f6fd6':(s.prob==null&&s.mm24==null?'#555':'#7a4bd1')}">${s.llueve?'🌧️ coincide con lluvia':(s.prob==null&&s.mm24==null?'❔ sin pronóstico':'⚡ sin lluvia: falla eléctrica')}</span>
+<div class="muted" style="margin:4px 0">${safe(s.causa)}${s.con_luz_cerca.length?` · En la misma zona <b>${s.con_luz_cerca.length}</b> escuela(s) SÍ tienen luz (corte parcial)`:''}</div>
+<div style="font-size:13px">${s.escuelas.map(e=>`<a href="#" onclick="verEsc('${safe(e.codigo)}');return false">${safe(e.codigo)} ${safe(e.recinto)}</a>${e.parroquia?' <span class="muted">('+safe(e.parroquia)+')</span>':''}${e.desde?' · '+safe(e.desde):''}`).join('<br>')}</div></div>`).join('')}</div>`:''}
+const CAPW=[['rain','🌧️ Lluvia'],['clouds','☁️ Nubes'],['satellite','🛰️ Satélite'],['radar','📡 Radar'],['thunder','⛈️ Tormentas'],['wind','💨 Viento']];let capW='rain';
+function windy(c){capW=c||capW;$('windy').src=`https://embed.windy.com/embed2.html?lat=-2.15&lon=-79.95&detailLat=-2.19&detailLon=-79.89&width=650&height=520&zoom=8&level=surface&overlay=${capW}&product=ecmwf&menu=&message=true&marker=&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1`;
+  $('capW').innerHTML=CAPW.map(([k,t])=>`<button class="${k===capW?'pri':''}" onclick="windy('${k}')">${t}</button>`).join('')}
+async function guardarTels(){try{const r=await api('/api/luz/avisos',{tels:[$('t1').value,$('t2').value].filter(x=>x.trim())});$('tmsg').innerHTML='✅ Guardado ('+r.tels.length+' número(s)).';cargar()}catch(e){$('tmsg').innerHTML='⚠️ '+safe(e.message)}}
+// ---------------------------------------------------------------- 🗺️ mapa cantonal
+let CS={},CC={},CI=-1,CSEL='Guayaquil',CPLAY=null,CGEO=false;
+const ESC_C={valida:[['si','#ef735e','Confirmado (pronóstico + escuelas)'],['otra','#b98ed7','Escuelas con problemas, sin lluvia (otra causa)'],['vigilar','#f7bf68','Pronóstico de lluvia, escuelas sin novedad'],['normal','#3f6b5e','Normal']],
+ prob:[[75,'#cce9ab','≥ 75 %'],[50,'#86c9c0','50–74 %'],[30,'#479caa','30–49 %'],[10,'#477985','10–29 %'],[0,'#35515a','< 10 %']],
+ mm:[[15,'#ef735e','≥ 15 mm (muy fuerte)'],[7.5,'#f7bf68','7,5–15 mm (fuerte)'],[2.5,'#51bdad','2,5–7,5 mm'],[0.1,'#508fbb','llovizna'],[0,'#35515a','sin lluvia']],
+ mm24:[[60,'#ea715d','≥ 60 mm'],[30,'#eda858','30–60 mm (posible anegamiento)'],[15,'#57aba6','15–30 mm'],[1,'#5188a4','1–15 mm'],[0,'#35515a','< 1 mm']],
+ esc:[[5,'#ef735e','5 o más escuelas'],[2,'#f7bf68','2–4'],[1,'#86c9c0','1'],[0,'#35515a','ninguna']],
+ sitrep:[[20,'#b98ed7','20 o más eventos'],[10,'#9a7bc7','10–19'],[5,'#6f6aa8','5–9'],[1,'#4e5a86','1–4'],[0,'#35515a','0']]};
+function valC(k){const c=CC[k]||{},cap=$('capC').value,i=CI;
+  if(cap==='valida')return c.valida||'normal';
+  if(cap==='prob')return ((CS.prob||{})[k]||[])[i];
+  if(cap==='mm')return ((CS.mm||{})[k]||[])[i];
+  if(cap==='mm24'){const a=((CS.mm||{})[k]||[]).slice(Math.max(0,i-23),i+1);return a.reduce((s,v)=>s+(+v||0),0)}
+  if(cap==='esc')return (c.sin_luz||0)+(c.inundado||0)+(c.contingencia||0);
+  return c.sitrep||0}
+function colC(v){const e=ESC_C[$('capC').value];if($('capC').value==='valida')return (e.find(x=>x[0]===v)||e[3])[1];if(v==null||isNaN(v))return '#4a5560';return (e.find(x=>v>=x[0])||e[e.length-1])[1]}
+async function iniCant(){if(CGEO)return;CGEO=true;try{const t=await (await fetch('/luz/cantones.svg')).text();$('cgeo').innerHTML=t;const sv=$('cgeo').querySelector('svg');sv.style.width='100%';sv.style.height='auto';sv.style.display='block';
+  sv.querySelectorAll('.zone').forEach(z=>{z.style.cursor='pointer';z.setAttribute('stroke','#0b1730');z.setAttribute('stroke-width','1');z.onclick=()=>{CSEL=z.dataset.name;CESC=null;CZOOM=true;pintarCant()};const tt=document.createElementNS('http://www.w3.org/2000/svg','title');z.append(tt)})}catch(e){$('cgeo').innerHTML='<div class="muted" style="padding:20px">No se pudo cargar el mapa de cantones.</div>'}}
+// ⚡🗺️ escuelas afectadas y sectores sin luz SOBRE el mapa cantonal (lat/lon → coordenadas del mapa)
+const PJ={a:225.9035,b:18234.583,c:-216.387,d:-129.0275};const xy=(la,lo)=>[PJ.a*lo+PJ.b,PJ.c*la+PJ.d];
+let CESC=null,CZOOM=false,VB=[0,0,500,565];
+const NS='http://www.w3.org/2000/svg',mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+function zoomCant(){const sv=$('cgeo').querySelector('svg');if(!sv)return;let vb=[0,0,500,565];
+  if(CZOOM&&CSEL){const z=[...sv.querySelectorAll('.zone')].find(z=>z.dataset.name===CSEL);let pts=(D.mapa||[]).filter(m=>m.k===CSEL).map(m=>xy(m.la,m.lo));
+    if(CSECT!=null&&(D.sectores||[])[CSECT]){const S=D.sectores[CSECT];pts=S.escuelas.map(e=>xy(e.la,e.lo))}
+    if(CESC){const m=(D.mapa||[]).find(m=>m.c===CESC);if(m){const [x,y]=xy(m.la,m.lo);pts=[[x-12,y-12],[x+12,y+12]];const xl=(D.lista||[]).find(y=>y.codigo===CESC),pl=xl&&xl.plan;
+      if(pl&&pl.alterna&&pl.alterna.la!=null)pts.push(xy(pl.alterna.la,pl.alterna.lo));if(pl&&pl.cpe&&pl.cpe_km!=null&&pl.cpe_km<6)pts.push(xy(pl.cpe[0],pl.cpe[1]))}}
+    if(z){let b=z.getBBox();if(pts.length){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),w=Math.max(x1-x0,14),h=Math.max(y1-y0,14);b={x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,width:w,height:h}}
+      const p=Math.max(b.width,b.height)*0.18+3;let w=b.width+2*p,h=b.height+2*p;const r=500/565;if(w/h<r)w=h*r;else h=w/r;vb=[b.x+b.width/2-w/2,b.y+b.height/2-h/2,w,h]}}
+  VB=vb;sv.setAttribute('viewBox',vb.map(v=>v.toFixed(1)).join(' '));$('czoom').style.display=CZOOM?'':'none';const u=vb[2]/500;
+  sv.querySelectorAll('path').forEach(p=>p.setAttribute('vector-effect','non-scaling-stroke'));     // las líneas no engordan al acercar
+  sv.querySelectorAll('text:not(#ovl text)').forEach(t=>{if(!t.dataset.fs){t.dataset.fs=t.getAttribute('font-size')||11;t.dataset.sw=t.getAttribute('stroke-width')||2}
+    t.setAttribute('font-size',t.dataset.fs*u);t.setAttribute('stroke-width',t.dataset.sw*u)});
+  sv.querySelectorAll('circle:not(#ovl circle)').forEach(c=>{if(!c.dataset.r)c.dataset.r=c.getAttribute('r');c.setAttribute('r',c.dataset.r*u)})}
+function pintarOvl(){const sv=$('cgeo').querySelector('svg');if(!sv)return;let g=sv.querySelector('#ovl');if(g)g.remove();g=mk('g',{id:'ovl'});sv.append(g);const u=VB[2]/500;
+  const POS={},OC=[],libre=(x,y,w,h)=>{if(OC.some(o=>x<o[0]+o[2]&&x+w>o[0]&&y-h<o[1]&&y>o[1]-o[3]))return false;OC.push([x,y,w,h]);return true};
+  (D.sectores||[]).forEach((S,i)=>{const [x,y]=xy(S.centro[0],S.centro[1]),r=Math.max(5*u,(S.radio_km+0.8)*2.1);
+    const c=mk('circle',{cx:x,cy:y,r,fill:'#ffd400','fill-opacity':.22,stroke:'#ff9b00','stroke-width':2*u,'stroke-dasharray':`${4*u} ${3*u}`});c.style.cursor='pointer';c.onclick=e=>{e.stopPropagation();verSector(i)};
+    const tt=mk('title',{});tt.textContent='⚡ '+S.titulo;c.append(tt);g.append(c);
+    const t=mk('text',{x,y:y-r-2*u,'text-anchor':'middle','font-size':11*u,fill:'#ffd400',stroke:'#102a34','stroke-width':3*u,'paint-order':'stroke','font-weight':700});t.textContent='⚡ SIN LUZ';t.style.pointerEvents='none';g.append(t)});
+  if(CZOOM&&CSEL){const muchas=false;(D.mapa||[]).filter(m=>m.k===CSEL&&/[likc]/.test(m.f||'')).forEach(m=>{const [x,y]=xy(m.la,m.lo),w=44*9*u*.58;   // las afectadas primero, una debajo de otra si están juntas
+      for(const dy of [0,12,-12,24,-24,36,-36,48,-48,60]){if(libre(x+6*u,y+3*u+dy*u,w,10*u)){POS[m.c]=[x+6*u,y+3*u+dy*u];break}}});       // 🔍 al acercar: TODAS las escuelas del cantón con su nombre chiquito
+    (D.mapa||[]).filter(m=>m.k===CSEL&&!/[likc]/.test(m.f||'')).forEach(m=>{const [x,y]=xy(m.la,m.lo);
+      const c=mk('circle',{cx:x,cy:y,r:2.2*u,fill:'#cfe3ff',stroke:'#102a34','stroke-width':.8*u});c.style.cursor='pointer';const tt=mk('title',{});tt.textContent=`${m.c} · ${m.n} · con luz / sin novedad`;c.append(tt);c.onclick=e=>{e.stopPropagation();verEscMapa(m.c)};g.append(c);
+      const tx_=m.c+' '+m.n.replace(/^(UNIDAD EDUCATIVA|ESCUELA DE EDUCACI[OÓ]N B[AÁ]SICA|ESCUELA)( FISCAL( MIXTA)?)?\s*/i,'').slice(0,22);
+      if(!muchas&&libre(x+3.5*u,y+2.5*u,tx_.length*6.5*u*.56,7*u)){const t=mk('text',{x:x+3.5*u,y:y+2.5*u,'font-size':6.5*u,fill:'#dfe9f7',stroke:'#102a34','stroke-width':2*u,'paint-order':'stroke'});t.textContent=m.c+' '+m.n.replace(/^(UNIDAD EDUCATIVA|ESCUELA DE EDUCACI[OÓ]N B[AÁ]SICA|ESCUELA)( FISCAL( MIXTA)?)?\s*/i,'').slice(0,22);t.style.pointerEvents='none';g.append(t)}})}
+  (D.mapa||[]).filter(m=>/[likc]/.test(m.f||'')).forEach(m=>{if(CZOOM&&CSEL&&m.k===CSEL){const [x,y]=xy(m.la,m.lo),ic=(m.f.includes('k')?'🚨':'')+(m.f.includes('c')?'🔒':'')+(m.f.includes('l')?'⚡':'')+(m.f.includes('i')?'🌊':'');
+      const t=mk('text',{x:x+6*u,y:y+3*u,'font-size':9*u,'font-weight':700,fill:m.f.includes('k')?'#ff8080':m.f.includes('c')?'#d6a8ff':m.f.includes('l')?'#ffd400':'#8fb6ff',stroke:'#102a34','stroke-width':3*u,'paint-order':'stroke'});
+      const P_=POS[m.c];if(P_){t.setAttribute('x',P_[0]);t.setAttribute('y',P_[1]);if(Math.abs(P_[1]-(y+3*u))>1)g.append(mk('line',{x1:x,y1:y,x2:P_[0]-1*u,y2:P_[1]-3*u,stroke:'#ffd400','stroke-width':.8*u}))}
+      const tx2=ic+' '+m.c+' '+m.n.replace(/^(UNIDAD EDUCATIVA|ESCUELA DE EDUCACI[OÓ]N B[AÁ]SICA|ESCUELA)( FISCAL( MIXTA)?)?\s*/i,'').slice(0,26)+(m.f.includes('c')?' · CERRADA':m.f.includes('l')?' · SIN LUZ':m.f.includes('i')?' · INUNDADA':'');
+      t.textContent=ic+' '+m.c+' '+m.n.replace(/^(UNIDAD EDUCATIVA|ESCUELA DE EDUCACI[OÓ]N B[AÁ]SICA|ESCUELA)( FISCAL( MIXTA)?)?\s*/i,'').slice(0,26)+(m.f.includes('c')?' · CERRADA':m.f.includes('l')?' · SIN LUZ':m.f.includes('i')?' · INUNDADA':'');t.style.pointerEvents='none';g.append(t)}
+    const [x,y]=xy(m.la,m.lo),k=m.f.includes('k'),l=m.f.includes('l'),i=m.f.includes('i'),ce=m.f.includes('c');
+    const c=mk('circle',{cx:x,cy:y,r:(CESC===m.c?5:3.4)*u,fill:k?'#ff2d2d':ce?'#b06bff':l?'#ffd400':'#4f8cff',stroke:CESC===m.c?'#fff':'#102a34','stroke-width':(CESC===m.c?2:1)*u});c.style.cursor='pointer';
+    const tt=mk('title',{});tt.textContent=`${m.c} · ${m.n}${l?' · ⚡ sin luz':''}${i?' · 🌊 inundada':''}${k?' · 🚨 contingencia':''}${ce?' · 🔒 cerrada / sin ingreso':''}`;c.append(tt);c.onclick=e=>{e.stopPropagation();verEscMapa(m.c)};g.append(c)})}
+function pintarPlan(g,u){const x=CESC&&(D.lista||[]).find(y=>y.codigo===CESC);if(!x||!x.plan||!x.plan.desde)return;const p=x.plan,[x0,y0]=xy(p.desde[0],p.desde[1]);
+  const dib=(la,lo,txt,col)=>{const [x1,y1]=xy(la,lo);g.append(mk('line',{x1:x0,y1:y0,x2:x1,y2:y1,stroke:col,'stroke-width':2*u,'stroke-dasharray':`${5*u} ${3*u}`}));
+    g.append(mk('circle',{cx:x1,cy:y1,r:4.5*u,fill:col,stroke:'#fff','stroke-width':1.2*u}));const t=mk('text',{x:x1+6*u,y:y1+3*u,'font-size':9*u,'font-weight':700,fill:col,stroke:'#102a34','stroke-width':3*u,'paint-order':'stroke'});t.textContent=txt;g.append(t)};
+  if(p.alterna&&p.alterna.la!=null)dib(p.alterna.la,p.alterna.lo,`➡️ ${p.alterna.codigo} (${p.alterna.km} km)`,'#3ee08f');
+  if(p.cpe&&p.cpe_km!=null&&p.cpe_km<60)dib(p.cpe[0],p.cpe[1],`🏢 CPE (${p.cpe_km} km)`,'#7fd3ff')}
+function verSector(i){const S=(D.sectores||[])[i];if(!S)return;CSEL=S.canton;CESC=null;CZOOM=true;CSECT=i;pintarCant();$('cdet').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function verEscMapa(c){const x=(D.lista||[]).find(y=>y.codigo===c);if(!x)return;CSEL=x.canton_k||CSEL;CESC=c;CZOOM=true;CSECT=null;pintarCant();$('cdet').scrollIntoView({behavior:'smooth',block:'nearest'})}
+let CSECT=null;
+function planHtml(x){const p=x.plan;if(!p)return'';const a=p.alterna,d=p.dificultad,vaAlt=a&&p.destino.includes(a.codigo);
+  const btn=(u,t,c)=>u?`<a href="${safe(u)}" target="_blank" rel="noopener" style="display:inline-block;margin:6px 6px 0 0;background:${c};color:#fff;border-radius:9px;padding:9px 12px;font-weight:700;text-decoration:none">${t}</a>`:'';
+  return `<div class="box" style="border:2px solid #ff9b00;background:#ff9b0018;margin-top:8px"><div style="font-weight:800;font-size:15px">🚨 PLAN DE CONTINGENCIA ${p.motivo?'<span class="muted" style="font-weight:400">· por '+safe(p.motivo)+'</span>':''}</div>
+   ${p.decision?'<div>✅ Decisión del supervisor: <b>'+safe(p.decision)+'</b></div>':''}
+   <div style="font-size:16px;font-weight:800;margin-top:4px">${safe(p.destino)}</div>
+   ${vaAlt&&a.como_llegar?`<div class="muted" style="font-size:12px">${safe(a.como_llegar)}</div>`:''}
+   ${a&&(a.por_que||[]).length?`<div style="font-size:13px;margin-top:4px"><b>¿Por qué ${vaAlt?'esta escuela':'la '+safe(a.codigo)}?</b> ${a.por_que.map(safe).join(' · ')}</div>`:''}
+   <div>${vaAlt?btn(a.maps,'🧭 Cómo llegar a la escuela '+safe(a.codigo),'#1f7a4d'):''}${p.cpe_maps?btn(p.cpe_maps,'🏢 Cómo llegar al CPE'+(p.cpe_km!=null?' ('+p.cpe_km+' km)':''),vaAlt?'#22324f':'#1f7a4d'):''}${!vaAlt&&a?btn(a.maps,'🏫 Escuela más cercana '+safe(a.codigo)+' ('+a.km+' km)','#22324f'):''}</div>
+   ${d?`<div style="margin-top:8px;padding:6px 8px;border-radius:8px;background:#0b1730aa"><b>${d.icono} Dificultad para llegar: ${safe(d.nivel)}</b>${(d.motivos||[]).length?'<div style="font-size:13px">'+d.motivos.map(safe).join('<br>')+'</div>':''}</div>`:''}</div>`}
+const ICO=x=>(x.contingencia?'🚨':'')+((x.cerrada||x.sin_ingreso)?'🔒':'')+(x.sin_luz?'⚡':'')+(x.inundado?'🌊':'')+(x.volvio?'✅':'')+(x.repite?'🔁':'');
+function detEscHtml(x,sc){const planHtml_=sc?()=>'':planHtml;const S=(D.sectores||[]).find(s=>s.escuelas.some(e=>e.codigo===x.codigo)),k=x.contingencia,c=sc?null:x.clima;
+  return `<div class="panel" style="height:100%">${sc?'':`<div class="muted" style="font-size:12px">📍 CANTÓN</div><h3 style="margin:0 0 2px">${safe(x.canton_k||x.canton)}</h3>`}
+  ${S?`<div class="box k" style="margin:6px 0;cursor:pointer" onclick="verSector(${(D.sectores||[]).indexOf(S)})">⚡ <b>${safe(S.titulo)}</b><br><span style="font-size:12px">${S.escuelas_sin_luz} escuelas sin luz · ${safe(S.causa)}</span></div>`:''}
+  ${sc?'':`<div style="font-size:17px;font-weight:700;margin-top:6px">${ICO(x)} ${safe(x.codigo)} · ${safe(x.recinto)}</div>
+  <div class="muted">${safe(x.parroquia)}${x.direccion?' · '+safe(x.direccion):''}</div>`}
+  <div style="display:grid;gap:4px;margin-top:8px;font-size:13px">
+   ${x.sin_luz?`<div>⚡ <b>SIN LUZ</b>${x.sin_luz_txt?' desde hace <b>'+safe(x.sin_luz_txt)+'</b>':''}</div>`:''}
+   ${x.volvio?`<div>✅ Volvió la luz a las ${safe(x.volvio_hora)} (estuvo ${safe(x.volvio_duro)} sin luz)</div>`:''}
+   ${x.inundado?`<div>🌊 <b>INUNDADA</b>${x.inundacion_txt?': '+safe(x.inundacion_txt):''}</div>`:''}
+   ${x.repite||x.caidas_hoy>1?`<div class="box" style="border:1px solid #ff8a8a77">🔁 <b>LUZ INTERMITENTE:</b> se fue <b>${x.caidas_hoy} veces hoy</b>${(x.cortes_hoy||[]).length?'<br>'+x.cortes_hoy.map(c=>'⚡ se fue '+safe(c[0])+(c[1]?' → volvió '+safe(c[1]):' → <b>sigue sin luz</b>')).join('<br>'):''}<div class="muted" style="font-size:12px">La luz se va y regresa: posible falla en el transformador o en la red del sector.</div></div>`:''}
+   ${x.cerrada?'<div>🔒 <b>ESCUELA CERRADA</b></div>':''}${x.sin_ingreso?'<div>⛔ <b>NO LES DEJARON ENTRAR</b> / no se pudo llegar</div>':''}${x.dificil?'<div>🚧 Acceso difícil</div>':''}${x.corte_sector?'<div>🕯️ Corte de luz en el sector (lo dijo el operador)</div>':''}
+   ${x.llegada_rep&&x.llegada_rep.txt?`<div class="muted">🧑‍💻 Operador al llegar (${safe(x.llegada_rep.hora)}): ${safe(x.llegada_rep.txt)}</div>`:''}
+   ${planHtml_(x)}
+   ${k&&!sc?`<div class="box k">🚨 <b>Contingencia</b> ${safe(k.fecha)} · ${safe((k.motivo||[]).join(', '))}${k.recomendacion?'<br>'+safe(k.recomendacion):''}</div>`:''}
+   ${x.reporte?`<div>🧑‍💼 ${safe(x.reporte.quien)} (${safe(x.reporte.fecha)}): ${safe(x.reporte.luz)} ${safe(x.reporte.detalle)}</div>`:''}
+   ${c?`<div>🌧️ Clima: ${safe(c.ahora||'')} ${c.nivel?'· riesgo '+safe(c.nivel):''}${(c.escuela_dice||[]).length?'<br>🏫 La escuela dice: '+safe(c.escuela_dice.join(' · ')):''}</div>`:''}
+   ${(x.contactos||[]).length?`<div>📞 ${x.contactos.map(y=>safe(y.cargo)+' '+safe(y.nombre)+' <a href="tel:'+safe(y.telefono)+'">'+safe(y.telefono)+'</a>').join('<br>📞 ')}</div>`:''}
+   ${(x.personal||[]).length?`<div>👷 ${x.personal.map(y=>safe(y.rol)+' '+safe(y.nombre)+' <a href="tel:'+safe(y.telefono)+'">'+safe(y.telefono)+'</a>').join('<br>👷 ')}</div>`:''}
+   ${x.mapa?`<a href="${safe(x.mapa)}" target="_blank" rel="noopener">🗺️ Abrir en Google Maps</a>`:''}</div>
+  <button style="margin-top:10px;width:100%" onclick="CESC=null;CSECT=null;pintarCant()">← Volver a ${safe(x.canton_k||'cantón')}</button></div>`}
+function listaCantHtml(k){const L=(D.lista||[]).filter(x=>x.canton_k===k&&(x.sin_luz||x.inundado||x.contingencia||x.volvio||x.repite||x.cerrada||x.sin_ingreso)),SS=(D.sectores||[]).map((s,i)=>[s,i]).filter(([s])=>s.canton===k);
+  return (SS.length?`<div style="margin-top:10px">${SS.map(([s,i])=>`<div class="box k" style="margin:4px 0;cursor:pointer${CSECT===i?';outline:2px solid #ffd400':''}" onclick="verSector(${i})">⚡ <b>${safe(s.titulo)}</b><br><span style="font-size:12px">${s.escuelas.map(e=>safe(e.codigo)+' '+safe(e.recinto)).join(' · ')}</span></div>`).join('')}</div>`:'')
+   +`<div style="margin-top:10px;font-weight:700">🏫 Escuelas con novedad en ${safe(k)} (${L.length})</div>`
+   +(L.length?`<div style="max-height:230px;overflow:auto;font-size:13px;margin-top:4px">${L.map(x=>`<div style="padding:4px 0;border-bottom:1px solid #8883;cursor:pointer" onclick="verEscMapa('${safe(x.codigo)}')">${ICO(x)} <b>${safe(x.codigo)}</b> ${safe(x.recinto)} <span class="muted">${safe(x.parroquia)}</span></div>`).join('')}</div>`:'<div class="muted">Ninguna escuela reporta problemas ahora.</div>')}
+function pintarCant(){const X=D.cantonal||{};CC=X.cantones||{};CS=X.serie||{};const n=(CS.t||[]).length;
+  $('ctime').min=0;$('ctime').max=Math.max(0,n-1);if(CI>=n||CI<0)CI=CS.ahora||0;$('ctime').value=CI;const tt=(CS.t||[])[CI]||'';$('cfecha').textContent=tt?tt.slice(8,10)+'/'+tt.slice(5,7)+' '+tt.slice(11,16)+(CI===CS.ahora?' (ahora)':CI>CS.ahora?' (pronóstico)':' (ya pasó)'):'';
+  const usaT=['prob','mm','mm24'].includes($('capC').value);$('ctime').disabled=$('cplay').disabled=!usaT;
+  document.querySelectorAll('#cgeo .zone').forEach(z=>{const k=z.dataset.name,v=valC(k);z.setAttribute('fill',colC(v));z.setAttribute('stroke',k===CSEL?'#ffffff':'#0b1730');z.setAttribute('stroke-width',k===CSEL?'2.5':'1');
+    const c=CC[k]||{};z.querySelector('title').textContent=k+' · '+(c.valida_txt||'')});
+  $('cley').innerHTML=ESC_C[$('capC').value].map(x=>`<span style="display:inline-flex;align-items:center;gap:5px;margin-right:10px"><span class="pt" style="background:${x[1]}"></span>${x[2]}</span>`).join('');
+  zoomCant();pintarOvl();{const g_=$('cgeo').querySelector('#ovl');if(g_)pintarPlan(g_,VB[2]/500)}
+  const xe=CESC&&(D.lista||[]).find(y=>y.codigo===CESC);if(xe){$('cdet').innerHTML=detEscHtml(xe);return fuenteCant(X)}
+  const c=CC[CSEL]||{},mm=((CS.mm||{})[CSEL]||[]),mx=Math.max(5,...mm.map(v=>+v||0));
+  $('cdet').innerHTML=`<div class="panel" style="height:100%"><h3 style="margin:0 0 4px">${safe(CSEL)}</h3><div class="muted">${c.escuelas||0} escuela(s) del CNE en este cantón</div>
+  <div class="box ${c.valida==='si'?'k':'c'}" style="margin:8px 0">${safe(c.valida_txt||'Sin datos del pronóstico todavía.')}</div>
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-size:13px">
+   <div>🌧️ Lluvia probable ahora: <b>${c.prob??'—'} %</b></div><div>💧 Lluvia ahora: <b>${c.mm??'—'} mm</b></div>
+   <div>🌊 Últimas 24 h: <b>${c.mm24??'—'} mm</b></div><div>⏭️ Próximas 6 h: <b>${c.mm6??'—'} mm</b> (${c.prob6??'—'} %)</div>
+   <div>⚡ Sin luz: <b>${c.sin_luz||0}</b></div><div>🌊 Inundadas: <b>${c.inundado||0}</b></div>
+   <div>🚨 Contingencias: <b>${c.contingencia||0}</b></div><div>🏫 Escuelas dicen que llueve: <b>${c.llueve||0}</b></div>
+   <div>✅ Volvió la luz: <b>${c.volvio||0}</b></div><div>📚 Afectaciones (SitRep): <b>${c.sitrep||0}</b></div></div>
+  ${c.inamhi?`<div class="muted" style="margin-top:8px">🇪🇨 <b>INAMHI hoy:</b> ${c.inamhi.lluvia?'🌧️ con lluvia':'sin lluvia'} · ${safe(c.inamhi.min)}–${safe(c.inamhi.max)} °C<br>${(c.inamhi.periodos||[]).map(p=>safe(p.p)+': '+safe(p.c)).join(' · ')}</div>`:''}
+  <div style="margin-top:8px;font-size:12px;color:#9badca">Lluvia por hora (mm) · la barra blanca es la hora elegida</div>
+  <div style="display:flex;align-items:flex-end;gap:1px;height:80px;margin-top:4px">${mm.map((v,i)=>`<i title="${safe((CS.t||[])[i]||'')} · ${v} mm" style="flex:1;height:${Math.max(2,(+v||0)*78/mx)}px;background:${i===CI?'#fff':i<CS.ahora?'#4f6b80':'#51bdad'}"></i>`).join('')}</div>
+  ${listaCantHtml(CSEL)}
+  <button style="margin-top:10px;width:100%" onclick="$('q').value=nrm('${safe(CSEL)}').split(' ').pop().slice(0,8);F='';pintar();$('lista').scrollIntoView({behavior:'smooth'})">🏫 Ver la ficha completa de las escuelas de ${safe(CSEL)} (abajo)</button></div>`;
+  fuenteCant(X)}
+function fuenteCant(X){
+  $('cfuente').innerHTML=`Pronóstico: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>${X.actualizado?' ('+safe(X.actualizado)+')':''} · <a href="https://inamhi.gob.ec/pronos/visor-pronosticos" target="_blank" rel="noopener">INAMHI</a>${X.aeropuerto&&X.aeropuerto.texto?' · ✈️ Aeropuerto de Guayaquil ahora: <b>'+safe(X.aeropuerto.texto)+'</b> ('+safe(X.aeropuerto.hora)+')':''} · <a href="${safe(X.sitrep||'#')}" target="_blank" rel="noopener">SitRep Gestión de Riesgos</a> · Cartografía INEC/OCHA vía geoBoundaries (CC BY 3.0 IGO)${X.error?' · ⚠️ '+safe(X.error):''}`}
+function playCant(){if(CPLAY){clearInterval(CPLAY);CPLAY=null;$('cplay').textContent='▶ Reproducir';return}$('cplay').textContent='⏸ Pausa';
+  CPLAY=setInterval(()=>{const n=(CS.t||[]).length;CI=(CI+1)%Math.max(1,n);pintarCant()},450)}
+function pintar24(){const h=D.ultimas_24h||{eventos:[]};$('h24r').innerHTML=`${h.escuelas||0} escuela(s) · volvieron ${h.volvieron||0} · siguen ${h.siguen||0}`;
+  $('h24').innerHTML=h.eventos.length?`<table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="text-align:left;color:#9badca"><th>Escuela</th><th>Se quedó sin servicio</th><th>Volvió</th><th>Duró</th><th>Por qué</th></tr>${h.eventos.slice(0,300).map(x=>`<tr style="border-top:1px solid #273a59"><td><a href="#" onclick="verEsc('${safe(x.codigo)}');return false">${safe(x.codigo)}</a> ${safe(x.recinto).slice(0,34)}<div class="muted">${safe(x.canton)}</div></td><td>${safe(x.se_fue.slice(5,16))}</td><td>${x.volvio?safe(x.volvio.slice(5,16)):'<b style="color:#ff8a8a">sigue</b>'}</td><td>${safe(x.duro)}</td><td>${safe(x.por||'—')}</td></tr>`).join('')}</table>`:'<div class="muted">✅ Nada en las últimas 24 horas.</div>';
+  const t=D.avisos_tels||[];if(document.activeElement!==$('t1')&&document.activeElement!==$('t2')){$('t1').value=t[0]||'';$('t2').value=t[1]||''}
+  if($('tquien'))$('tquien').innerHTML=(D.avisos_info||[]).filter(x=>x.nombre||x.foto).map(x=>`<div style="display:flex;gap:10px;align-items:center;margin:6px 0">${x.foto?`<img src="/api/luz/foto?t=${encodeURIComponent(x.tel)}" style="width:48px;height:48px;border-radius:50%;object-fit:cover">`:'<div style="width:48px;height:48px;border-radius:50%;background:#8883;display:grid;place-items:center">👤</div>'}<div><b>${safe(x.nombre||'')}</b>${x.cargo?' · '+safe(x.cargo):''}<div class="muted">📱 ${safe(x.tel)} · ${x.activo?'✅ ya entró al bot y recibe los avisos':'⏳ todavía no entra al bot'}</div></div></div>`).join('');
+  if(!$('tmsg').textContent.includes('Guardado'))$('tmsg').innerHTML=t.length?`📲 ${D.avisos_activos||0} de ${t.length} ya entraron al bot y reciben los avisos.`:'Todavía no hay números configurados.'}
+function verEsc(c){$('q').value=c;F='';pintar();document.getElementById('lista').scrollIntoView({behavior:'smooth'})}
+const nrm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function pintar(){const q=nrm($('q').value).trim(),k=D.kpi||{};
+$('kpis').innerHTML=[['k','🚨 Contingencias',k.contingencia,'var(--bad)'],['x','🔒 Cerradas / sin ingreso',k.cerradas,'#b06bff'],['l','⚡ Sin luz ahora',k.sin_luz,'var(--warn)'],['i','🌊 Inundadas',k.inundado,'var(--agua)'],['c','🌧️ Riesgo de lluvia',k.riesgo,'var(--lila)'],['v','✅ Volvió la luz (24 h)',k.volvio,'var(--ok)'],['r','🔁 Luz intermitente (2+ cortes hoy)',k.repite,'#ff8a8a']].map(([c,t,n,col])=>`<div class="kpi ${F===c?'on':''}" onclick="filtro('${c}')"><small>${t}</small><b style="color:${col}">${n||0}</b></div>`).join('');
+const cr=(D.clima||{}).cantones_riesgo||[],mx=Math.max(1,...cr.map(x=>x[1]));
+$('cant').innerHTML=cr.length?cr.map(([c,n])=>`<div style="margin:6px 0"><div style="display:flex;justify-content:space-between"><span>${safe(c||'—')}</span><b>${n}</b></div><div class="bar"><i style="width:${n*100/mx}%;background:#f97316"></i></div></div>`).join('')+`<div class="muted" style="margin-top:6px">Escuelas con riesgo ALTO o MUY ALTO de lluvia/inundación.</div>`:'<span class="muted">Sin riesgo alto de lluvia en este momento ✅</span>';
+const L_=D.lista.filter(x=>(!q||nrm([x.codigo,x.recinto,x.canton,x.parroquia,x.direccion].join(' ')).includes(q))&&(!F||(F==='k'&&x.contingencia)||(F==='x'&&(x.cerrada||x.sin_ingreso))||(F==='l'&&x.sin_luz)||(F==='v'&&x.volvio)||(F==='i'&&x.inundado)||(F==='r'&&x.repite)||(F==='c'&&x.riesgo)));
+const V24=F==='v'?((D.ultimas_24h||{}).eventos||[]).filter(e=>e.volvio):[];
+$('lista').innerHTML=(F==='v'?`<div class="card v"><b style="font-size:16px">✅ Escuelas a las que VOLVIÓ la luz / el servicio (últimas 24 h): ${V24.length}</b>${V24.length?`<table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:6px"><tr style="text-align:left;color:#9badca"><th>Escuela</th><th>Se fue</th><th>Volvió</th><th>Duró</th><th>Por qué</th></tr>${V24.map(e=>`<tr style="border-top:1px solid #273a59;cursor:pointer" onclick="gIr('escuela','${safe(e.codigo)}')"><td><b>${safe(e.codigo)}</b> ${safe(e.recinto).slice(0,40)}<div class="muted">${safe(e.canton)}</div></td><td>${safe(String(e.se_fue).slice(5,16))}</td><td><b style="color:#30a46c">${safe(String(e.volvio).slice(5,16))}</b></td><td>${safe(e.duro)}</td><td>${safe(e.por||'')}</td></tr>`).join('')}</table>`:'<div class="muted">En las últimas 24 horas no volvió el servicio a ninguna escuela.</div>'}</div>`:'')+(L_.length?L_.slice(0,400).map(x=>{const k_=x.contingencia,cl=x.clima;return `<div class="card ${k_?'k':(x.cerrada||x.sin_ingreso)?'k':x.sin_luz?'l':x.inundado?'i':x.riesgo?'c':x.volvio?'v':''}">
+<div><b style="font-size:17px">${safe(x.codigo)} · ${safe(x.recinto)}</b><div class="muted">${safe(x.canton)}${x.parroquia?' · '+safe(x.parroquia):''}${x.direccion?' · 📍 '+safe(x.direccion):''}${x.mapa?` · <a href="${safe(x.mapa)}" target="_blank" rel="noopener">ver en Google Maps</a>`:''}</div></div>
+<div style="margin-top:6px">${k_?'<span class="chip" style="background:#e5484d44">🚨 CONTINGENCIA</span>':''}${x.cerrada?'<span class="chip" style="background:#b06bff44">🔒 ESCUELA CERRADA</span>':''}${x.sin_ingreso?'<span class="chip" style="background:#b06bff44">⛔ NO LES DEJARON ENTRAR</span>':''}${x.dificil?'<span class="chip" style="background:#b06bff22">🚧 Acceso difícil</span>':''}${x.corte_sector?'<span class="chip" style="background:#f5a52433">🕯️ Corte en el sector</span>':''}${x.sin_luz?`<span class="chip" style="background:#f5a52433">⚡ SIN LUZ${x.sin_luz_txt?' · hace '+safe(x.sin_luz_txt):''}</span>`:''}${x.volvio?`<span class="chip" style="background:#30a46c33">✅ Volvió la luz ${safe(String(x.volvio_hora).slice(11,16)||x.volvio_hora)}${x.volvio_duro?' · estuvo '+safe(x.volvio_duro)+' sin luz':''}</span>`:''}${x.inundado?`<span class="chip" style="background:#4f8cff33">🌊 INUNDADO${x.inundacion_txt?' · '+safe(x.inundacion_txt):''}</span>`:''}${x.riesgo&&cl?`<span class="chip" style="background:#a78bfa33">🌧️ Riesgo ${safe((cl.nivel||'').toUpperCase())}</span>`:''}${x.caidas_hoy>=2?`<span class="chip" style="background:#e5484d33">🔁 Se fue ${x.caidas_hoy} veces hoy</span>`:''}</div>
+${k_?`<div class="box k"><b>🚨 Contingencia</b> ${safe(k_.fecha.slice(11))} · riesgo ${safe(k_.nivel)}${(k_.motivo||[]).length?'<br>'+k_.motivo.map(safe).join(' · '):''}${k_.recomendacion?'<br>👉 <b>'+safe(k_.recomendacion)+'</b>':''}${k_.alterno?'<br>🏫 '+safe(k_.alterno):''}${k_.decision?'<br>✅ Decisión: <b>'+safe(k_.decision)+'</b> '+safe(k_.hora_decision||''):''}</div>`:''}
+${x.llegada_rep&&x.llegada_rep.txt?`<div class="box k">🧑‍💻 <b>El operador al llegar</b> (${safe(x.llegada_rep.hora)}): ${safe(x.llegada_rep.txt)}${x.llegada_rep.problemas?'<br>'+safe(x.llegada_rep.problemas):''}</div>`:''}
+${planHtml(x)}
+${cl?`<div class="box c">🌧️ ${cl.ahora?'<b>Ahora:</b> '+safe(cl.ahora)+' · ':''}${cl.nivel?'Riesgo <b>'+safe(cl.nivel)+'</b>':''}${cl.zona?' · 📰 '+safe(cl.zona):''}${(cl.riesgos||[]).length?'<br>'+cl.riesgos.map(safe).join(' · '):''}${(cl.escuela_dice||[]).length?'<br>🏫 <b>La escuela dice:</b> '+cl.escuela_dice.map(safe).join(' · '):''}</div>`:''}
+${x.reporte?`<div class="muted" style="margin-top:6px">📋 ${safe(x.reporte.quien)} · ${safe(x.reporte.fecha.slice(5))}${x.reporte.luz?' · <b>'+safe(x.reporte.luz)+'</b>':''}${x.reporte.detalle?' · '+safe(x.reporte.detalle):''}</div>`:''}
+${x.marcado&&x.marcado.que?`<div class="muted">🏷️ ${safe(x.marcado.quien)} · ${safe(x.marcado.fecha.slice(5))}: ${safe(x.marcado.que)}</div>`:''}
+${(x.personal||[]).length?`<div class="ct">${x.personal.map(p=>`<div>🧑‍💻 <b>${safe(p.rol)}</b> ${safe(p.nombre)}${p.telefono?` · <a href="tel:${safe(String(p.telefono).replace(/[^0-9+]/g,''))}">📞 ${safe(p.telefono)}</a>`:''}</div>`).join('')}</div>`:''}
+<div class="ct">${x.contactos.length?x.contactos.map(c=>`<div>👤 <b>${safe(c.cargo||'Contacto')}</b> ${safe(c.nombre)}${c.telefono?` · <a href="tel:${safe(String(c.telefono).replace(/[^0-9+]/g,''))}">📞 ${safe(c.telefono)}</a>`:''}</div>`).join(''):'<span class="muted">Sin datos del rector / contacto cargados para esta escuela.</span>'}</div>
+</div>`}).join(''):(F==='v'?'':`<div class="card v"><b>✅ No hay novedades${F||q?' con ese filtro':''}.</b></div>`));
+$('hora').textContent='Actualizado: '+(D.h||'')}
+function cambiarClave(){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card"><h3 style="margin-top:0">🔑 Cambie su clave</h3><input id="ca" type="password" placeholder="Clave actual"><input id="cn" type="password" placeholder="Clave nueva"><button class="pri" id="cb" style="width:100%;margin-top:8px">Guardar</button><div id="ce" class="muted"></div></div>`;document.body.appendChild(m);
+$('cb').onclick=async()=>{try{await api('/api/mi_clave',{actual:$('ca').value,nueva:$('cn').value});m.remove();cargar()}catch(e){$('ce').textContent='⚠️ '+e.message}}}
+
+(async()=>{try{const yo=await api('/api/yo');$('yo').textContent=yo.nombre+' · Luz y clima';if(yo.debe_cambiar){cambiarClave();return}}catch(e){}cargar();
+setInterval(()=>{const a=document.activeElement;if(!a||a.tagName!=='INPUT'||a.type==='checkbox')cargar()},60000)})();
+
+// 📤 Informe para mandar por WhatsApp / correo / Telegram (solo lo que sigue mal; las que ya recuperaron la luz van al historial)
+async function informeLuz(){let t='';try{const r=await fetch('/api/luz/informe');t=(await r.json()).texto||''}catch(e){alert('No se pudo armar el informe: '+e.message);return}
+ const m=document.createElement('div');m.style.cssText='position:fixed;inset:0;background:#000b;z-index:9999;display:grid;place-items:center;padding:16px';
+ m.innerHTML=`<div style="background:#0f1c38;border:1px solid #2a3f6b;border-radius:16px;padding:16px;max-width:720px;width:100%;color:#e9f1ff"><h3 style="margin:0 0 6px">📤 Enviar informe</h3><div style="font-size:13px;color:#9fb3d6">Revise el texto. <b>Compartir</b> abre el menú de su equipo (WhatsApp, correo…); <b>Copiar</b> para pegarlo donde quiera.</div>
+ <textarea id="infTx" style="width:100%;height:55vh;margin-top:10px;box-sizing:border-box;font:14px/1.4 inherit;padding:10px;border-radius:10px;background:#081227;color:#fff;border:1px solid #2a3f6b"></textarea>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="infSh" style="background:#16a34a;color:#fff">📤 Compartir</button><button id="infCp" style="background:#1d4ed8;color:#fff">📋 Copiar</button><button id="infX">Cerrar</button><span id="infM" style="color:#86efac;align-self:center"></span></div></div>`;
+ document.body.appendChild(m);m.querySelector('#infTx').value=t;m.querySelector('#infX').onclick=()=>m.remove();
+ const cp=()=>{const v=m.querySelector('#infTx').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>m.querySelector('#infM').textContent='✅ Copiado: péguelo en WhatsApp o donde quiera.',()=>{m.querySelector('#infTx').select();document.execCommand('copy');m.querySelector('#infM').textContent='✅ Copiado.'})};
+ m.querySelector('#infCp').onclick=cp;m.querySelector('#infSh').onclick=()=>{const v=m.querySelector('#infTx').value;if(navigator.share)navigator.share({title:'Informe ELEC · Guayas',text:v}).catch(()=>{});else{cp();m.querySelector('#infM').textContent='📋 Su equipo no tiene «Compartir»: ya está copiado, péguelo en WhatsApp.'}}}
+
+</script><style id="emo2026c">img.emo{width:1.22em;height:1.22em;vertical-align:-.26em;display:inline-block;margin:0 .04em;object-fit:contain;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;max-width:none}
+img.emo[alt="👥"],img.emo[alt="👤"],img.emo[alt="⚫"],img.emo[alt="🕴️"],img.emo[alt="🖤"],img.emo[alt="📞"],img.emo[alt="🔌"]{filter:brightness(1.7) saturate(1.1)}
+img.emo-g{filter:drop-shadow(0 8px 18px rgba(34,211,238,.35)) drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+@media (prefers-reduced-motion:no-preference){img.emo-g{animation:emo-f 3.2s ease-in-out infinite}img.emo-g+img.emo-g{animation-delay:-1.6s}@keyframes emo-f{50%{transform:translateY(-5px)}}}</style>
+<script id="emo2026">
+/* ✨ Íconos 3D: cambia los emoticones por dibujos 3D (Fluent Emoji de Microsoft, licencia MIT, guardados en /emo).
+   SOLO aspecto: no cambia nada de cómo funciona. Si un dibujo no carga, usa el de Google (Noto); si tampoco, queda el emoticón normal. */
+(function(){
+var OK=new Set(["1f195", "1f302", "1f305", "1f30a", "1f30e", "1f310", "1f31f", "1f321", "1f324", "1f325", "1f326", "1f327", "1f32b", "1f333", "1f389", "1f396", "1f39b", "1f3a4", "1f3ab", "1f3af", "1f3b5", "1f3c1", "1f3c6", "1f3d8", "1f3d9", "1f3da", "1f3db", "1f3de", "1f3e0", "1f3e2", "1f3eb", "1f3f7", "1f422", "1f440", "1f441", "1f446", "1f447", "1f449", "1f44b", "1f44c", "1f44d", "1f464", "1f465", "1f46e", "1f475", "1f477", "1f4a1", "1f4a7", "1f4a8", "1f4aa", "1f4ac", "1f4bb", "1f4bc", "1f4bd", "1f4be", "1f4c4", "1f4c5", "1f4c8", "1f4c9", "1f4ca", "1f4cb", "1f4cc", "1f4cd", "1f4ce", "1f4cf", "1f4d1", "1f4da", "1f4db", "1f4dc", "1f4dd", "1f4de", "1f4e1", "1f4e2", "1f4e3", "1f4e4", "1f4e5", "1f4e6", "1f4e7", "1f4e8", "1f4e9", "1f4ed", "1f4f0", "1f4f1", "1f4f2", "1f4f5", "1f4f6", "1f4f7", "1f4f8", "1f500", "1f501", "1f504", "1f50b", "1f50c", "1f50d", "1f50e", "1f510", "1f511", "1f512", "1f513", "1f514", "1f517", "1f522", "1f526", "1f527", "1f52e", "1f533", "1f534", "1f550", "1f551", "1f552", "1f558", "1f56f", "1f573", "1f574", "1f5a4", "1f5a5", "1f5a8", "1f5bc", "1f5c2", "1f5d1", "1f5d3", "1f5e3", "1f5f3", "1f5fa", "1f634", "1f64b", "1f64c", "1f64f", "1f680", "1f693", "1f697", "1f69a", "1f6a6", "1f6a7", "1f6a8", "1f6a9", "1f6aa", "1f6ab", "1f6b6", "1f6d1", "1f6e0", "1f6e1", "1f6e3", "1f6f0", "1f7e0", "1f7e1", "1f7e2", "1f7e9", "1f914", "1f916", "1f937", "1f9d1_200d_1f4bb", "1f9d1_200d_1f4bc", "1f9d1_200d_2708", "1f9e0", "1f9ea", "1f9ed", "1f9f0", "1f9f5", "1f9f9", "1f9fe", "1fa7a", "1fa96", "1faaa", "2139", "21a9", "231b", "2328", "23e9", "23ed", "23f0", "23f1", "23f3", "23f8", "25b6", "25c0", "2600", "2601", "260e", "2611", "267b", "2699", "26a0", "26a1", "26aa", "26ab", "26c5", "26c8", "26d4", "26f0", "2705", "2708", "2709", "270b", "270d", "270f", "2714", "2716", "2728", "274c", "274e", "2753", "2754", "2757", "2795", "2796", "27a1", "2b05", "2b06", "2b07", "2b1c", "2b50", "3030"]),FAIL=new Set(),NOTO='https://fonts.gstatic.com/s/e/notoemoji/latest/';
+var P='(?:[\\u{1F1E6}-\\u{1F1FF}]{2}|[#*0-9]\\uFE0F?\\u20E3|\\p{Extended_Pictographic}(?:\\uFE0F|[\\u{1F3FB}-\\u{1F3FF}])?(?:\\u200D\\p{Extended_Pictographic}(?:\\uFE0F|[\\u{1F3FB}-\\u{1F3FF}])?)*)';
+var RE,HAY;try{RE=new RegExp(P,'gu');HAY=new RegExp(P,'u')}catch(x){return}
+var MAL=/^[©®™]/,SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,SELECT:1,OPTION:1,TITLE:1,NOSCRIPT:1,CODE:1,PRE:1,CANVAS:1,VIDEO:1,svg:1};
+function cod(e){var a=[];for(var ch of e){var h=ch.codePointAt(0).toString(16);if(h!=='fe0f')a.push(h)}return a.join('_')}
+function grande(el){try{return parseFloat(getComputedStyle(el).fontSize)>=34}catch(x){return false}}
+function hacer(e,c,big){var i=new Image();i.className='emo'+(big?' emo-g':'');i.alt=e;i.draggable=false;i.decoding='async';
+ var fluent=OK.has(c);i.src=fluent?('https://lync13140.github.io/emo/'+(big?'g/':'')+c+'.webp'):(NOTO+c+'/emoji.svg');
+ i.onerror=function(){if(fluent&&!this.dataset.f){this.dataset.f='1';this.src=NOTO+c+'/emoji.svg';return}
+  FAIL.add(c);if(this.parentNode)this.parentNode.replaceChild(document.createTextNode(e),this)};
+ return i}
+function txt(n){var v=n.nodeValue,p=n.parentNode;if(!v||!p||SKIP[p.nodeName]||!HAY.test(v))return;
+ if(p.closest&&p.closest('svg,[data-noemo]'))return;
+ var big=grande(p),f=document.createDocumentFragment(),last=0,m,hay=false;RE.lastIndex=0;
+ while((m=RE.exec(v))){var e=m[0],c=cod(e);if(MAL.test(e)||FAIL.has(c))continue;
+  if(m.index>last)f.appendChild(document.createTextNode(v.slice(last,m.index)));f.appendChild(hacer(e,c,big));last=m.index+e.length;hay=true}
+ if(!hay)return;if(last<v.length)f.appendChild(document.createTextNode(v.slice(last)));p.replaceChild(f,n)}
+function scan(r){if(!r)return;if(r.nodeType===3)return txt(r);if(r.nodeType!==1||SKIP[r.nodeName])return;
+ var w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT),a=[];while(w.nextNode())a.push(w.currentNode);a.forEach(txt)}
+function ini(){scan(document.body);new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')txt(m.target);else m.addedNodes.forEach(scan)})})
+ .observe(document.body,{childList:true,subtree:true,characterData:true})}
+if(document.body)ini();else document.addEventListener('DOMContentLoaded',ini)})();
+</script>
+</body></html>

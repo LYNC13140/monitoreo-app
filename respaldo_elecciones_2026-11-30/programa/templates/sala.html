@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monitor en vivo · CNE Guayas</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#050a17;--pn:#0c1630;--ln:#1f3463;--tx:#e9f1ff;--mu:#8fa6cf;--r:#ff3b5c;--a:#ffb020;--g:#22c55e;--b:#3b82f6;--y:#ffd400}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:15px/1.3 system-ui,Segoe UI,Arial;overflow:hidden}
+#app{display:grid;grid-template-rows:auto auto 1fr auto;height:100vh;gap:8px;padding:8px}
+header{display:flex;align-items:center;gap:14px;background:linear-gradient(90deg,#0b1a3d,#0c1630);border:1px solid var(--ln);border-radius:14px;padding:8px 16px}
+header h1{margin:0;font-size:22px;letter-spacing:.5px}header .modo{padding:4px 12px;border-radius:999px;background:#1d4ed8;font-weight:800;text-transform:uppercase;font-size:13px}
+#reloj{margin-left:auto;font:800 34px/1 ui-monospace,Consolas,monospace}#vivo{font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;background:#14532d;color:#86efac}
+#vivo.viejo{background:#7f1d1d;color:#fecaca}#fs{background:#1f3463;color:#fff;border:0;border-radius:10px;padding:8px 10px;cursor:pointer;font-size:16px}
+#kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px}
+.k{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:6px 10px;position:relative;overflow:hidden}
+.k small{display:block;color:var(--mu);font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.k b{font-size:30px;font-weight:900}
+.k.r b{color:var(--r)}.k.a b{color:var(--a)}.k.g b{color:var(--g)}.k.b b{color:#7cb3ff}.k.y b{color:var(--y)}
+.k.sube{animation:sube 1.2s ease-in-out 4}@keyframes sube{50%{background:#5b1020;border-color:var(--r)}}
+#main{display:grid;grid-template-columns:1fr 430px;gap:8px;min-height:0}
+#mapa{border-radius:14px;border:1px solid var(--ln);min-height:0;background:#070d1a}
+#der{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1.25fr);gap:8px;min-height:0}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:14px;display:flex;flex-direction:column;min-height:0}
+.pn h2{margin:0;padding:8px 12px;font-size:16px;border-bottom:1px solid var(--ln);display:flex;gap:8px;align-items:center}.pn h2 span{margin-left:auto;font-size:13px;color:var(--mu)}
+.ls{overflow:auto;padding:4px 8px;flex:1}.it{display:flex;gap:8px;padding:6px 4px;border-bottom:1px solid #15264d;font-size:14px;align-items:flex-start}
+.it i{font-style:normal;font-size:18px;width:24px;text-align:center}.it .h{color:var(--mu);font:700 13px ui-monospace,Consolas,monospace;min-width:42px}
+.it.r{border-left:4px solid var(--r);background:#2a0d1a}.it.a{border-left:4px solid var(--a)}.it.g{border-left:4px solid var(--g)}.it.b{border-left:4px solid var(--b)}
+.it.nuevo{animation:nuevo 1s ease-in-out 3}@keyframes nuevo{50%{background:#1d4ed8}}
+#tick{background:var(--pn);border:1px solid var(--ln);border-radius:12px;overflow:hidden;white-space:nowrap;padding:6px 0;font-weight:700}
+#tick div{display:inline-block;padding-left:100%;animation:tk 60s linear infinite}@keyframes tk{to{transform:translateX(-100%)}}
+#ban{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:3000;background:#b91c1c;color:#fff;font:900 26px/1.2 system-ui;padding:14px 26px;border-radius:16px;box-shadow:0 10px 40px #000a;display:none;max-width:90vw;text-align:center;animation:ban .8s ease-in-out infinite alternate}
+@keyframes ban{to{background:#ef4444}}
+.pt{border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 0 #ff3b5c;animation:pulso 1.4s infinite}@keyframes pulso{70%{box-shadow:0 0 0 14px #ff3b5c00}100%{box-shadow:0 0 0 0 #ff3b5c00}}
+.em{font-size:20px;line-height:1;filter:drop-shadow(0 0 3px #000);animation:tit 1.1s steps(2) infinite}@keyframes tit{50%{opacity:.35}}
+.gcan{transform:translate(-50%,-50%);white-space:nowrap;color:#fff;font-size:11px;font-weight:800;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}
+.ley{background:#050a17dd;border:1px solid var(--ln);border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.6;color:var(--tx)}
+.leaflet-container{background:#070d1a}.leaflet-tooltip{font-size:13px}
+#tour{position:absolute;left:12px;top:12px;z-index:1000;display:flex;gap:8px;align-items:center}
+#tcap{background:#050a17e6;border:1px solid #2a3f6b;border-radius:12px;padding:8px 14px;font-size:17px;font-weight:800;max-width:640px}
+#tbtn{background:#1d4ed8;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer;font-size:14px}
+#mapw{position:relative;min-height:0;display:flex}#mapw #mapa{flex:1}
+@media (max-width:1100px){#main{grid-template-columns:1fr}#der{display:none}}
+</style><link rel="stylesheet" href="/tema_futuro.css"></head><body>
+<div id="app">
+<header><h1>📺 CNE · MONITOREO EN VIVO · GUAYAS</h1><span class="modo" id="modo">—</span><span id="vivo">● EN VIVO</span><span id="reloj">--:--:--</span><button id="fs" title="Pantalla completa">⛶</button></header>
+<div id="kpis"></div>
+<div id="main"><div id="mapw"><div id="mapa"></div><div id="tour"><span id="tcap">🎥 Recorrido automático</span><button id="tbtn">✋ MANUAL</button></div></div><div id="der">
+ <div class="pn"><h2>🚨 ALERTAS AHORA <span id="nal"></span></h2><div class="ls" id="al"></div></div>
+ <div class="pn"><h2>📜 LO QUE VA PASANDO <span id="nev"></span></h2><div class="ls" id="ev"></div></div>
+</div></div>
+<div id="tick"><div id="tickt">Cargando…</div></div>
+</div>
+<div id="ban"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)},D=null,ANT={},EVV={},MAP=null,CAPA=null,GEO=null,ULT=0,PRIMERA=true;
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+setInterval(function(){var d=new Date();$('reloj').textContent=d.toTimeString().slice(0,8);var v=$('vivo'),s=(Date.now()-ULT)/1000;
+  if(ULT&&s>90){v.className='viejo';v.textContent='⚠️ SIN DATOS NUEVOS hace '+Math.round(s/60)+' min'}else{v.className='';v.textContent='● EN VIVO'+(D?' · '+D.h.slice(11,19):'')}},1000);
+$('fs').onclick=function(){var e=document.documentElement;(document.fullscreenElement?document.exitFullscreen():(e.requestFullscreen||e.webkitRequestFullscreen).call(e))};
+var KP=[['act','🟢 Activos','g',function(k){return k.act+'<small style="display:inline;font-size:14px;color:#8fa6cf"> / '+k.tot+'</small>'}],['cai','🔴 Caídos','r'],['lle','📍 Llegaron','b'],
+  ['sl','⚡ Sin luz','y'],['in','🌊 Inundadas','b'],['ce','🔒 Cerradas','r'],['se','🪖 Seguridad','r'],['cx','❓ Contradicciones','a'],['ia','🚨 Incidencias','r'],
+  ['tpa','🎫 Por autorizar','a'],['tpg','👑 En general','a'],['tab','🎫 Tickets abiertos','b'],['vo','✅ Volvió la luz','g']];
+function kpis(){var k=D.k,h=KP.map(function(x){var v=k[x[0]]||0,sube=!PRIMERA&&ANT[x[0]]!=null&&v>ANT[x[0]]&&/[ra]/.test(x[2]);return '<div class="k '+(v||x[0]==='act'?x[2]:'')+(sube?' sube':'')+'"><small>'+x[1]+'</small><b>'+(x[3]?x[3](k):v)+'</b></div>'}).join('');
+  (D.tests||[]).forEach(function(t){h+='<div class="k '+(t[2]?'r':'g')+'"><small>📶 Test '+t[0]+'</small><b style="font-size:20px;white-space:nowrap">✅'+t[1]+' ❌'+t[2]+'</b></div>'});
+  $('kpis').innerHTML=h;KP.forEach(function(x){ANT[x[0]]=k[x[0]]||0})}
+var PRI=[['s','🪖','SEGURIDAD (militares / policía)'],['x','❓','CONTRADICCIÓN: dice sin luz con el enlace ACTIVO'],['k','🚨','CONTINGENCIA'],['c','🔒','ESCUELA CERRADA / sin ingreso'],['i','🌊','INUNDADA'],['l','⚡','SIN LUZ'],['p','❌','TEST DE CONEXIÓN FALLIDO']];
+function alertas(){var L=[];(D.p||[]).forEach(function(x){var f=x[6]||'';PRI.forEach(function(p,ix){if(f.indexOf(p[0])>=0)L.push([ix,p[1],x,p[2]])});if(x[5]==='F'&&x[7]>=30)L.push([5.5,'🔴',x,'CAÍDO hace '+(x[7]>=60?Math.floor(x[7]/60)+' h '+(x[7]%60)+' min':x[7]+' min')])});
+  L.sort(function(a,b){return a[0]-b[0]||(b[2][7]-a[2][7])});$('nal').textContent=L.length+' alerta(s)';
+  $('al').innerHTML=L.length?L.slice(0,80).map(function(a){return '<div class="it '+(a[0]<2?'r':a[0]<6?'a':'b')+'"><i>'+a[1]+'</i><div><b>'+esc(a[2][0])+' · '+esc(a[2][1])+'</b><br><span style="color:#cbd8f0">'+esc(a[3])+(a[2][4]?' · '+esc(a[2][4]):'')+'</span></div></div>'}).join(''):'<div class="it g"><i>👍</i><div>Sin alertas ahora</div></div>'}
+function eventos(){var nv=[],h=(D.ev||[]).map(function(e){var key=e.join('|'),nuevo=!PRIMERA&&!EVV[key];if(nuevo&&e[3]==='r')nv.push(e);EVV[key]=1;
+    return '<div class="it '+e[3]+(nuevo?' nuevo':'')+'"><span class="h">'+esc(e[0])+'</span><i>'+esc(e[1])+'</i><div>'+esc(e[2])+'</div></div>'}).join('');
+  $('ev').innerHTML=h||'<div class="it"><i>⏳</i><div>Todavía no hay movimiento hoy.</div></div>';$('nev').textContent=(D.ev||[]).length+' hoy';
+  if(nv.length)banner(nv[0][1]+' '+nv[0][2]+(nv.length>1?'  (+'+(nv.length-1)+' más)':''))}
+var BT=null;function banner(t){var b=$('ban');b.textContent='🚨 '+t;b.style.display='block';clearTimeout(BT);BT=setTimeout(function(){b.style.display='none'},12000)}
+function ticker(){var k=D.k,t='📺 '+D.h.slice(11,16)+' · Activos '+k.act+'/'+k.tot+' · Caídos '+k.cai+' · Llegaron '+k.lle+' · Sin luz '+k.sl+' · Inundadas '+k.in+' · Seguridad '+k.se+' · Incidencias '+k.ia+' · Tickets por autorizar '+k.tpa;
+  (D.sec||[]).forEach(function(s){t+='   ·   🗺️ '+s});$('tickt').textContent=t+'   ·   ';}
+function mapaIni(){if(!window.L)return;var GY=L.latLngBounds([[-3.12,-80.78],[-1.38,-79.08]]);
+  MAP=L.map('mapa',{zoomControl:false,attributionControl:true,zoomSnap:.25}).fitBounds(GY);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:'Esri'}).addTo(MAP);
+  MAP.createPane('mask');MAP.getPane('mask').style.zIndex=380;
+  fetch('/sala/cantones.geojson').then(function(r){return r.json()}).then(function(g){GEO=g;
+    L.geoJSON(g,{style:{color:'#ffffff',weight:1,opacity:.55,fillOpacity:0},interactive:false}).addTo(MAP);
+    var hy=[];g.features.forEach(function(f){f.geometry.coordinates.forEach(function(pl){hy.push(pl[0].map(function(p){return [p[1],p[0]]}))})});
+    L.polygon([[[-15,-95],[-15,-60],[10,-60],[10,-95]]].concat(hy),{pane:'mask',stroke:false,fillColor:'#050a17',fillOpacity:.85,interactive:false}).addTo(MAP);
+    var gj=L.geoJSON(g);MAP.fitBounds(gj.getBounds(),{padding:[10,10]});
+    gj.eachLayer(function(l){L.marker(l.getBounds().getCenter(),{interactive:false,icon:L.divIcon({className:'',iconSize:null,html:'<div class="gcan">'+esc(l.feature.properties.nombre)+'</div>'})}).addTo(MAP)})}).catch(function(){});
+  var ley=L.control({position:'bottomleft'});ley.onAdd=function(){var d=L.DomUtil.create('div','ley');d.innerHTML='🟢 activo · 🔴 caído (titila) · ⚡ sin luz · 🌊 inundada · 🔒 cerrada · 🪖 seguridad · ❓ contradicción · ❌ test fallido · 🚨 contingencia';return d};ley.addTo(MAP);
+  CAPA=L.layerGroup().addTo(MAP);new ResizeObserver(function(){MAP.invalidateSize()}).observe($('mapa'))}
+function puntos(){if(!MAP)return;CAPA.clearLayers();var EMO=[['s','🪖'],['x','❓'],['k','🚨'],['c','🔒'],['i','🌊'],['l','⚡'],['p','❌']];
+  (D.p||[]).forEach(function(x){var f=x[6]||'',tip='<b>'+esc(x[0])+' · '+esc(x[1])+'</b><br>'+esc(x[4])+'<br>'+(x[5]==='F'?'🔴 CAÍDO'+(x[7]?' hace '+x[7]+' min':''):x[5]==='A'?'🟢 activo':'⚪ sin datos')
+      +EMO.filter(function(e){return f.indexOf(e[0])>=0}).map(function(e){return ' '+e[1]}).join('')+(f.indexOf('t')>=0?' 🎫':'')+(f.indexOf('o')>=0?' 📍 llegó':'');
+    if(x[5]==='F')L.marker([x[2],x[3]],{zIndexOffset:500,icon:L.divIcon({className:'',html:'<div class="pt" style="width:12px;height:12px;background:#ff3b5c"></div>',iconSize:[12,12]})}).bindTooltip(tip).addTo(CAPA);
+    else L.circleMarker([x[2],x[3]],{radius:4,color:'#0b1730',weight:1,fillColor:x[5]==='A'?'#22c55e':'#94a3b8',fillOpacity:.9}).bindTooltip(tip).addTo(CAPA);
+    var e=EMO.filter(function(e){return f.indexOf(e[0])>=0})[0];
+    if(e)L.marker([x[2],x[3]],{zIndexOffset:900,icon:L.divIcon({className:'',html:'<div class="em">'+e[1]+'</div>',iconSize:[22,22],iconAnchor:[11,26]})}).bindTooltip(tip).addTo(CAPA)})}
+function cargar(){fetch('/api/sala',{cache:'no-store'}).then(function(r){if(r.status===401||r.status===403){location.href='/';throw 0}return r.json()}).then(function(d){D=d;ULT=Date.now();
+  $('modo').textContent=d.modo||'normal';kpis();alertas();eventos();ticker();puntos();PRIMERA=false}).catch(function(){})}
+// 🎥 RECORRIDO AUTOMÁTICO: todo Guayas → cantón por cantón (primero los que tienen problemas) → Guayas …
+// Si alguien toca el mapa pasa a MANUAL; a los 60 s sin tocar vuelve solo al recorrido.
+var AUTO=true,TT=null,TI=0,TL=[],MANT=null,CANB={};
+function norm(s){return String(s||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z ]/g,'').trim()}
+function resumenCanton(n){var c={cai:0,sl:0,in:0,se:0,ce:0,x:0,tot:0};(D&&D.p||[]).forEach(function(x){if(norm(x[4])!==n)return;c.tot++;if(x[5]==='F')c.cai++;var f=x[6]||'';
+  if(f.indexOf('l')>=0)c.sl++;if(f.indexOf('i')>=0)c.in++;if(f.indexOf('s')>=0)c.se++;if(f.indexOf('c')>=0)c.ce++;if(f.indexOf('x')>=0)c.x++});return c}
+function txtRes(c){var t=[];if(c.se)t.push('🪖 '+c.se);if(c.x)t.push('❓ '+c.x);if(c.cai)t.push('🔴 '+c.cai+' caídos');if(c.sl)t.push('⚡ '+c.sl+' sin luz');if(c.in)t.push('🌊 '+c.in);if(c.ce)t.push('🔒 '+c.ce);return t.length?t.join(' · '):'✅ todo bien'}
+function armarTour(){var L=[];Object.keys(CANB).forEach(function(n){var c=resumenCanton(n);var peso=c.se*100000+c.x*20000+c.ce*5000+c.in*1000+c.sl*500+c.cai*10;if(c.tot)L.push([n,peso,c])});
+  L.sort(function(a,b){return b[1]-a[1]});var con=L.filter(function(x){return x[1]>0}),sin=L.filter(function(x){return x[1]===0});
+  TL=[['*']].concat(con.map(function(x){return [x[0]]})).concat(sin.slice(0,Math.max(0,8-con.length)).map(function(x){return [x[0]]}))}
+function paso(){if(!AUTO||!MAP)return;if(!TL.length||TI>=TL.length){armarTour();TI=0}var x=TL[TI++]||['*'];
+  if(x[0]==='*'||!CANB[x[0]]){MAP.flyToBounds(GYB||MAP.getBounds(),{duration:2,padding:[10,10]});var k=D?D.k:{};$('tcap').textContent='🎥 GUAYAS · '+(D?'🔴 '+k.cai+' caídos · ⚡ '+k.sl+' sin luz · 🪖 '+k.se+' seguridad':'');TT=setTimeout(paso,14000);return}
+  MAP.flyToBounds(CANB[x[0]].b,{duration:2.2,padding:[30,30],maxZoom:13});var c=resumenCanton(x[0]);$('tcap').textContent='🔎 '+CANB[x[0]].n+' · '+c.tot+' escuelas · '+txtRes(c);
+  TT=setTimeout(paso,c.se||c.x||c.cai||c.sl?11000:7000)}
+function manual(){if(!MAP)return;if(AUTO){AUTO=false;clearTimeout(TT);$('tbtn').textContent='▶ RECORRIDO';$('tcap').textContent='✋ MANUAL · vuelve solo al recorrido en 60 s sin tocar'}
+  clearTimeout(MANT);MANT=setTimeout(function(){volverAuto()},60000)}
+function volverAuto(){AUTO=true;clearTimeout(MANT);$('tbtn').textContent='✋ MANUAL';TI=0;armarTour();paso()}
+$('tbtn').onclick=function(e){e.stopPropagation();if(AUTO){manual()}else volverAuto()};
+['mousedown','wheel','touchstart','keydown'].forEach(function(ev){$('mapa').addEventListener(ev,function(){manual()},{passive:true})});
+var GYB=null;
+function cantonesTour(){if(!GEO){setTimeout(cantonesTour,1500);return}var gj=L.geoJSON(GEO);GYB=gj.getBounds();gj.eachLayer(function(l){CANB[norm(l.feature.properties.nombre)]={b:l.getBounds(),n:l.feature.properties.nombre}});
+  setTimeout(function(){armarTour();paso()},6000)}
+mapaIni();cargar();setInterval(cargar,20000);cantonesTour();
+</script></body></html>

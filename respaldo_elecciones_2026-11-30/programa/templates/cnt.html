@@ -1,0 +1,200 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Enlaces CNT · Monitoreo CNE</title>
+<style>
+:root{--bg:#0a1020;--card:#131f35;--line:#273a59;--tx:#eaf1ff;--mu:#9badca;--ok:#30a46c;--bad:#e5484d;--warn:#f5a524;--pri:#2f6fd6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,Segoe UI,Arial,sans-serif;font-size:15px}
+header{position:sticky;top:0;z-index:5;background:#0d1730;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;flex:1;min-width:200px}a{color:#9cc2ff}
+main{max-width:1100px;margin:0 auto;padding:14px 16px 60px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+input,select,textarea{background:#0b1427;color:#fff;border:1px solid #3d5170;border-radius:9px;padding:10px 12px;font-size:15px}
+button{background:#22324f;color:#fff;border:1px solid #3d5170;border-radius:9px;padding:9px 12px;font-size:14px;cursor:pointer}
+button.pri{background:var(--pri);border-color:var(--pri)}button.on{outline:3px solid #fff;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card.f{border-left:6px solid var(--bad)}.card.a{border-left:6px solid var(--ok)}
+.muted{color:var(--mu);font-size:13px}.chip{display:inline-block;border-radius:20px;padding:3px 10px;font-size:13px;margin:2px 4px 2px 0;background:#22324f}
+.dec{margin:8px 0;padding:8px 10px;border-radius:9px;font-weight:600}.dec.c{background:#e5484d33;border:1px solid var(--bad)}.dec.n{background:#f5a52422;border:1px solid var(--warn)}
+.cz{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.cz button{font-size:14px}
+.res{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.res input{flex:1;min-width:180px}.kpis{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:120px}.kpi b{display:block;font-size:22px}
+#msg{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#22324f;border:1px solid var(--line);padding:10px 16px;border-radius:10px;display:none;max-width:92vw}
+.modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:16px}.modal .card{max-width:380px;width:100%}
+.modal input{width:100%;margin:6px 0}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style id="tema2026">
+/* ===================== ✨ TEMA 2026 «futurista» — SOLO aspecto (colores, bordes, botones, letras). No cambia nada de cómo funciona. */
+:root{--t-bg:#050a17;--t-bg2:#0a1430;--t-glass:rgba(17,29,54,.72);--t-glass2:rgba(23,38,70,.78);--t-line:rgba(120,170,255,.16);--t-line2:rgba(120,170,255,.32);
+ --t-cyan:#22d3ee;--t-blue:#3b82f6;--t-vio:#8b5cf6;--t-tx:#e9f1ff;--t-mu:#93a8cc;--t-grad:linear-gradient(135deg,#3b82f6 0%,#22d3ee 100%);--t-grad2:linear-gradient(135deg,#6d5dfc 0%,#3b82f6 55%,#22d3ee 100%);
+ --t-glow:0 0 0 1px rgba(34,211,238,.35),0 8px 30px -8px rgba(34,211,238,.45);--t-sh:0 10px 30px -12px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.04);
+ --t-font:'Inter','Segoe UI',system-ui,-apple-system,Arial,sans-serif;--t-head:'Space Grotesk','Inter','Segoe UI',system-ui,sans-serif}
+html{background:var(--t-bg)}
+body{font-family:var(--t-font)!important;color:var(--t-tx);background:
+ radial-gradient(1100px 600px at 8% -10%,rgba(59,130,246,.20),transparent 60%),
+ radial-gradient(900px 520px at 100% 0%,rgba(139,92,246,.16),transparent 60%),
+ radial-gradient(800px 600px at 50% 120%,rgba(34,211,238,.10),transparent 60%),
+ linear-gradient(rgba(120,170,255,.035) 1px,transparent 1px) 0 0/40px 40px,
+ linear-gradient(90deg,rgba(120,170,255,.035) 1px,transparent 1px) 0 0/40px 40px,
+ var(--t-bg)!important;background-attachment:fixed!important;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(34,211,238,.35);color:#fff}
+h1,h2,h3,.brand{font-family:var(--t-head);letter-spacing:.2px}
+h1{color:#f3f8ff;text-shadow:0 0 24px rgba(34,211,238,.35),0 0 2px rgba(125,211,252,.4)}
+/* encabezado de vidrio */
+header{background:linear-gradient(180deg,rgba(10,20,45,.86),rgba(8,15,34,.80))!important;backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);
+ border-bottom:1px solid transparent!important;border-image:linear-gradient(90deg,transparent,rgba(34,211,238,.55),rgba(139,92,246,.55),transparent) 1!important;box-shadow:0 10px 30px -18px rgba(34,211,238,.35)}
+.brand{font-weight:800;background:var(--t-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-transform:uppercase;letter-spacing:1.2px}
+/* menú: pastillas con brillo */
+nav{gap:4px!important}
+nav a{position:relative;border-radius:999px!important;transition:background .2s,color .2s,box-shadow .2s,transform .15s;border:1px solid transparent}
+nav a:hover{background:rgba(59,130,246,.14)!important;color:#fff!important;border-color:var(--t-line2)}
+nav a.on{background:linear-gradient(135deg,rgba(59,130,246,.38),rgba(34,211,238,.22))!important;color:#fff!important;border-color:rgba(34,211,238,.55);box-shadow:var(--t-glow)}
+nav a:active{transform:scale(.97)}
+/* paneles y tarjetas de vidrio */
+.panel,.metric,.tech,.site,.card,.kpi,.box:not(.k):not(.c),.gclima{background:var(--t-glass)!important;border:1px solid var(--t-line)!important;box-shadow:var(--t-sh);
+ backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:16px}
+.panel{position:relative}
+.panel::before,.metric::before,.kpi::before{content:"";position:absolute;inset:0 18px auto 18px;height:1px;background:linear-gradient(90deg,transparent,rgba(34,211,238,.55),transparent);pointer-events:none}
+.metric,.kpi,.tech{position:relative;transition:transform .18s ease,box-shadow .2s ease,border-color .2s}
+.metric:hover,.kpi:hover,.tech:hover,.kp:hover{transform:translateY(-3px)!important;border-color:rgba(34,211,238,.45)!important;box-shadow:var(--t-glow),var(--t-sh)}
+.metric b,.kpi b,.kp b{font-family:var(--t-head);letter-spacing:-.5px}
+.kp.sel,.kpi.on{outline:none!important;border-color:rgba(34,211,238,.8)!important;box-shadow:var(--t-glow);background:linear-gradient(160deg,rgba(59,130,246,.22),rgba(17,29,54,.75))!important}
+.card{border-left-width:4px!important}
+/* botones: degradado, brillo al pasar, se «hunden» al tocar */
+button,.btn{font-family:var(--t-font);font-weight:600;letter-spacing:.2px;border-radius:11px!important;border:1px solid var(--t-line2)!important;
+ background:linear-gradient(180deg,rgba(40,64,110,.95),rgba(28,46,84,.95))!important;color:#eaf4ff!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 16px -10px rgba(0,0,0,.8);transition:transform .12s ease,box-shadow .2s ease,filter .2s ease,border-color .2s}
+button:hover,.btn:hover{border-color:rgba(34,211,238,.7)!important;box-shadow:var(--t-glow);filter:brightness(1.12)}
+button:active,.btn:active{transform:translateY(1px) scale(.97)}
+button:focus-visible,.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--t-cyan)!important;outline-offset:2px}
+button.pri,.btn.pri{background:var(--t-grad2)!important;border-color:rgba(125,211,252,.6)!important;color:#fff!important;text-shadow:0 1px 1px rgba(0,0,0,.35);box-shadow:0 8px 24px -10px rgba(59,130,246,.85),inset 0 1px 0 rgba(255,255,255,.25)}
+button.danger,.btn.danger{background:linear-gradient(135deg,#b4233a,#7a1f3d)!important;border-color:rgba(255,120,140,.55)!important}
+button.danger:hover{box-shadow:0 0 0 1px rgba(255,120,140,.45),0 8px 26px -8px rgba(229,72,77,.6)}
+button:disabled,.btn[disabled]{opacity:.5;cursor:not-allowed;filter:grayscale(.4);transform:none!important;box-shadow:none}
+/* casilleros */
+input,select,textarea{font-family:var(--t-font);background:rgba(6,12,28,.75)!important;border:1px solid var(--t-line2)!important;color:#fff!important;border-radius:11px!important;
+ transition:border-color .2s,box-shadow .2s,background .2s}
+input:hover,select:hover,textarea:hover{border-color:rgba(125,211,252,.55)!important}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--t-cyan)!important;box-shadow:0 0 0 3px rgba(34,211,238,.20),0 0 18px -4px rgba(34,211,238,.55);background:rgba(8,16,36,.9)!important}
+input::placeholder,textarea::placeholder{color:#6f86ad}
+input[type=checkbox],input[type=radio]{accent-color:var(--t-cyan)}
+input[type=range]{accent-color:var(--t-cyan);background:transparent!important;border:0!important;box-shadow:none!important}
+/* tablas */
+table{border-collapse:separate!important;border-spacing:0}
+th{font-family:var(--t-head);font-size:12px!important;text-transform:uppercase;letter-spacing:.8px;color:#8fb4e8!important;background:rgba(59,130,246,.08);border-bottom:1px solid rgba(34,211,238,.28)!important}
+th:first-child{border-top-left-radius:10px}th:last-child{border-top-right-radius:10px}
+td{border-bottom:1px solid rgba(120,170,255,.10)!important}
+tbody tr,table tr{transition:background .15s}
+table tr:hover td{background:rgba(34,211,238,.06)}
+/* chips y avisos */
+.chip{border-radius:999px!important;border:1px solid rgba(255,255,255,.06)}
+.notice,.good,.empty{border-radius:14px!important;backdrop-filter:blur(8px)}
+.muted,small{color:var(--t-mu)}
+a{transition:color .15s}
+/* barras */
+.bar{background:rgba(255,255,255,.06)!important;border-radius:999px!important}.bar i{border-radius:999px;box-shadow:0 0 10px -2px currentColor}
+/* barra de desplazamiento */
+*{scrollbar-width:thin;scrollbar-color:rgba(59,130,246,.55) transparent}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,rgba(59,130,246,.7),rgba(34,211,238,.6));border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+/* mapas */
+.leaflet-container{background:#081022!important;font-family:var(--t-font)!important}
+.leaflet-bar a{background:rgba(17,29,54,.92)!important;color:#dff3ff!important;border-color:var(--t-line2)!important}
+.leaflet-bar a:hover{background:rgba(59,130,246,.45)!important}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip,.leaflet-tooltip{background:rgba(12,22,44,.95)!important;color:#eaf4ff!important;border:1px solid var(--t-line2)!important;box-shadow:0 10px 28px -10px rgba(0,0,0,.8)!important}
+.leaflet-control-attribution{background:rgba(6,12,28,.7)!important;color:#7f97bd!important}.leaflet-control-attribution a{color:#9cc2ff!important}
+/* entrada suave de los paneles */
+@media (prefers-reduced-motion:no-preference){.panel,.metric,.kpi,.card{animation:t-in .45s ease both}@keyframes t-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+
+.disparo{background:radial-gradient(circle,rgba(255,255,255,.35),rgba(255,255,255,.08))!important;border-radius:50%!important;box-shadow:0 0 0 4px rgba(34,211,238,.35),0 0 30px -4px rgba(34,211,238,.8)!important}
+</style>
+<link rel="stylesheet" href="/tema_futuro.css"></head><body>
+<header><h1>👷 Enlaces CNT · Monitoreo CNE</h1><span id="yo" class="muted"></span><a href="/salir">Salir</a></header>
+<main>
+<div class="muted" style="margin-bottom:10px">Aquí ven los <b>enlaces caídos</b> y los <b>tickets abiertos</b>. Marquen lo que encontraron (se pueden marcar <b>varias cosas a la vez</b>) y, cuando lo arreglen, pulsen <b>✅ Resuelto</b>. Todo le llega por Telegram al supervisor.</div>
+<div class="card a" style="margin-bottom:10px"><b style="font-size:16px">🌐 ¿Una escuela EN LÍNEA con problema de IP / configuración?</b>
+<div class="muted" style="margin:2px 0 6px">Búsquela aunque el enlace esté arriba (no le dio las 2 IP, le dio solo 1 o no pasa el test) y toque <b>🌐 REPORTAR CONFIGURACIÓN / IP</b>.</div>
+<div class="tools" style="margin:0"><input id="bq" placeholder="🔎 Código o nombre de la escuela" style="flex:1;min-width:200px" onkeydown="if(event.key==='Enter')buscarEsc()"><button class="pri" onclick="buscarEsc()">🔎 Buscar</button></div><div id="bres"></div></div>
+<div class="kpis" id="kpis"></div>
+<div class="tools"><input id="q" placeholder="🔎 Código, escuela, cantón, ticket…" style="flex:1;min-width:220px" oninput="pintar()"><select id="fil" onchange="pintar()"><option value="">Todos</option><option value="f">Solo caídos</option><option value="t">Solo con ticket</option><option value="s">Caídos sin nada marcado</option><option value="l">💡 Sin luz</option><option value="i">🌊 Inundados</option><option value="d">🔧 Dañados</option><option value="ip">🌐 IP / máquina reportados (también con enlace arriba)</option><option value="inc">💡 Incidencias de luz</option></select><button onclick="cargar()">🔄 Actualizar</button><a href="/api/cnt.xlsx" style="background:#1f7a4d;color:#fff;border-radius:9px;padding:9px 12px;text-decoration:none">⬇ Reporte Excel</a></div>
+<div id="lista">Cargando…</div>
+</main><div id="msg"></div>
+<script>
+const $=id=>document.getElementById(id);const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D={lista:[],causas:{},resuelto:{}},ABRE={};
+const ORDEN=['sin_luz','inundacion','equipo_mojado','luz_volvio','sin_ip','fibra','equipo','proveedor','lluvia','otro'];
+function aviso(t){const m=$('msg');m.innerHTML=t;m.style.display='block';clearTimeout(m._t);m._t=setTimeout(()=>m.style.display='none',5000)}
+async function api(u,b){const r=await fetch(u,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{});const j=await r.json().catch(()=>({}));if(r.status===401){location.href='/login';throw 0}if(!r.ok){const e=new Error(j.error||('Error '+r.status));e.j=j;throw e}return j}
+async function cargar(){try{D=await api('/api/cnt');pintar()}catch(e){if(e)$('lista').innerHTML='⚠️ '+safe(e.message)}}
+function pintar(){const q=($('q').value||'').toLowerCase().trim(),f=$('fil').value;
+const L=D.lista.filter(x=>(!q||[x.codigo,x.recinto,x.canton,x.parroquia,x.grupo,x.ticket].join(' ').toLowerCase().includes(q))&&(f!=='f'||x.enlace==='FALLO')&&(f!=='t'||x.ticket)&&(f!=='s'||(x.enlace==='FALLO'&&!x.factores.length))&&(f!=='l'||(x.enlace==='FALLO'&&x.sin_luz))&&(f!=='i'||(x.enlace==='FALLO'&&x.inundado))&&(f!=='d'||(x.enlace==='FALLO'&&x.danado))&&(f!=='ip'||x.reportado)&&(f!=='inc'||(x.incidencias||[]).length));
+const caidos=D.lista.filter(x=>x.enlace==='FALLO');
+$('kpis').innerHTML=`<div class="kpi"><small>Caídos</small><b style="color:var(--bad)">${caidos.length}</b></div><div class="kpi"><small>Con ticket</small><b>${D.lista.filter(x=>x.ticket).length}</b></div>${[['l','💡 Sin luz',caidos.filter(x=>x.sin_luz).length],['i','🌊 Inundados',caidos.filter(x=>x.inundado).length],['d','🔧 Dañados',caidos.filter(x=>x.danado).length],['s','⚪ Sin marcar',caidos.filter(x=>!x.factores.length).length]].map(([k,t,n])=>`<div class="kpi" style="cursor:pointer;${f===k?'outline:2px solid #fff':''}" onclick="$('fil').value=$('fil').value==='${k}'?'':'${k}';pintar()"><small>${t}</small><b>${n}</b></div>`).join('')}<div class="kpi"><small>🟢 Recuperados hoy</small><b style="color:var(--ok)">${(D.recuperados||[]).length}</b></div>`;
+$('lista').innerHTML=L.length?L.slice(0,300).map(x=>`<div class="card ${x.enlace==='FALLO'?'f':'a'}" id="c_${safe(x.codigo)}">
+<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b style="font-size:17px">${safe(x.codigo)} · ${safe(x.recinto)}</b><div class="muted">${safe(x.grupo)} · ${safe(x.canton)}${x.parroquia?' · '+safe(x.parroquia):''}</div></div>
+<div style="text-align:right">${x.enlace==='FALLO'?`<span class="chip" style="background:#e5484d33">🔴 CAÍDO ${safe(x.caido_txt)}</span>`:`<span class="chip" style="background:#30a46c33">🟢 ${safe(x.enlace||'—')}</span>`}${x.ticket?`<div><span class="chip">🎫 N.º ${safe(x.ticket)}</span> <span class="muted">${safe(x.estado_tk)}</span></div>`:''}</div></div>
+${x.enlace==='FALLO'&&!ABRE[x.codigo]?`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">${x.factores.length?x.factores.map(k=>`<span class="chip" style="background:#1a7f37;color:#fff;font-weight:700">✔ ${safe(D.causas[k]||k)}${(x.conf||{})[k]?' <small>· '+{alta:'✔✔ operador + supervisor',sup:'supervisor',op:'solo el operador',cnt:'CNT'}[x.conf[k]]+'</small>':''}</span>`).join(''):'<span class="muted">🏷️ Todavía no se marcó qué encontraron</span>'}<button class="pri" style="margin-left:auto" onclick="ABRE['${safe(x.codigo)}']=1;pintar()">${x.factores.length?'⚙️ GESTIONAR · añadir / resolver':'➕ MARCAR QUÉ ENCONTRARON'}</button></div>`:''}
+${x.enlace==='FALLO'&&ABRE[x.codigo]?`<div class="muted" style="margin-top:6px">🏷️ ¿Qué encontraron? (toque para marcar / desmarcar) · <a href="#" style="color:#9cc2ff" onclick="ABRE['${safe(x.codigo)}']=0;pintar();return false">✖ cerrar</a></div><div class="cz">${ORDEN.map(k=>`<button class="${x.factores.includes(k)?'on':''}" onclick="causa('${safe(x.codigo)}','${k}',${x.factores.includes(k)?1:0},this)">${safe(D.causas[k]||k)}</button>`).join('')}</div>
+${(x.sin_luz||x.inundado||x.danado)?`<div style="margin:4px 0">${x.sin_luz?'<span class="chip" style="background:#f5a52433">💡 Sin luz</span>':''}${x.inundado?'<span class="chip" style="background:#4f8cff33">🌊 Inundado</span>':''}${x.danado?'<span class="chip" style="background:#e5484d33">🔧 Dañado</span>':''}</div>`:''}
+${x.campo?`<div class="muted">📋 Reporte en el sitio ${safe(x.campo.fecha.slice(5))}: luz <b>${safe(x.campo.luz||'?')}</b>${x.campo.equipos?' · equipos: '+safe(x.campo.equipos):''}${x.campo.problemas.length?' · '+safe(x.campo.problemas.join(', ')):''}</div>`:''}
+${x.factores.length?`<div class="muted">✍️ Marcado por <b>${safe(x.causa_por)}</b> ${safe((x.causa_fecha||'').slice(5,16))}</div>`:''}
+${x.decision?`<div class="dec ${x.decision==='crear'?'c':'n'}">${x.decision==='crear'?'🎫 Con esto CORRESPONDE ticket':'✋ Con esto NO se crea ticket automático (decide el administrador)'} · ${safe(x.causa_txt)}</div>`:''}`:''}
+${x.reportado?`<div style="margin:6px 0;padding:6px 10px;border-radius:10px;background:#e5484d1f">🛠️ <b>Reportado:</b> ${safe(x.reportado)} <span class="muted">${safe(x.reportado_fecha)}</span>${x.enlace!=='FALLO'?' <span class="muted">(el enlace está arriba)</span>':''}</div>`:''}
+${(x.incidencias||[]).length?`<div style="margin:4px 0">💡 <b>Incidencia de luz:</b> ${x.incidencias.map(safe).join(' · ')}</div>`:''}
+${(x.cnt||[]).map(c=>`<div class="muted">👷 ${safe(c.fecha.slice(5,16))} ${safe(c.por)}: <b>${safe(D.resuelto[c.tipo]||c.tipo)}</b>${c.texto?' · '+safe(c.texto):''}</div>`).join('')}
+${(x.enlace!=='FALLO'||ABRE[x.codigo])?`<div class="res"><select id="rt_${safe(x.codigo)}">${Object.entries(D.resuelto).map(([k,v])=>`<option value="${k}">${safe(v)}</option>`).join('')}</select><input id="rx_${safe(x.codigo)}" placeholder="Detalle (ej.: se cambió la ONT, serie…)"><button class="pri" onclick="resolver('${safe(x.codigo)}')">✅ Resuelto</button></div>`:''}
+</div>`).join(''):'<div class="muted">No hay enlaces con ese filtro.</div>';
+$('lista').innerHTML+=(D.recuperados||[]).length&&!f?`<h3>🟢 Recuperados hoy (${D.recuperados.length})</h3>`+D.recuperados.slice(0,100).map(r=>`<div class="card a" style="padding:8px 12px"><b>${safe(r.codigo)} · ${safe(r.recinto)}</b> <span class="muted">${safe(r.canton)} · se cayó ${safe(String(r.caida||'').slice(11,16))} · volvió ${safe(String(r.recuperacion||'').slice(11,16))}</span></div>`).join(''):''}
+async function causa(c,k,ya,btn){if((ya||!k)&&!confirm('↩️ ¿Quitar lo marcado en '+c+'?\n\nToque ACEPTAR solo si lo marcó POR ERROR (queda anotado).'))return;
+ if(btn){btn.disabled=true;btn.textContent='⏳ Guardando…'}try{let r;const cu=Object.assign({codigo:c,causa:k,por_error:!!(ya||!k)},k?{poner:!ya}:{});
+ try{r=await api('/api/causa',cu)}catch(e1){if(!(e1.j&&e1.j.confirmar))throw e1;
+  if(!confirm(e1.message+'\n\nACEPTAR = Sí, estoy seguro: cambiar\nCANCELAR = Salir sin cambiar\n(Queda anotado y se avisa al supervisor.)')){await api('/api/causa_obs',{codigo:c,causa:k}).catch(()=>{});aviso('✖ No se cambió nada en '+safe(c)+'. Quedó anotado.');cargar();return}
+  r=await api('/api/causa',Object.assign(cu,{confirma:true}))}aviso(!(ya||!k)?'✅ GUARDADO · usted dijo: '+safe((r.causa&&r.causa.txt)||k)+' en '+safe(c)+' (si se equivocó, puede quitarlo pasado 1 minuto)':'↩️ Quitado en '+safe(c)+(r.causa&&r.causa.txt?' · queda: '+safe(r.causa.txt):''));cargar()}catch(e){aviso((String(e.message).startsWith('⏳')?'':'⚠️ ')+safe(e.message));cargar()}}
+// 🌐 buscar una escuela (también EN LÍNEA) y reportar configuración / IP
+async function buscarEsc(){const q=($('bq').value||'').trim();if(q.length<2)return aviso('Escriba al menos 2 letras o números');$('bres').innerHTML='<div class="muted">⏳ Buscando…</div>';
+ try{const r=await api('/api/cnt/buscar?q='+encodeURIComponent(q));$('bres').innerHTML=r.lista.length?r.lista.map(x=>`<div class="card ${x.enlace==='FALLO'?'f':'a'}" style="margin:8px 0 0;padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+  <div style="flex:1;min-width:200px"><b>${safe(x.codigo)} · ${safe(x.recinto)}</b><div class="muted">${safe(x.canton)} · ${x.enlace==='FALLO'?'🔴 CAÍDO':'🟢 EN LÍNEA'}${x.ticket?' · 🎫 '+safe(x.ticket)+' '+safe(x.estado_tk):''}</div></div>
+  ${x.ya_ip?'<span class="chip" style="background:#f5a52433">🌐 Ya está reportado por IP / configuración</span>':`<button class="pri" onclick='reportarIp(${JSON.stringify({c:x.codigo,n:x.recinto}).replace(/'/g,"&#39;")})'>🌐 REPORTAR CONFIGURACIÓN / IP</button>`}</div>`).join(''):'<div class="muted">No encontré esa escuela.</div>'}
+ catch(e){if(e)$('bres').innerHTML='⚠️ '+safe(e.message)}}
+function reportarIp(x){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card"><h3 style="margin-top:0">🌐 ${safe(x.c)} · ${safe(x.n)}</h3><div class="muted">Enlace ACTIVO con problema de IP / configuración. Le llega al supervisor del grupo y sigue el camino del ticket.</div>
+ <div style="margin:10px 0;display:grid;gap:6px">${[['sinip','❌ NO le dio IP'],['una','1️⃣ Solo le dio 1 IP (faltan 2)'],['test','⛔ No pasa el test de conexión (configuración)'],['otro','❓ Otro problema de configuración']].map(([k,t],i)=>`<label style="display:flex;gap:8px;align-items:center"><input type="radio" name="ipq" value="${k}" ${i?'':'checked'} style="width:auto">${t}</label>`).join('')}</div>
+ <input id="ipdet" placeholder="Detalle (opcional): ej. la IP .12 no responde" style="width:100%;box-sizing:border-box"><div style="display:flex;gap:8px;margin-top:10px"><button class="pri" id="ipok">🌐 SÍ, REPORTAR</button><button id="ipno">Cancelar</button></div></div>`;
+ document.body.appendChild(m);m.querySelector('#ipno').onclick=()=>m.remove();
+ m.querySelector('#ipok').onclick=async function(){this.disabled=true;this.textContent='⏳ Enviando…';const que=(m.querySelector('input[name=ipq]:checked')||{}).value||'otro';
+  try{const r=await api('/api/cnt/reportar_ip',{codigo:x.c,que:que,detalle:$('ipdet').value.trim()});m.remove();aviso('✅ '+safe(String(r.mensaje||'Reportado').replace(/<[^>]+>/g,'')));buscarEsc();cargar()}
+  catch(e){this.disabled=false;this.textContent='🌐 SÍ, REPORTAR';aviso('⚠️ '+safe(e&&e.message||'No se pudo'))}}}
+async function resolver(c){const t=$('rt_'+c).value,x=$('rx_'+c).value.trim();try{const r=await api('/api/cnt/resolver',{codigo:c,tipo:t,texto:x});aviso('✅ Registrado: '+safe(r.solucion)+(r.enlace==='FALLO'?'<br>⚠️ El enlace todavía aparece CAÍDO en el monitoreo.':''));cargar()}catch(e){aviso('⚠️ '+safe(e.message))}}
+function cambiarClave(){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card"><h3 style="margin-top:0">🔑 Cambie su clave</h3><div class="muted">Es la primera vez: ponga una clave nueva (mínimo 6).</div><input id="ca" type="password" placeholder="Clave actual (su cédula)"><input id="cn" type="password" placeholder="Clave nueva"><button class="pri" id="cb" style="width:100%;margin-top:8px">Guardar</button><div id="ce" class="muted"></div></div>`;document.body.appendChild(m);
+$('cb').onclick=async()=>{try{await api('/api/mi_clave',{actual:$('ca').value,nueva:$('cn').value});m.remove();cargar()}catch(e){$('ce').textContent='⚠️ '+e.message}}}
+(async()=>{try{const yo=await api('/api/yo');$('yo').textContent=yo.nombre+' · CNT';if(yo.debe_cambiar){cambiarClave();return}}catch(e){}cargar();
+setInterval(()=>{const a=document.activeElement;if(!a||!/INPUT|SELECT|TEXTAREA/.test(a.tagName))cargar()},60000)})();
+</script><style id="emo2026c">img.emo{width:1.22em;height:1.22em;vertical-align:-.26em;display:inline-block;margin:0 .04em;object-fit:contain;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;max-width:none}
+img.emo[alt="👥"],img.emo[alt="👤"],img.emo[alt="⚫"],img.emo[alt="🕴️"],img.emo[alt="🖤"],img.emo[alt="📞"],img.emo[alt="🔌"]{filter:brightness(1.7) saturate(1.1)}
+img.emo-g{filter:drop-shadow(0 8px 18px rgba(34,211,238,.35)) drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+@media (prefers-reduced-motion:no-preference){img.emo-g{animation:emo-f 3.2s ease-in-out infinite}img.emo-g+img.emo-g{animation-delay:-1.6s}@keyframes emo-f{50%{transform:translateY(-5px)}}}</style>
+<script id="emo2026">
+/* ✨ Íconos 3D: cambia los emoticones por dibujos 3D (Fluent Emoji de Microsoft, licencia MIT, guardados en /emo).
+   SOLO aspecto: no cambia nada de cómo funciona. Si un dibujo no carga, usa el de Google (Noto); si tampoco, queda el emoticón normal. */
+(function(){
+var OK=new Set(["1f195", "1f302", "1f305", "1f30a", "1f30e", "1f310", "1f31f", "1f321", "1f324", "1f325", "1f326", "1f327", "1f32b", "1f333", "1f389", "1f396", "1f39b", "1f3a4", "1f3ab", "1f3af", "1f3b5", "1f3c1", "1f3c6", "1f3d8", "1f3d9", "1f3da", "1f3db", "1f3de", "1f3e0", "1f3e2", "1f3eb", "1f3f7", "1f422", "1f440", "1f441", "1f446", "1f447", "1f449", "1f44b", "1f44c", "1f44d", "1f464", "1f465", "1f46e", "1f475", "1f477", "1f4a1", "1f4a7", "1f4a8", "1f4aa", "1f4ac", "1f4bb", "1f4bc", "1f4bd", "1f4be", "1f4c4", "1f4c5", "1f4c8", "1f4c9", "1f4ca", "1f4cb", "1f4cc", "1f4cd", "1f4ce", "1f4cf", "1f4d1", "1f4da", "1f4db", "1f4dc", "1f4dd", "1f4de", "1f4e1", "1f4e2", "1f4e3", "1f4e4", "1f4e5", "1f4e6", "1f4e7", "1f4e8", "1f4e9", "1f4ed", "1f4f0", "1f4f1", "1f4f2", "1f4f5", "1f4f6", "1f4f7", "1f4f8", "1f500", "1f501", "1f504", "1f50b", "1f50c", "1f50d", "1f50e", "1f510", "1f511", "1f512", "1f513", "1f514", "1f517", "1f522", "1f526", "1f527", "1f52e", "1f533", "1f534", "1f550", "1f551", "1f552", "1f558", "1f56f", "1f573", "1f574", "1f5a4", "1f5a5", "1f5a8", "1f5bc", "1f5c2", "1f5d1", "1f5d3", "1f5e3", "1f5f3", "1f5fa", "1f634", "1f64b", "1f64c", "1f64f", "1f680", "1f693", "1f697", "1f69a", "1f6a6", "1f6a7", "1f6a8", "1f6a9", "1f6aa", "1f6ab", "1f6b6", "1f6d1", "1f6e0", "1f6e1", "1f6e3", "1f6f0", "1f7e0", "1f7e1", "1f7e2", "1f7e9", "1f914", "1f916", "1f937", "1f9d1_200d_1f4bb", "1f9d1_200d_1f4bc", "1f9d1_200d_2708", "1f9e0", "1f9ea", "1f9ed", "1f9f0", "1f9f5", "1f9f9", "1f9fe", "1fa7a", "1fa96", "1faaa", "2139", "21a9", "231b", "2328", "23e9", "23ed", "23f0", "23f1", "23f3", "23f8", "25b6", "25c0", "2600", "2601", "260e", "2611", "267b", "2699", "26a0", "26a1", "26aa", "26ab", "26c5", "26c8", "26d4", "26f0", "2705", "2708", "2709", "270b", "270d", "270f", "2714", "2716", "2728", "274c", "274e", "2753", "2754", "2757", "2795", "2796", "27a1", "2b05", "2b06", "2b07", "2b1c", "2b50", "3030"]),FAIL=new Set(),NOTO='https://fonts.gstatic.com/s/e/notoemoji/latest/';
+var P='(?:[\\u{1F1E6}-\\u{1F1FF}]{2}|[#*0-9]\\uFE0F?\\u20E3|\\p{Extended_Pictographic}(?:\\uFE0F|[\\u{1F3FB}-\\u{1F3FF}])?(?:\\u200D\\p{Extended_Pictographic}(?:\\uFE0F|[\\u{1F3FB}-\\u{1F3FF}])?)*)';
+var RE,HAY;try{RE=new RegExp(P,'gu');HAY=new RegExp(P,'u')}catch(x){return}
+var MAL=/^[©®™]/,SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,SELECT:1,OPTION:1,TITLE:1,NOSCRIPT:1,CODE:1,PRE:1,CANVAS:1,VIDEO:1,svg:1};
+function cod(e){var a=[];for(var ch of e){var h=ch.codePointAt(0).toString(16);if(h!=='fe0f')a.push(h)}return a.join('_')}
+function grande(el){try{return parseFloat(getComputedStyle(el).fontSize)>=34}catch(x){return false}}
+function hacer(e,c,big){var i=new Image();i.className='emo'+(big?' emo-g':'');i.alt=e;i.draggable=false;i.decoding='async';
+ var fluent=OK.has(c);i.src=fluent?('https://lync13140.github.io/emo/'+(big?'g/':'')+c+'.webp'):(NOTO+c+'/emoji.svg');
+ i.onerror=function(){if(fluent&&!this.dataset.f){this.dataset.f='1';this.src=NOTO+c+'/emoji.svg';return}
+  FAIL.add(c);if(this.parentNode)this.parentNode.replaceChild(document.createTextNode(e),this)};
+ return i}
+function txt(n){var v=n.nodeValue,p=n.parentNode;if(!v||!p||SKIP[p.nodeName]||!HAY.test(v))return;
+ if(p.closest&&p.closest('svg,[data-noemo]'))return;
+ var big=grande(p),f=document.createDocumentFragment(),last=0,m,hay=false;RE.lastIndex=0;
+ while((m=RE.exec(v))){var e=m[0],c=cod(e);if(MAL.test(e)||FAIL.has(c))continue;
+  if(m.index>last)f.appendChild(document.createTextNode(v.slice(last,m.index)));f.appendChild(hacer(e,c,big));last=m.index+e.length;hay=true}
+ if(!hay)return;if(last<v.length)f.appendChild(document.createTextNode(v.slice(last)));p.replaceChild(f,n)}
+function scan(r){if(!r)return;if(r.nodeType===3)return txt(r);if(r.nodeType!==1||SKIP[r.nodeName])return;
+ var w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT),a=[];while(w.nextNode())a.push(w.currentNode);a.forEach(txt)}
+function ini(){scan(document.body);new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')txt(m.target);else m.addedNodes.forEach(scan)})})
+ .observe(document.body,{childList:true,subtree:true,characterData:true})}
+if(document.body)ini();else document.addEventListener('DOMContentLoaded',ini)})();
+</script>
+</body></html>

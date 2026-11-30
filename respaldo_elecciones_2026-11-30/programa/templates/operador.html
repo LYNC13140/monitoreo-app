@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Monitoreo CNE</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--fondo:#fff8ec;--azul:#123a6b;--txt:#1b2333;--mut:#5a6577;--verde:#2e9e5b;--rojo:#d64545;--ambar:#e39a19;--celeste:#2f80ed;--gris:#e2d6c0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--fondo);color:var(--txt);font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#app{min-height:100vh;display:flex;flex-direction:column;padding:0 0 calc(16px + env(safe-area-inset-bottom))}
+.top{background:var(--azul);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:10px}
+.top .atras{font-size:26px;background:none;border:0;color:#fff;padding:0 6px 0 0}
+.top b{font-size:18px;line-height:1.2;display:block}.top small{font-size:13px;opacity:.85}
+.prog{display:flex;gap:5px;padding:14px 16px 2px}.prog i{flex:1;height:11px;border-radius:6px;background:#d9dee6}.prog i.on{background:var(--verde)}
+.paso{font-size:15px;font-weight:700;color:var(--azul);padding:4px 16px 0}
+.q{text-align:center;padding:14px 18px 6px}
+.q .e{font-size:92px;line-height:1.1}
+.q h1{font-size:29px;line-height:1.15;color:var(--azul);margin:10px 0 6px}
+.q p{font-size:18px;color:var(--mut);margin:0;line-height:1.35}
+.ops{padding:6px 16px 0}
+.op{display:block;width:100%;border:0;border-radius:22px;padding:22px 14px;margin:0 0 14px;color:#fff;font-size:24px;font-weight:800;line-height:1.2;
+  box-shadow:0 6px 0 rgba(0,0,0,.2);text-align:center;font-family:inherit}
+.op:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.op.g{background:var(--verde)}.op.r{background:var(--rojo)}.op.a{background:var(--ambar)}.op.b{background:var(--celeste)}.op.n{background:#5b6b82}
+.op.chico{font-size:19px;padding:15px 12px}
+.estado{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:12px 16px 0}
+.chip{background:#fff;border:3px solid var(--gris);border-radius:16px;padding:8px 12px;font-size:17px;font-weight:700}
+.chip.ok{border-color:#9fd8b6;background:#eaf8ef}.chip.mal{border-color:#f0b0b0;background:#fdeeee}
+.aviso{margin:12px 16px 0;padding:14px;border-radius:18px;background:#fff3cd;border:3px dashed #e0b84a;font-size:18px;line-height:1.35;text-align:center}
+.aviso.mal{background:#fdeeee;border-color:#e88}
+.grande{font-size:44px;font-weight:900;color:var(--azul);text-align:center;margin:4px 0}
+.cam{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;z-index:9}
+.cam video,.cam img{flex:1;width:100%;object-fit:contain;min-height:0}
+.cam .barra{display:flex;gap:12px;justify-content:center;align-items:center;padding:16px 16px calc(18px + env(safe-area-inset-bottom));background:#000}
+.disparo{width:92px;height:92px;border-radius:50%;border:8px solid #fff;background:#ffffff33}
+.disparo:active{background:#ffffffaa}
+.cam .op{margin:0;flex:1}
+.cam .tit{color:#fff;text-align:center;font-size:20px;font-weight:700;padding:calc(12px + env(safe-area-inset-top)) 12px 8px}
+.girar{display:inline-block;animation:g 1.2s linear infinite}@keyframes g{to{transform:rotate(360deg)}}
+.oculto{display:none!important}
+.sup{font-size:22px;text-align:center;line-height:1.5;padding:10px 16px}.sup a{color:var(--celeste);font-weight:800;font-size:28px;text-decoration:none}
+</style>
+<style id="tema2026">
+/* ✨ TEMA 2026 «futurista» para las Mini Apps de Telegram — SOLO aspecto. No cambia nada de cómo funciona. */
+:root{--fondo:#050a17;--azul:#8fd8ff;--txt:#e9f1ff;--mut:#9fb3d6;--gris:rgba(120,170,255,.22);
+ --verde:#22c55e;--rojo:#f43f5e;--ambar:#f59e0b;--celeste:#3b82f6;
+ --g-glass:rgba(17,29,54,.74);--g-line:rgba(120,170,255,.18);--g-line2:rgba(120,170,255,.34);--g-cyan:#22d3ee;
+ --g-glow:0 0 0 1px rgba(34,211,238,.35),0 10px 28px -10px rgba(34,211,238,.5)}
+html{background:#050a17}
+body{font-family:'Inter','Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif!important;color:var(--txt)!important;background:
+ radial-gradient(700px 420px at 0% -5%,rgba(59,130,246,.24),transparent 60%),
+ radial-gradient(600px 380px at 100% 0%,rgba(139,92,246,.18),transparent 60%),
+ radial-gradient(600px 500px at 50% 115%,rgba(34,211,238,.12),transparent 60%),
+ linear-gradient(rgba(120,170,255,.04) 1px,transparent 1px) 0 0/34px 34px,
+ linear-gradient(90deg,rgba(120,170,255,.04) 1px,transparent 1px) 0 0/34px 34px,#050a17!important;background-attachment:fixed!important;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.top b,.grande,.k b{font-family:'Space Grotesk','Inter','Segoe UI',system-ui,sans-serif;letter-spacing:.2px}
+/* barra de arriba de vidrio */
+.top{background:linear-gradient(180deg,rgba(10,20,45,.92),rgba(8,15,34,.86))!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+ border-bottom:1px solid transparent!important;border-image:linear-gradient(90deg,transparent,rgba(34,211,238,.6),rgba(139,92,246,.6),transparent) 1!important;box-shadow:0 10px 26px -16px rgba(34,211,238,.45)}
+.top b{color:#f3f8ff}.top small{color:#9fc3ee;opacity:1}
+.top h1{color:#f3f8ff;text-shadow:0 0 20px rgba(34,211,238,.35)}
+.top .atras,.back{color:#8fd8ff!important}
+.q h1,.grande,h3{color:#f3f8ff!important;text-shadow:0 0 22px rgba(34,211,238,.35)}
+.q .e{filter:drop-shadow(0 0 18px rgba(34,211,238,.35))}
+.q p,.nota,.mu{color:var(--mut)!important}
+.paso{color:#8fd8ff}
+/* barra de avance */
+.prog i{background:rgba(255,255,255,.08)!important}.prog i.on{background:linear-gradient(90deg,#22c55e,#22d3ee)!important;box-shadow:0 0 12px -2px #22d3ee}
+/* BOTONES grandes: degradado con brillo, se hunden al tocar */
+.op{border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 10px 24px -12px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.22)!important;text-shadow:0 1px 2px rgba(0,0,0,.35);
+ transition:transform .12s ease,box-shadow .2s ease,filter .2s;position:relative;overflow:hidden}
+.op::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.16),transparent 45%);pointer-events:none}
+.op:active{transform:translateY(2px) scale(.97)!important;filter:brightness(1.15);box-shadow:0 0 0 2px rgba(255,255,255,.25),0 0 26px -4px currentColor!important}
+.op.g{background:linear-gradient(135deg,#16a34a,#22c55e 55%,#2dd4bf)!important;box-shadow:0 12px 28px -12px rgba(34,197,94,.75),inset 0 1px 0 rgba(255,255,255,.25)!important}
+.op.r{background:linear-gradient(135deg,#be123c,#f43f5e 60%,#fb7185)!important;box-shadow:0 12px 28px -12px rgba(244,63,94,.75),inset 0 1px 0 rgba(255,255,255,.25)!important}
+.op.a{background:linear-gradient(135deg,#d97706,#f59e0b 55%,#fbbf24)!important;box-shadow:0 12px 28px -12px rgba(245,158,11,.7),inset 0 1px 0 rgba(255,255,255,.25)!important}
+.op.b{background:linear-gradient(135deg,#6d5dfc,#3b82f6 55%,#22d3ee)!important;box-shadow:0 12px 28px -12px rgba(59,130,246,.85),inset 0 1px 0 rgba(255,255,255,.25)!important}
+.op.n{background:linear-gradient(135deg,#334766,#46608a)!important}
+.op:disabled,.op[disabled]{opacity:.5;filter:grayscale(.4)}
+.badge{background:#fff!important;color:#e11d48!important;box-shadow:0 0 14px -2px rgba(255,255,255,.7)}
+/* tarjetas y chips de vidrio */
+.chip,.k,.esc,.it,.fil button,.seg button{background:var(--g-glass)!important;border-color:var(--g-line2)!important;color:var(--txt)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.chip.ok,.k.v{background:linear-gradient(160deg,rgba(34,197,94,.20),rgba(17,29,54,.78))!important;border-color:rgba(34,197,94,.55)!important}
+.chip.mal,.k.r{background:linear-gradient(160deg,rgba(244,63,94,.20),rgba(17,29,54,.78))!important;border-color:rgba(244,63,94,.55)!important}
+.k.a{background:linear-gradient(160deg,rgba(245,158,11,.20),rgba(17,29,54,.78))!important;border-color:rgba(245,158,11,.55)!important}
+.k{border-width:1px!important;box-shadow:0 10px 26px -14px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.05);transition:transform .15s,box-shadow .2s,border-color .2s}
+.k:active{transform:scale(.97)!important;box-shadow:var(--g-glow);border-color:rgba(34,211,238,.7)!important}
+.k b{color:#f3f8ff}.k.v b,.ok b{color:#4ade80!important}.k.r b,.bad b{color:#fb7185!important}.k.a b,.warn b{color:#fbbf24!important}
+.k span,.k small{color:#a9bde0!important}
+.esc{box-shadow:0 8px 22px -14px rgba(0,0,0,.9)!important;transition:transform .12s,box-shadow .2s}
+.esc:active{transform:scale(.98);box-shadow:var(--g-glow)!important}
+.esc b{color:#bfe6ff!important}.esc .m{color:var(--mut)!important}
+.esc.r{border-left-color:#f43f5e!important}.esc.a{border-left-color:#f59e0b!important}.esc:not(.r):not(.a):not(.n){border-left-color:#22c55e!important}
+.fil button,.seg button{transition:all .15s}
+.fil .on,.seg .on{background:linear-gradient(135deg,rgba(59,130,246,.55),rgba(34,211,238,.35))!important;border-color:rgba(34,211,238,.7)!important;color:#fff!important;box-shadow:var(--g-glow)}
+.lin small{color:var(--mut)!important}
+/* avisos */
+.aviso,.av{background:linear-gradient(160deg,rgba(245,158,11,.16),rgba(17,29,54,.8))!important;border:1px solid rgba(245,158,11,.55)!important;color:#fde7b0}
+.aviso.mal,.av:not(.am):not(.ok){background:linear-gradient(160deg,rgba(244,63,94,.17),rgba(17,29,54,.8))!important;border-color:rgba(244,63,94,.55)!important;color:#ffd5dc}
+.av.ok{background:linear-gradient(160deg,rgba(34,197,94,.16),rgba(17,29,54,.8))!important;border-color:rgba(34,197,94,.55)!important;color:#c9f7d8}
+.sup a{color:#7dd3fc!important;text-shadow:0 0 16px rgba(34,211,238,.45)}
+/* colores puestos dentro del texto: los pasamos a versión que se lea en oscuro */
+[style*="background:#fff;"],[style*="background:#fff\""],[style*="background:#ffffff"],[style*="background:#eef2f7"]{background:var(--g-glass)!important;color:var(--txt)!important;border-color:var(--g-line2)!important}
+[style*="background:#fff4dc"],[style*="background:#fff6df"],[style*="background:#fff3cd"]{background:rgba(245,158,11,.16)!important;color:#fde7b0!important}
+[style*="background:#fde2e1"],[style*="background:#fdeeee"]{background:rgba(244,63,94,.16)!important;color:#ffd5dc!important}
+[style*="background:#eaf8ef"]{background:rgba(34,197,94,.16)!important;color:#c9f7d8!important}
+[style*="color:#5a6577"],[style*="color:#9fb2d6"]{color:var(--mut)!important}
+[style*="color:#1f2d3d"],[style*="color:#123a6b"],[style*="color:#000"]{color:var(--txt)!important}
+[style*="color:#b42318"],[style*="color:#c0392b"]{color:#fb7185!important}
+[style*="color:#b45309"],[style*="color:#b87700"]{color:#fbbf24!important}
+[style*="color:#1a7f37"]{color:#4ade80!important}
+[style*="color:#1f6feb"]{color:#7dd3fc!important}
+div.av[style*="background:#fff"]:not(.am):not(.ok){background:var(--g-glass)!important;border-color:var(--g-line2)!important;color:var(--txt)!important}
+[style*="#e6eaf0"],[style*="#cfd6e2"],[style*="solid #ccd"]{border-color:rgba(120,170,255,.16)!important}
+/* casilleros */
+input:not([type=checkbox]):not([type=radio]),select,textarea{background:rgba(6,12,28,.8)!important;border:1px solid var(--g-line2)!important;color:#fff!important;border-radius:12px!important;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g-cyan)!important;box-shadow:0 0 0 3px rgba(34,211,238,.22),0 0 18px -4px rgba(34,211,238,.6)}
+input::placeholder,textarea::placeholder{color:#6f86ad}
+input[type=checkbox],input[type=radio]{accent-color:#22d3ee}
+/* directora */
+.modo{background:rgba(245,158,11,.14)!important;border-color:rgba(245,158,11,.5)!important}
+
+button[style*="background:#2f80ed"]{background:linear-gradient(135deg,#6d5dfc,#3b82f6 55%,#22d3ee)!important;box-shadow:0 12px 28px -12px rgba(59,130,246,.85)}
+button[style*="background:#132a57"]{background:var(--g-glass)!important;border-color:var(--g-line2)!important}
+button[style]:active{transform:scale(.97)}
+input:not([type=checkbox]):not([type=radio]){min-width:0;max-width:100%}
+button[style*="background:#1f6feb"]{background:linear-gradient(135deg,#6d5dfc,#3b82f6 55%,#22d3ee)!important;box-shadow:0 10px 24px -12px rgba(59,130,246,.85)}
+/* cámara: igual negro, solo el botón de disparo brilla */
+.disparo{box-shadow:0 0 0 4px rgba(34,211,238,.35),0 0 30px -4px rgba(34,211,238,.8)}
+::selection{background:rgba(34,211,238,.35)}
+</style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tema_futuro.css"></head>
+<body>
+<div id="app"></div>
+<div id="cam" class="cam oculto"><div class="tit" id="camTit"></div><video id="vid" playsinline muted autoplay></video><img id="prev" class="oculto" alt="">
+  <div class="barra" id="bTomar"><button class="op n chico" id="camCancel" style="flex:0 0 90px">✕</button><button class="disparo" id="disparo" aria-label="Tomar foto"></button><span style="flex:0 0 90px"></span></div>
+  <div class="barra oculto" id="bRev"><button class="op n" id="repetir">🔄 Otra vez</button><button class="op g" id="usar">✅ Usar foto</button></div>
+</div>
+<input id="archivo" type="file" accept="image/*" capture="environment" class="oculto">
+<canvas id="cv" class="oculto"></canvas>
+<script>
+(function(){
+var tg=window.Telegram&&window.Telegram.WebApp, initData=tg?tg.initData:'';
+var E=null, F={};   // E = estado del servidor, F = flujo en curso
+var S0=(location.search.match(/[?&]s=([^&]+)/)||[])[1], BOT=!!S0, RELAY=false;   // BOT = página fija (GitHub): sin servidor, responde por Telegram
+function leerS(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var b=atob(t),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+  var d=JSON.parse(new TextDecoder().decode(u));
+  RELAY=!!d.ft;
+  ALT=d.frs||[];return {ve:d.ve||0,ff:d.ff||'',ffs:d.ffs||[],ch:d.ch,ci:d.ci,ft:d.ft,fr:d.fr||'https://ntfy.sh',frs:d.frs||[],nombre:d.nm,demo:!!d.dm,codigo:d.c,escuela:d.e,que:d.q,n:d.k,capacitacion:!!d.cap,co:d.co,lim:d.lim,t:d.t,
+    pruebas:(d.p||[]).map(function(x){return {n:x[0],hora:x[1],pedida:!!x[2],estado:x[3]==='b'?'bien':x[3]==='m'?'mal':''}}),
+    llegada:d.l?{hora:d.l[0],llego:!!d.l[1],abierta:!!d.l[2]}:null,viaje:{activo:d.q==='viaje'},supervisores:[],quien:d.qn||d.nm||''}}
+function metros(a,b,c,d){var R=6371000,r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2);return 2*R*Math.asin(Math.sqrt(x*x+Math.cos(a*r)*Math.cos(c*r)*y*y))}
+// 🔁 canal de ida y vuelta: la app NO se cierra (el pedido va a la PC por el servidor de paso y la respuesta vuelve aquí)
+var ALT=[];   // servidores de reserva (si el de casa está lleno o caído)
+function postRelay(FR,path,opt){var l=[FR].concat((opt.alt||ALT).filter(function(x){return x&&x!==FR})),i=0,lleno=false;
+  return new Promise(function(ok,mal){(function prueba(){var R=l[i];
+    var ctl=window.AbortController?new AbortController():null,tt=setTimeout(function(){if(ctl)ctl.abort()},opt.ms||20000);
+    fetch(R+'/'+path,{method:opt.method||'POST',headers:opt.headers||{},body:opt.body,signal:ctl?ctl.signal:undefined}).then(function(r){clearTimeout(tt);
+      if(r.ok)return ok({r:r,rel:R});if(r.status===429||r.status===413||r.status===507)lleno=true;sig(r.status)},function(){clearTimeout(tt);sig(0)});
+    function sig(st){i++;if(i<l.length)return prueba();var x=new Error(lleno?'lleno':st?'envío':'Sin señal');x.envio=!lleno;x.lleno=lleno;mal(x)}})()})}
+function canal(CH,CI,FR,d){
+  var id=Math.random().toString(36).slice(2,10)+Date.now().toString(36),t0=Math.floor(Date.now()/1000)-3;
+  return postRelay(FR,CH.c,{body:JSON.stringify({chat:CI,k:CH.k,id:id,d:d})})
+   .then(function(x){FR=x.rel;
+    return new Promise(function(ok,mal){var n=0;(function mira(){n++;
+      fetch(FR+'/'+CH.r+'/json?poll=1&since='+t0).then(function(r){return r.text()}).then(function(tx){var hallado=null;
+        tx.split('\n').forEach(function(l){try{var e=JSON.parse(l);if(e.event!=='message')return;
+          if(e.title===id&&e.attachment)hallado=fetch(e.attachment.url).then(function(r){return r.json()});
+          else{var m=JSON.parse(e.message);if(m.id===id)hallado=Promise.resolve(m)}}catch(x){}});
+        if(hallado)return hallado.then(ok,mal);
+        if(n>32)return mal(new Error('La PC no respondió (¿está prendida?)'));setTimeout(mira,n<6?2000:n<15?4000:6000)})
+      .catch(function(){if(n>32)return mal(new Error('Sin internet'));setTimeout(mira,4000)})})()})})}
+
+var LLENO=false;   // el servidor gratis de mensajes/fotos llegó a su límite: se usa Telegram
+function relojEspera(h1){var t0=Date.now();pantalla({e:'<span class="girar">⏳</span>',h1:h1||'Enviando…',p:'<span id="reloj" style="font-size:22px;font-weight:800">⏱️ 0:00</span><br><span id="relojTxt">Normalmente tarda menos de 30 segundos.</span>'});
+  var iv=setInterval(function(){var r=$('reloj');if(!r)return clearInterval(iv);var s=Math.floor((Date.now()-t0)/1000);r.textContent='⏱️ '+Math.floor(s/60)+':'+pad(s%60);
+    if(s===20)$('relojTxt').innerHTML='Hay <b>mucha gente</b> enviando a la vez.<br>Espere, <b>no cierre</b>: puede tardar hasta 1 a 2 minutos.';
+    if(s===60)$('relojTxt').innerHTML='Sigue en la fila… ya casi. <b>No cierre.</b>'},1000)}
+var GUARDABLE=['llegada','prueba','camino','mensaje','kit','retiro'];
+function porCanal(d){   // llegada, prueba, camino… se quedan en la app
+  if(GUARDABLE.indexOf(d.accion)>=0&&(F.pend||navigator.onLine===false))return guardarCola(d);   // 📦 sin señal: se guarda
+  if(LLENO)return porTelegram(d);
+  relojEspera('Enviando…');
+  canal(E.ch,E.ci,E.fr,d).then(function(res){vibra(res.ok?'ok':'mal');if(res.z&&!res.s){pantalla({e:'🧑‍✈️',h1:'Volviendo a su panel…'});location.replace('sup.html?z='+res.z);return}if(res.s){try{E=leerS(res.s);S0=res.s}catch(x){}}
+    var nl=d.accion==='llegada'&&d.llegada==='no';
+    var ops=nl?[['📞 LLAMAR A MI SUPERVISOR','g',function(){porCanal({accion:'supervisor'})}],['💬 MANDAR MENSAJE AL SUPERVISOR','b',mensaje],['🏠 INICIO','n',home,1]]
+      :d.accion==='supervisor'?[['💬 MANDAR MENSAJE','b',mensaje],['🏠 CONTINUAR','g',home]]
+      :d.accion==='camino'||d.accion==='mensaje'?[['🏠 CONTINUAR','g',home],['💬 MANDAR OTRO MENSAJE','n',mensaje,1]]:[['🏠 CONTINUAR','g',home]];
+    if(res.ok&&d.accion==='llegada'&&d.check&&d.check.abierta==='no')return pantalla({e:'🔒📞',h1:'Escuela CERRADA',p:'Ya se avisó a su supervisor (con la foto). Por favor <b>llame a su supervisor</b>.',
+        ops:[['📞 LLAMAR A MI SUPERVISOR','g',function(){porCanal({accion:'supervisor'})}],['💬 MANDAR MENSAJE','b',mensaje],['🏠 INICIO','n',home,1]]});
+    if(res.ok&&d.accion==='llegada'&&d.llegada!=='no'){   // 🎉 felicitación y de una a «esperando la prueba»
+      var op=/PUNTO OPERATIVO/i.test(res.txt||'')||(d.equipos!=='apagados'&&d.luz!=='no'&&!(d.check&&(d.check.abierta==='no'||d.check.inundacion==='si')));
+      return pantalla({e:op?'✅🎉':'✅',h1:op?'¡PUNTO OPERATIVO!':'Llegada guardada',p:op?'¡Felicitaciones! Ya no tiene que hacer nada hasta la <b>prueba de conexión '+(E.n||1)+'</b>.':'Su supervisor ya recibió su llegada.',
+        extra:'<details style="margin:0 16px"><summary style="font-size:16px;color:#5a6577">Ver el detalle</summary><div class="sup" style="text-align:left;font-size:16px;line-height:1.45">'+(res.txt||'')+'</div></details>',
+        ops:[['⏳ CONTINUAR','g',home]]})}
+    if(res.ok&&d.accion==='prueba')return pantalla({e:'✅📶',h1:'¡Prueba '+(d.n||'')+' enviada!',p:'Gracias. Su supervisor ya recibió la prueba.',
+        extra:'<details style="margin:0 16px"><summary style="font-size:16px;color:#5a6577">Ver el detalle</summary><div class="sup" style="text-align:left;font-size:16px;line-height:1.45">'+(res.txt||'')+'</div></details>',ops:[['⏳ CONTINUAR','g',home]]});
+    pantalla({e:nl?'📨📞':res.ok?'✅':'⚠️',h1:nl?'Su supervisor ya sabe':res.ok?'Listo':'No se pudo',p:nl?'Ahora <b>llame a su supervisor</b> o mándele un mensaje.':'',
+      extra:'<div class="sup" style="text-align:left;font-size:17px;line-height:1.45">'+(res.txt||'')+'</div>',ops:ops})})
+  .catch(function(e){if(e.lleno){LLENO=true;return porTelegram(d)}
+    if(e.envio&&GUARDABLE.indexOf(d.accion)>=0)return guardarCola(d);
+    if(e.envio){vibra('mal');return pantalla({e:'📶❌',h1:'No hay señal',p:'Intente cuando tenga señal.',ops:[['🔄 INTENTAR OTRA VEZ','b',function(){porCanal(d)}],['🏠 VOLVER','n',home,1]]})}
+    vibra('mal');pantalla({e:'📶⚠️',h1:'No llegó la respuesta',p:esc(e.message),ops:[['🔄 INTENTAR OTRA VEZ','b',function(){porCanal(d)}],['📨 Mandar por Telegram (se cierra la app)','n',function(){alBot(d)},1]]})});
+  return new Promise(function(){})}
+// 📦 MODO SIN SEÑAL: lo que se hace sin señal se guarda en el teléfono (con su hora) y se manda solo cuando vuelve la señal
+var COLA_K='mon_cola_v1',ENVIANDO=false;
+function colaLeer(){try{return JSON.parse(localStorage.getItem(COLA_K)||'[]')||[]}catch(e){return []}}
+function colaGuardar(l){try{localStorage.setItem(COLA_K,JSON.stringify(l));return true}catch(e){return false}}
+function hhmm(t){var d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())}
+function achicar(b){return new Promise(function(ok){var img=new Image();img.onload=function(){var k=Math.min(1,1024/Math.max(img.naturalWidth,img.naturalHeight)),cv=document.createElement('canvas');
+  cv.width=Math.round(img.naturalWidth*k);cv.height=Math.round(img.naturalHeight*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);cv.toBlob(function(x){ok(x||b)},'image/jpeg',0.6)};
+  img.onerror=function(){ok(b)};img.src=URL.createObjectURL(b)})}
+function fotoSinSenal(parte,b){return achicar(b).then(function(x){return new Promise(function(ok){var r=new FileReader();r.onload=function(){F.pend=F.pend||{};F.pend[parte]=r.result;ok()};r.readAsDataURL(x)})})}
+function guardarCola(d){
+  var it={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:Date.now(),cod:E.codigo,d:JSON.parse(JSON.stringify(d)),pend:F.pend||null,ch:E.ch,ci:E.ci,fr:E.fr,ft:E.ft,ff:E.ff,ffs:E.ffs};
+  it.d.t_cli=it.t;it.d.offline=1;
+  var l=colaLeer();l.push(it);var ok=colaGuardar(l);
+  if(!ok){it.pend=null;l[l.length-1]=it;ok=colaGuardar(l)}           // sin espacio: al menos el reporte, sin fotos
+  F.pend=null;F.fotos=null;vibra(ok?'ok':'mal');
+  if(d.accion==='llegada')E.que=d.llegada==='no'?'nollego_g':'llegada_g';if(d.accion==='prueba')E.que='prueba_g';
+  pantalla({e:'📦📶',h1:'GUARDADO SIN SEÑAL',p:'Ahora no hay señal. Lo que hizo quedó <b>guardado en el teléfono</b> con la hora <b>'+hhmm(it.t)+'</b>.<br><br>Se enviará <b>solo</b> cuando vuelva la señal. <b>No tiene que repetirlo.</b>',
+    aviso:ok?'💡 Si puede, muévase a un lugar con señal y toque «Intentar enviar ahora».':'⚠️ El teléfono no tiene espacio: se guardó sin las fotos.',avisoMal:!ok,
+    ops:[['🔄 INTENTAR ENVIAR AHORA','b',function(){enviarCola(true)}],['🏠 CONTINUAR','g',home]]});
+  setTimeout(function(){enviarCola()},4000);
+  return new Promise(function(){})}
+function aviso1(t){var x=$('toast');if(!x){x=document.createElement('div');x.id='toast';x.style.cssText='position:fixed;left:12px;right:12px;bottom:14px;z-index:99;background:#1e7e34;color:#fff;font:700 18px Arial,sans-serif;padding:14px 16px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.25);text-align:center';document.body.appendChild(x)}
+  x.innerHTML=t;x.style.display='block';clearTimeout(x._t);x._t=setTimeout(function(){x.style.display='none'},6000)}
+function enviarCola(manual){var l=colaLeer();
+  if(!l.length){if(manual)home();return}
+  if(ENVIANDO)return;
+  if(navigator.onLine===false){if(manual){vibra('mal');pantalla({e:'📶❌',h1:'Todavía no hay señal',p:'Está guardado. Se enviará solo cuando vuelva la señal.',ops:[['🏠 CONTINUAR','g',home]]})}return}
+  ENVIANDO=true;if(manual)pantalla({e:'<span class="girar">⏳</span>',h1:'Enviando lo guardado…',p:'Unos segundos.'});
+  var it=l[0],C=(E&&E.ch&&String(E.ci)===String(it.ci))?{ch:E.ch,ci:E.ci,fr:E.fr,ft:E.ft,ff:E.ff,ffs:E.ffs}:it;
+  var sube=Object.keys(it.pend||{}).reduce(function(p,k){return p.then(function(){
+    return fetch(it.pend[k]).then(function(r){return r.blob()}).then(function(b){return postRelay(C.ff||C.fr,C.ft,{method:'PUT',headers:{'Filename':k+'.jpg','Title':it.cod+' '+k},body:b,ms:35000,alt:C.ffs||ALT})})
+      .then(function(x){return x.r.json()}).then(function(j){if(!j.attachment||!j.attachment.url)throw new Error('foto');
+        it.d.fotos=it.d.fotos||{};it.d.fotos[k]=j.attachment.url+'#'+j.id;delete it.pend[k];var l2=colaLeer();l2.forEach(function(x,i){if(x.id===it.id)l2[i]=it});colaGuardar(l2)})})},Promise.resolve());
+  sube.then(function(){return postRelay(C.fr,C.ch.c,{body:JSON.stringify({chat:C.ci,k:C.ch.k,id:'q'+it.id,d:it.d})})})
+   .then(function(x){
+     var l2=colaLeer().filter(function(x){return x.id!==it.id});colaGuardar(l2);ENVIANDO=false;
+     if(l2.length)return enviarCola(manual);
+     vibra('ok');aviso1('✅ Ya se envió lo que estaba guardado sin señal');
+     if(manual)pantalla({e:'✅📨',h1:'Ya se envió',p:'Lo que estaba guardado le llegó a su supervisor (con la hora en que lo hizo).',ops:[['🏠 CONTINUAR','g',home]]})})
+   .catch(function(){ENVIANDO=false;if(manual){vibra('mal');pantalla({e:'📶❌',h1:'Todavía no se pudo enviar',p:'Sigue guardado. Se intentará solo otra vez.',ops:[['🏠 CONTINUAR','g',home]]})}})}
+window.addEventListener('online',function(){setTimeout(function(){enviarCola()},1500)});
+setInterval(function(){if(colaLeer().length)enviarCola()},30000);
+
+function porTelegram(d){vibra('mal');   // plan B: el servidor de la app está lleno → se manda por Telegram (llega igual a la PC)
+  pantalla({e:'📨',h1:'Se enviará por Telegram',p:'Ahora hay <b>demasiada gente</b> usando la app a la vez.<br>Toque el botón: se manda por Telegram y le llega igual a su supervisor.'+(d.fotos||F.pend?'':'<br><br>📷 Si faltan fotos, el bot se las pedirá en el chat.'),
+    ops:[['📨 ENVIAR POR TELEGRAM','g',function(){alBot(d)}]]})}
+function alBot(d){   // manda las respuestas al chat del bot y se cierra la app
+  pantalla({e:'📨',h1:'Enviando…',p:'Siga en el chat del bot.'});
+  if(F.fotos&&(d.accion==='llegada'||d.accion==='prueba'||d.accion==='camino'))d.fotos=F.fotos;
+  try{if(!tg||!tg.sendData)throw 0;tg.sendData(JSON.stringify(d))}
+  catch(e){error('Abra esta pantalla con el botón ▶️ INICIAR de abajo del chat.',function(){alBot(d)})}
+  return new Promise(function(){})}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function km(m){return m==null?'':(m>=1000?(m/1000).toFixed(1).replace('.',',')+' km':Math.round(m)+' m')}
+function vibra(t){try{if(t==='ok')tg.HapticFeedback.notificationOccurred('success');else if(t==='mal')tg.HapticFeedback.notificationOccurred('error');else tg.HapticFeedback.impactOccurred('heavy')}catch(e){}}
+function pad(n){return (n<10?'0':'')+n}
+function ahora(){var d=new Date();return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())}
+if(tg){try{tg.ready();tg.expand();if(tg.disableVerticalSwipes)tg.disableVerticalSwipes();if(tg.setHeaderColor)tg.setHeaderColor('#0a1430');if(tg.setBackgroundColor)tg.setBackgroundColor('#050a17')}catch(e){}}
+
+function api(url,cuerpo,tipo){return fetch(url,{method:'POST',headers:{'X-Init-Data':initData,'Content-Type':tipo||'application/json'},body:tipo?cuerpo:JSON.stringify(cuerpo||{})})
+  .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||('Error '+r.status));return j})})}
+function accion(d){
+  if(!BOT)return api('/tg/app/accion',d);
+  if(d.accion==='ubic'){F.u={lat:d.lat,lon:d.lon,acc:d.acc};
+    if(!E.co)return Promise.resolve({ok:true,distancia_m:null});
+    var m=Math.round(metros(E.co[0],E.co[1],d.lat,d.lon)),ok=m-Math.min(d.acc||0,50)<=E.lim;
+    return Promise.resolve({ok:ok,distancia_m:m,demo:!ok&&E.demo,error:ok?'':'Está a '+km(m)+' de '+(E.capacitacion?'el CPE':'su recinto')+'. Debe estar a '+E.lim+' m o menos.'})}
+  if(d.accion==='llegada'||d.accion==='prueba'){if(F.u&&d.lat==null){d.lat=F.u.lat;d.lon=F.u.lon;d.acc=F.u.acc}}
+  if((d.accion==='llegada'||d.accion==='camino')&&TR&&TR.pts&&TR.pts.length){d.ruta={ini:Math.round(TR.ini/1000),dest:TR.dest,pts:TR.pts.slice(-120)}}
+  if(d.accion==='llegada'){trBorrar()}
+  if(E.ch&&['llegada','prueba','camino','supervisor','ayuda','mensaje','estado'].indexOf(d.accion)>=0){if(F.fotos)d.fotos=F.fotos;return porCanal(d)}
+  return alBot(d)}
+
+// ------------------------------------------------------------------ pantallas
+var pilaAtras=[];
+function pantalla(o){   // o: {atras, titulo, paso:[i,n], e, h1, p, ops:[[texto,color,fn]], extra, aviso, avisoMal}
+  window.scrollTo(0,0);
+  var h='<div class="top">'+(o.atras?'<button class="atras" id="bAtras">↩</button>':'')+'<div><b>'+esc(E?E.codigo+' · '+E.escuela:'Monitoreo CNE')+'</b><small>'+esc(o.titulo||'Monitoreo CNE')+(E&&E.demo?' · 🧪 PRUEBA':'')+'</small></div></div>';
+  if(o.paso&&BOT&&!RELAY){var mp=o.paso[1]===10?{1:1,3:2,4:3,5:4,6:5,8:6,9:7}:{1:1,2:2};o.paso=[mp[o.paso[0]]||o.paso[0],o.paso[1]===10?8:3]}
+  if(o.paso){h+='<div class="prog">';for(var i=0;i<o.paso[1];i++)h+='<i class="'+(i<o.paso[0]?'on':'')+'"></i>';h+='</div><div class="paso">Paso '+o.paso[0]+' de '+o.paso[1]+'</div>'}
+  h+='<div class="q"><div class="e">'+o.e+'</div>'+(o.h1?'<h1>'+o.h1+'</h1>':'')+(o.p?'<p>'+o.p+'</p>':'')+'</div>'+(o.extra||'');
+  if(o.aviso)h+='<div class="aviso'+(o.avisoMal?' mal':'')+'">'+o.aviso+'</div>';
+  h+='<div class="ops">';(o.ops||[]).forEach(function(b,i){h+='<button class="op '+(b[1]||'b')+(b[3]?' chico':'')+'" data-i="'+i+'">'+b[0]+'</button>'});h+='</div>';
+  $('app').innerHTML=h;
+  [].forEach.call(document.querySelectorAll('.op[data-i]'),function(el){el.onclick=function(){vibra();var b=o.ops[+el.dataset.i];el.disabled=true;setTimeout(function(){el.disabled=false},900);b[2]()}});
+  if(o.atras&&$('bAtras'))$('bAtras').onclick=function(){vibra();o.atras()};
+}
+function cargando(t){pantalla({e:'<span class="girar">⏳</span>',h1:t||'Un momento…'})}
+function error(t,reintentar){vibra('mal');pantalla({e:'⚠️',h1:'No se pudo',p:esc(t),ops:[['🔄 Intentar otra vez','b',reintentar||inicio],['🏠 Volver al inicio','n',inicio,1]]})}
+
+// ------------------------------------------------------------------ inicio
+function inicio(){
+  F={};pararViaje();
+  if(BOT){try{E=leerS(S0)}catch(e){return pantalla({e:'📱',h1:'Abra esta pantalla desde el bot',p:'En Telegram, toque <b>▶️ INICIAR</b>.'})}return bienvenida(home)}
+  cargando('Cargando…');
+  api('/tg/app/estado',{}).then(function(j){E=j;bienvenida(home)}).catch(function(e){
+    if(!tg||!initData){pantalla({e:'📱',h1:'Abra esta pantalla desde el bot',p:'En Telegram, toque <b>▶️ INICIAR</b>.'});return}
+    error(e.message)})
+}
+// 👋 BIENVENIDA: una vez al día, saluda a la persona por su nombre antes de empezar (solo pantalla; no cambia nada más)
+function bienvenida(sig){if(window.SIN_BIENVENIDA)return sig();var hoy=new Date(),k='bienv_'+(E.codigo||'')+'_'+hoy.getFullYear()+'-'+(hoy.getMonth()+1)+'-'+hoy.getDate();
+  try{if(localStorage.getItem(k))return sig();localStorage.setItem(k,'1')}catch(e){if(window._bienv)return sig();window._bienv=1}
+  var hr=hoy.getHours(),sal=hr<12?'¡Buenos días':hr<19?'¡Buenas tardes':'¡Buenas noches',nom=String(E.nombre||'').trim().split(/\s+/)[0]||'';
+  var D=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  var fecha=D[hoy.getDay()].charAt(0).toUpperCase()+D[hoy.getDay()].slice(1)+' '+hoy.getDate()+' de '+M[hoy.getMonth()];
+  var qn=String(E.quien||E.nombre||'').replace(/^(operador|asistente|supervisor)\s+/i,'').trim();
+  pantalla({titulo:'Bienvenida',e:'👋',h1:sal+'!',
+    p:'Bienvenido(a)'+(qn?', <b>'+esc(qn)+'</b>,':'')+' al <b>Sistema de Monitoreo CNE · Guayas</b>',
+    extra:'<div class="bienv"><div class="f">🗓️ '+fecha+'</div><div>🏫 Hoy está a cargo de <b>'+esc(E.escuela||'su recinto')+'</b></div>'
+      +(E.demo?'<div>🧪 Modo <b>PRUEBA</b>: es un ensayo, no es la elección real.</div>':'')
+      +'<div class="m">Hoy usted:<br>📍 Llega a su recinto y lo reporta<br>📶 Hace las pruebas de conexión<br>📞 Avisa cualquier problema</div>'
+      +'<div class="d">🌟 ¡Que tenga un <b>excelente día</b>! Gracias por ser parte de este equipo. 💪</div></div>',
+    ops:[['➡️ SIGUIENTE','g',sig]]})}
+function chips(){var h='<div class="estado">';var l=E.llegada;
+  h+='<span class="chip '+(l&&l.llego&&l.abierta?'ok':l?'mal':'')+'">📍 '+(l?(l.llego?(l.abierta?l.hora:'🔒'):'⛔'):'⬜')+'</span>';
+  E.pruebas.forEach(function(p){h+='<span class="chip '+(p.estado==='bien'?'ok':p.estado==='mal'?'mal':'')+'">📶'+p.n+' '+(p.estado==='bien'?'✅':p.estado==='mal'?'❌':'⬜')+'</span>'});
+  return h+'</div>'}
+function home(){
+  var q=E.que,n=E.n,ops=[],o={titulo:'Hola, '+E.nombre,extra:chips()};
+  if(BOT){TR=trCargar();if(TR&&!TR.llego&&!TR.enCpe&&['salgo','llegada','salgo_rec','viaje'].indexOf(q)>=0)return viajeBot();
+    if(TR&&TR.enCpe&&q==='salgo')q='salgo_rec'}
+  var p=E.pruebas.filter(function(x){return x.n===n})[0]||{};
+  var Lq=BOT?colaLeer().filter(function(x){return x.cod===E.codigo}):[];
+  var gl=Lq.filter(function(x){return x.d.accion==='llegada'})[0],gp=Lq.filter(function(x){return x.d.accion==='prueba'&&x.d.n==n})[0];
+  if((gl&&['salgo','viaje','llegada','salgo_rec','reabrio','llegada_g','nollego_g'].indexOf(q)>=0)||(gp&&(q==='prueba'||q==='prueba_g'))){
+    var g=gp&&(q==='prueba'||q==='prueba_g')?gp:gl;
+    o.e='📦📶';o.h1=(g.d.accion==='prueba'?'Su prueba '+n:g.d.llegada==='no'?'Su aviso de que no pudo llegar':'Su llegada')+' está GUARDADA';
+    o.p='La hizo a las <b>'+hhmm(g.t)+'</b> sin señal. Se enviará <b>sola</b> cuando vuelva la señal. No tiene que repetirla.';
+    ops=[['🔄 INTENTAR ENVIAR AHORA','g',function(){enviarCola(true)}]];
+    if(g.d.accion==='llegada'&&g.d.llegada==='no')ops.push(['💬 MANDAR MENSAJE AL SUPERVISOR','b',mensaje,1])}
+  else if(q==='salgo'){o.e='🌅';o.h1='¡Buenos días!';o.p='¿Ya sale para su trabajo?';ops=[['▶️ INICIAR MI DÍA','g',destino],['📍 YA ESTOY EN MI RECINTO','b',llegada]]}
+  else if(q==='viaje'){if(!BOT)return viaje();o.e='🚗';o.h1='Va en camino';o.p='Use el <b>botón azul</b> del chat para decir dónde está.';
+    ops=[['🏁 YA LLEGUÉ','g',llegada],['⚠️ PROBLEMA EN EL CAMINO','a',camino],['⛔ NO PUEDO LLEGAR','r',function(){noLlego()}]]}
+  else if(q==='salgo_rec'){o.e='🏢';o.h1='Está en el CPE';o.p='Cuando salga hacia su recinto, toque el botón.';ops=[['🚗 YA SALGO A MI RECINTO','g',function(){elegirDestino('recinto')}]]}
+  else if(q==='llegada'){o.e='🏫';o.h1='¿Ya llegó a su recinto?';ops=[['📍 YA ESTOY EN MI RECINTO','g',llegada],['⛔ NO PUEDO LLEGAR','r',noLlego]]}
+  else if(q==='reabrio'){o.e='🔒';o.h1='La escuela estaba cerrada';o.p='Cuando la abran, toque el botón.';ops=[['🔓 YA ABRIERON LA ESCUELA','g',llegada]]}
+  else if(q==='prueba'){o.e='📶';o.h1='Prueba de conexión '+n;o.p=p.hora?(p.pedida?'Su supervisor la pidió a las <b>'+p.hora+'</b>':'Le toca a las <b>'+p.hora+'</b>'):'';ops=[['📶 HACER LA PRUEBA '+n,'g',function(){prueba(n)}]]}
+  else if(q==='espera'){o.e='⏳📶';o.h1='Esperando la PRUEBA DE CONEXIÓN '+n;o.p=E.ve?'Su supervisor la activará. <b>Deje esta pantalla abierta</b>: cuando la activen, aparecerá sola aquí (y le llegará un mensaje).':'Su supervisor la activará. Le llegará un mensaje; entonces toque <b>▶️ INICIAR</b> otra vez.';
+    ops=[['🛠️ REPORTAR UN PROBLEMA','a',problema],['💬 MENSAJE AL SUPERVISOR','b',mensaje,1]];esperarOrden()}
+  else if(q==='repetir'){o.e='🔁';o.h1='La prueba '+n+' salió mal';o.p='Apague el equipo, espere 30 segundos y préndalo. Luego repita.';ops=[['🔁 REPETIR LA PRUEBA '+n,'a',function(){prueba(n)}]]}
+  else {o.e='🎉';o.h1='¡Listo por hoy!';o.p='Muchas gracias por su trabajo.'}
+  // 📦 «ESCANEAR MI KIT» quitado del operador y del asistente: los kits se escanean solo en la estación de recepción
+  if(BOT&&['salgo','viaje','salgo_rec','llegada'].indexOf(q)<0)ops.push(['🚪 ME RETIRO DEL COLEGIO','n',retiro,1]);
+  ops.push(['📞 MI SUPERVISOR','n',supervisor,1]);if(BOT)ops.push(['❓ AYUDA','n',ayuda,1]);
+  var nq=BOT?colaLeer().length:0;if(nq&&!o.aviso){o.aviso='📦 Hay <b>'+nq+'</b> envío(s) guardado(s) sin señal. Se mandan solos cuando vuelva la señal.';if(!gl&&!gp)ops.push(['🔄 ENVIAR LO GUARDADO','b',function(){enviarCola(true)},1])}
+  if(BOT&&E.demo)ops.push(['🚪 SALIR DE LA PRUEBA','n',function(){trBorrar();if(E.ch)porCanal({accion:'salir_prueba'});else alBot({accion:'salir_prueba'})},1]);o.ops=ops;pantalla(o)}
+var ESPERA_IV=null;
+function esperarOrden(){   // mientras está en «esperando», pregunta a la PC cada 2 minutos (máx. 40 min) si ya activaron la prueba
+  if(!BOT||!E.ch||!E.ve||ESPERA_IV)return;var t0=Date.now(),n0=E.n;
+  ESPERA_IV=setInterval(function(){if(E.que!=='espera'||Date.now()-t0>40*60000){clearInterval(ESPERA_IV);ESPERA_IV=null;return}
+    if(document.visibilityState==='hidden'||!/Esperando la PRUEBA/.test(document.body.innerText))return;
+    canal(E.ch,E.ci,E.fr,{accion:'estado'}).then(function(res){if(!res.s)return;try{var e2=leerS(res.s);if(e2.que!=='espera'){E=e2;S0=res.s;clearInterval(ESPERA_IV);ESPERA_IV=null;
+      vibra('ok');try{tg.HapticFeedback.notificationOccurred('success')}catch(x){}home()}}catch(x){}}).catch(function(){})},120000)}
+// ------------------------------------------------------------------ 📦 ESCANEAR MI KIT (QR o código de barras) + carnet
+var KS={};
+function cargarLib(){return new Promise(function(ok,mal){if(window.Html5Qrcode)return ok();var s=document.createElement('script');s.src='https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';s.onload=function(){ok()};s.onerror=function(){mal(new Error('No se pudo cargar el lector'))};document.head.appendChild(s)})}
+function leerCamara(titulo,atras,luego){   // 📷 cámara: lee QR y códigos de barras
+  pantalla({atras:atras,titulo:titulo,e:'📷',h1:'Apunte al código',p:'Ponga el código dentro del cuadro, con buena luz.',extra:'<div id="lector" style="margin:0 16px;border-radius:14px;overflow:hidden;background:#000;min-height:240px"></div>',ops:[['✖ CANCELAR','n',function(){parar();atras()}]]});
+  var H=null,parar=function(){try{if(H)H.stop().catch(function(){})}catch(x){}};
+  cargarLib().then(function(){H=new Html5Qrcode('lector');return H.start({facingMode:'environment'},{fps:10,qrbox:{width:260,height:160}},function(t){vibra('ok');parar();luego(t)},function(){})})
+   .catch(function(e){pantalla({atras:atras,titulo:titulo,e:'⚠️',h1:'No se pudo abrir la cámara',p:esc(e.message||'')+'<br>Puede escribir el número.',ops:[['⌨️ ESCRIBIR','b',function(){escribirCod(titulo,atras,luego)}],['↩ VOLVER','n',atras,1]]})})}
+function escribirCod(titulo,atras,luego){escribir({atras:atras,titulo:titulo,e:'⌨️',h1:'Escriba el número',p:titulo==='Carnet'?'Su número de cédula (10 dígitos).':'El número del kit (ej.: 469 o KIT-0469).',ph:'',boton:'LISTO',luego:luego})}
+function leerCodigo(titulo,que,atras,luego){
+  var ops=[];if(tg&&tg.showScanQrPopup&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.4'))ops.push(['🔳 ESCANEAR QR','g',function(){tg.showScanQrPopup({text:'Escanee el QR '+que},function(t){if(!t)return false;try{tg.closeScanQrPopup()}catch(x){}vibra('ok');setTimeout(function(){luego(t)},200);return true})}]);
+  ops.push(['📷 CÓDIGO DE BARRAS / QR CON LA CÁMARA','b',function(){leerCamara(titulo,atras,luego)}]);
+  ops.push(['⌨️ ESCRIBIR EL NÚMERO','n',function(){escribirCod(titulo,atras,luego)},1]);
+  pantalla({atras:atras,titulo:titulo,e:titulo==='Carnet'?'🪪':'📦',h1:'Escanee '+que,p:titulo==='Carnet'?'El código de su <b>carnet</b> (cédula). Debe coincidir con la persona a quien se le dio el kit.':'El código de barras o QR que tiene el <b>kit</b>.',ops:ops})}
+function kitInicio(){KS={};leerCodigo('Kit','el KIT',home,function(t){KS.kit=t;kitCarnet()})}
+function kitCarnet(){leerCodigo('Carnet','su CARNET',kitInicio,function(t){KS.carnet=t;kitEstado()})}
+function kitEstado(){pantalla({atras:kitCarnet,titulo:'Kit',e:'📦',h1:'¿Cómo llegó el kit?',p:'Kit leído: <b>'+esc(String(KS.kit).slice(0,40))+'</b>',ops:[
+  ['✅ COMPLETO Y BIEN','g',function(){kitMandar('ok')}],['⚠️ INCOMPLETO (falta algo)','a',function(){kitNota('incompleto')}],['🔧 DAÑADO','r',function(){kitNota('danado')}]]})}
+function kitNota(e){escribir({atras:kitEstado,titulo:'Kit',e:e==='danado'?'🔧':'⚠️',h1:e==='danado'?'¿Qué está dañado?':'¿Qué le falta?',ph:'Ej.: falta el cargador',boton:'ENVIAR',vacio:true,luego:function(t){kitMandar(e,t)}})}
+function kitMandar(e,nota){relojEspera('Registrando el kit…');var d={accion:'kit',tipo:'llegada',kit:String(KS.kit).slice(0,200),carnet:String(KS.carnet||'').slice(0,500),estado:e,nota:nota||''};
+  ubicacion(false).then(function(u){d.lat=u.lat;d.lon=u.lon;d.acc=u.acc;porCanal(d)},function(){porCanal(d)})}
+// ------------------------------------------------------------------ 🚪 me retiro del colegio: ¿cómo deja el equipo?
+function retiro(){pantalla({atras:home,titulo:'Me retiro',e:'🚪🖥️',h1:'¿Cómo deja el EQUIPO?',p:'Antes de irse, vea el equipo.',ops:[
+  ['⚫ LO DEJO APAGADO','r',function(){retiroPor()}],['🟢 LO DEJO PRENDIDO','g',function(){retiroMandar('prendido','')}]]})}
+function retiroPor(){pantalla({atras:retiro,titulo:'Me retiro',e:'⚫',h1:'¿Por qué lo apagó?',ops:[
+  ['🏁 TERMINÓ LA JORNADA','b',function(){retiroMandar('apagado','jornada')}],['🗣️ ME PIDIERON APAGARLO','b',function(){escribir({atras:retiroPor,titulo:'Me retiro',e:'🗣️',h1:'¿Quién se lo pidió?',ph:'Ej.: el rector / el supervisor',boton:'ENVIAR',vacio:true,luego:function(t){retiroMandar('apagado','pidieron',t)}})}],
+  ['💡 SE FUE LA LUZ','a',function(){retiroMandar('apagado','luz')}],['🔒 POR SEGURIDAD','a',function(){retiroMandar('apagado','seguridad')}],
+  ['📝 OTRO','n',function(){escribir({atras:retiroPor,titulo:'Me retiro',e:'📝',h1:'Cuéntenos por qué',ph:'Escriba aquí…',boton:'ENVIAR',luego:function(t){retiroMandar('apagado','otro',t)}})},1]]})}
+function retiroMandar(eq,mot,det){relojEspera('Registrando…');porCanal({accion:'retiro',equipo:eq,motivo:mot||'',detalle:det||''})}
+function problema(){   // 🛠️ reportar daño / problema desde la escuela, sin salir de la app
+  var mandar=function(tipo){escribir({atras:problema,titulo:'Problema',e:'🛠️',h1:tipo,p:'Cuente en pocas palabras (opcional).',ph:'Ej.: el router tiene la luz roja',boton:'SIGUIENTE',vacio:true,
+    luego:function(t){var txt='🛠️ PROBLEMA EN LA ESCUELA: '+tipo+(t?' — '+t:'');F.fotos=null;
+      var go=function(){relojEspera('Avisando a su supervisor…');accion({accion:'mensaje',texto:txt})};
+      if(!RELAY)return go();pantalla({e:'📷',h1:'¿Puede tomar una FOTO?',p:'Del equipo o del problema.',ops:[['📷 TOMAR FOTO','b',function(){camara('mensaje','PROBLEMA',go)}],['➡️ SIN FOTO, ENVIAR','g',go]]})}})};
+  pantalla({atras:home,titulo:'Problema',e:'🛠️',h1:'¿Qué problema hay?',ops:[['📶 NO HAY INTERNET / ENLACE CAÍDO','r',function(){mandar('No hay internet / enlace caído')}],
+    ['🖥️ EQUIPO DAÑADO','a',function(){mandar('Equipo dañado')}],['🌐 EL EQUIPO NO TIENE IP','a',function(){mandar('El equipo no tiene IP (sin IP asignada / configuración)')}],['💡 SE FUE LA LUZ','a',function(){mandar('Se fue la luz')}],['🔒 NO ME DEJAN ENTRAR / CERRARON','a',function(){mandar('No lo dejan entrar / cerraron')}],
+    ['📝 OTRO','b',function(){mandar('Otro')}]]})}
+function ayuda(){pantalla({atras:home,e:'❓',h1:'¿Cómo se usa?',extra:'<div class="sup" style="text-align:left;font-size:18px;line-height:1.5">'
+  +'1️⃣ Al salir de casa toque <b>▶️ INICIAR MI DÍA</b>. Deje la pantalla abierta: le dice cuánto le falta.<br>'
+  +'2️⃣ Al llegar contesta unas preguntas de <b>Sí o No</b> y toma 3 fotos.<br>'
+  +'3️⃣ Hace las <b>3 pruebas de conexión</b> a la hora que le toca (o cuando su supervisor las pida).<br><br>'
+  +'📍 Si no toma la ubicación: encienda el <b>GPS</b> y toque <b>Permitir</b>.<br>📞 Si tiene un problema: toque <b>MI SUPERVISOR</b>.</div>',
+  ops:[['🏠 VOLVER','g',home]]})}
+function supervisor(){if(BOT)return E.ch?porCanal({accion:'supervisor'}):alBot({accion:'supervisor'});var s=E.supervisores||[];pantalla({atras:home,e:'📞',h1:'Su supervisor',
+  extra:'<div class="sup">'+(s.length?s.map(function(x){return esc(x.nombre)+'<br><a href="tel:'+esc(x.celular)+'">'+esc(x.celular)+'</a>'}).join('<br><br>'):'No está registrado. Pregunte en la Delegación.')+'</div>',
+  ops:[['🏠 VOLVER','n',home]]})}
+
+// ------------------------------------------------------------------ ubicación (Telegram o el teléfono)
+var ULT=null;   // última ubicación buena (para no esperar otra vez)
+function ubicacion(fresca){
+  if(fresca===false&&ULT&&Date.now()-ULT.ts<45000)return Promise.resolve(ULT);
+  if(fresca!==true&&WATCH!=null&&ULT&&Date.now()-ULT.ts<20000)return Promise.resolve(ULT);
+  var t0=Date.now(),cont=setInterval(function(){var h=document.querySelector('.q h1');if(h&&/Buscando|Revisando/.test(h.textContent))h.textContent='Buscando su GPS… '+Math.round((Date.now()-t0)/1000)+' s'},1000);
+  var tope=new Promise(function(_,mal){setTimeout(function(){mal(new Error('El GPS no respondió en 30 segundos. Salga a un lugar abierto, revise que la Ubicación esté encendida y pruebe otra vez.'))},30000)});
+  return Promise.race([ubicacion0(fresca!==false),tope]).then(function(u){clearInterval(cont);u.ts=Date.now();ULT=u;return u},function(e){clearInterval(cont);throw e})}
+function ubicacion0(fresca){return new Promise(function(ok,mal){
+  var lm=tg&&tg.LocationManager&&tg.isVersionAtLeast&&tg.isVersionAtLeast('8.0')?tg.LocationManager:null;
+  function porNavegador(){if(!navigator.geolocation)return mal(new Error('Este teléfono no da la ubicación.'));
+    var bien=function(p){ok({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy})};
+    navigator.geolocation.getCurrentPosition(bien,function(e){if(e.code===1)return mal(new Error('permiso'));
+      navigator.geolocation.getCurrentPosition(bien,function(e2){mal(new Error(e2.code===1?'permiso':'No se pudo saber dónde está. Encienda el GPS.'))},{enableHighAccuracy:false,timeout:15000,maximumAge:60000})},
+      {enableHighAccuracy:true,timeout:12000,maximumAge:fresca?0:10000})}
+  if(!lm)return porNavegador();
+  var listo=false,plan=setTimeout(function(){if(!listo){listo=true;porNavegador()}},8000);   // Telegram no contesta: el GPS del teléfono
+  try{lm.init(function(){if(listo)return;if(!lm.isLocationAvailable){listo=true;clearTimeout(plan);return porNavegador()}
+    lm.getLocation(function(d){if(listo)return;listo=true;clearTimeout(plan);if(!d){return porNavegador()}ok({lat:d.latitude,lon:d.longitude,acc:d.horizontal_accuracy})})})}
+  catch(e){if(!listo){listo=true;clearTimeout(plan);porNavegador()}}})}
+function sinUbicacion(e,reintentar){vibra('mal');
+  if(e.message==='permiso'){pantalla({atras:home,e:'📍🚫',h1:'Falta el permiso de ubicación',p:'Toque el botón y elija <b>Permitir</b>.',
+    ops:[['🔄 DAR PERMISO','b',function(){try{if(tg.LocationManager&&tg.LocationManager.openSettings)tg.LocationManager.openSettings()}catch(x){}reintentar()}]].concat(BOT&&(F.tipo==='llegada'||F.tipo==='prueba')?[['📍 MANDAR UBICACIÓN POR EL CHAT','a',function(){alBot(F.tipo==='prueba'?{accion:'prueba_chat',n:F.n}:{accion:'ubic_chat'})}]]:[]).concat([['🏠 Volver','n',home,1]])});return}
+  var porChat=BOT&&(F.tipo==='llegada'||F.tipo==='prueba')?[['📍 MANDAR UBICACIÓN POR EL CHAT','a',function(){alBot(F.tipo==='prueba'?{accion:'prueba_chat',n:F.n}:{accion:'ubic_chat'})}]]:[];
+  pantalla({atras:home,e:'🛰️',h1:'Encienda el GPS',p:esc(e.message),ops:[['🔄 INTENTAR OTRA VEZ','b',reintentar]].concat(porChat).concat([['🏠 Volver','n',home,1]])})}
+
+// ------------------------------------------------------------------ 🚗 viaje
+var reloj=null;
+function pararViaje(){if(reloj){clearInterval(reloj);reloj=null}}
+function destino(){pantalla({atras:home,e:'🚗❓',h1:'¿A dónde va AHORA?',ops:[['🏫 A MI RECINTO','g',function(){elegirDestino('recinto')}],['🏢 AL CPE (Delegación)','b',function(){elegirDestino('cpe')}]]})}
+function elegirDestino(d){if(BOT)return viajeBot(d);cargando('Un momento…');accion({accion:'destino',destino:d}).then(function(){E.viaje={activo:true,destino:d};viaje(true)}).catch(function(e){error(e.message)})}
+function viaje(primero){
+  pantalla({e:'<span class="girar">📍</span>',h1:'Buscando dónde está…',p:'Si el teléfono pregunta, toque <b>Permitir</b>.'});
+  var tomar=function(){ubicacion().then(function(u){return accion({accion:'punto',lat:u.lat,lon:u.lon,acc:u.acc}).then(function(r){
+      if(r.llego){pararViaje();vibra('ok');pantalla({e:'🎉',h1:'¡Llegó!',p:'Ahora unas preguntas rápidas.'});setTimeout(function(){llegada(u)},1500);return}
+      if(r.llego_cpe){pararViaje();vibra('ok');E.que='salgo_rec';pantalla({e:'🏢🎉',h1:'¡Llegó al CPE!',ops:[['🏠 CONTINUAR','g',inicio]]});return}
+      if(r.cerca){vibra();return cerca(u,r.falta_m)}
+      enCamino(r.falta_m,r.nombre)})}).catch(function(e){if(!reloj)sinUbicacion(e,function(){viaje()})})};
+  tomar();pararViaje();reloj=setInterval(tomar,60000)}
+function enCamino(falta,nombre){
+  if(F.problema)return;
+  pantalla({titulo:'En camino',e:'🚗',extra:falta!=null?'<div class="grande">Faltan '+km(falta)+'</div><p style="text-align:center;font-size:18px;color:#5a6577;margin:0 16px">para llegar a '+esc(nombre||'su recinto')+'<br>Deje esta pantalla abierta: se actualiza sola.</p>':'',
+    ops:[['🏁 YA LLEGUÉ','g',function(){viaje()}],['⚠️ PROBLEMA EN EL CAMINO','a',camino],['🏠 Inicio','n',inicio,1]]})}
+function cerca(u,falta){F.problema=true;pantalla({e:'🚗🏫',h1:'Ya está CERCA',p:'Le faltan <b>'+km(falta)+'</b>. ¿Cómo está el camino?',ops:[
+  ['✅ TODO BIEN, YA LLEGO','g',function(){F.problema=false;BOT?pantallaViaje(falta,'👍 Siga con cuidado.'):enCamino(falta)}],
+  ['🌊 ESTÁ INUNDADO','r',function(){avisarCamino('inundacion',u,true)}],
+  ['🚧 DIFÍCIL ACCESO','a',function(){avisarCamino('acceso',u,true)}],
+  ['⛔ NO PUEDO LLEGAR','r',function(){noLlego(u)}]]})}
+function camino(){F.problema=true;pantalla({atras:function(){F.problema=false;inicio()},e:'⚠️🚗',h1:'¿Qué pasa en el camino?',ops:[
+  ['🌊 INUNDACIÓN','r',function(){avisarCamino('inundacion')}],['🚧 DIFÍCIL ACCESO','a',function(){avisarCamino('acceso')}],
+  ['⛔ NO SE PUEDE PASAR','r',function(){avisarCamino('paso')}],['💡 CORTE DE LUZ','a',function(){avisarCamino('luz')}],['📝 OTRO','b',function(){avisarCamino('otro')}]]})}
+function avisarCamino(tipo,u,preguntarIgual,det){F.fotos=null;
+  if(tipo==='otro'&&det==null&&RELAY)return escribir({atras:camino,titulo:'En camino',e:'📝',h1:'¿Qué pasa en el camino?',p:'Cuéntelo en pocas palabras.',ph:'Ej.: hay un derrumbe en la vía',boton:'SIGUIENTE',luego:function(t){avisarCamino(tipo,u,preguntarIgual,t)}});
+  var seguir=function(u){if(BOT&&!RELAY)return enviar(u);pantalla({e:'📷',h1:'¿Puede tomar una foto?',p:'Solo si es seguro.',ops:[
+    ['📷 TOMAR FOTO','b',function(){camara('camino','PROBLEMA EN EL CAMINO',function(){enviar(u)})}],['⏭️ SIN FOTO','n',function(){enviar(u,true)}]]})};
+  var enviar=function(u,sf){cargando('Avisando a su supervisor…');accion({accion:'camino',tipo:tipo,detalle:det||'',sin_foto:!!sf,lat:u&&u.lat,lon:u&&u.lon}).then(function(){vibra('ok');
+    if(preguntarIgual)return pantalla({e:'🤔🚗',h1:'¿Puede LLEGAR igual?',p:'Ya se avisó a su supervisor.',ops:[['✅ SÍ, SIGO','g',function(){F.problema=false;viaje()}],['⛔ NO PUEDO LLEGAR','r',function(){noLlego(u,tipo)}]]});
+    pantalla({e:'📨',h1:'Su supervisor ya sabe',p:'Cuídese. Si puede seguir, continúe.',ops:[['🚗 SEGUIR','g',function(){F.problema=false;viaje()}],['⛔ NO PUEDO LLEGAR','r',function(){noLlego(u,tipo)}]]})}).catch(function(e){error(e.message)})};
+  if(u)return seguir(u);cargando('Marcando el lugar…');ubicacion().then(seguir).catch(function(){seguir(null)})}
+function escribir(o){   // pantalla con casilla para escribir (sin salir de la app)
+  pantalla({atras:o.atras,titulo:o.titulo,e:o.e||'✍️',h1:o.h1,p:o.p||'',extra:'<div style="margin:0 16px"><textarea id="txl" rows="4" maxlength="500" placeholder="'+esc(o.ph||'Escriba aquí…')+'" style="width:100%;box-sizing:border-box;font-size:20px;padding:12px;border-radius:14px;border:2px solid #cfd6e2"></textarea></div>',
+    ops:[['➡️ '+(o.boton||'ENVIAR'),'g',function(){var t=($('txl').value||'').trim();if(!t&&!o.vacio){vibra('mal');$('txl').focus();return}o.luego(t)}]].concat(o.extraOps||[])})}
+function mensaje(){F.fotos=null;var mandar=function(t){var go=function(){cargando('Enviando…');accion({accion:'mensaje',texto:t})};
+    if(!RELAY)return go();pantalla({e:'📷',h1:'¿Quiere mandar una FOTO también?',ops:[['📷 TOMAR FOTO','b',function(){camara('mensaje','MENSAJE AL SUPERVISOR',go)}],['➡️ SIN FOTO, ENVIAR','g',go]]})};
+  escribir({atras:home,titulo:'Mensaje',e:'💬',h1:'Mensaje a su supervisor',p:'Escriba qué pasa. Le llega a su supervisor por Telegram.',ph:'Ej.: la escuela no tiene luz desde las 8',luego:mandar})}
+function noLlego(u,motivo){pararViaje();F.fotos=null;
+  var mandar0=function(m,det){cargando('Avisando a su supervisor…');accion({accion:'llegada',llegada:'no',problemas:[m],detalle:det||'',lat:u&&u.lat,lon:u&&u.lon}).then(function(){vibra('ok');
+    pantalla({e:'📞',h1:'Su supervisor ya sabe',p:'Por favor <b>comuníquese con su supervisor o administrador</b>.',extra:supTxt(),ops:[['🏠 INICIO','n',inicio]]})}).catch(function(e){error(e.message)})};
+  var mandar=function(m,det){if(!RELAY)return mandar0(m,det);   // foto opcional de por qué no puede llegar
+    pantalla({e:'📷',h1:'¿Puede tomar una FOTO?',p:'Solo si es seguro (la calle, el agua, lo que impide llegar).',ops:[
+      ['📷 TOMAR FOTO','b',function(){camara('nollego','NO PUDO LLEGAR',function(){mandar0(m,det)})}],['⏭️ SIN FOTO','n',function(){mandar0(m,det)}]]})};
+  var otro=function(){escribir({atras:function(){noLlego(u)},titulo:'No puedo llegar',e:'📝',h1:'¿Qué pasó?',p:'Cuéntelo en pocas palabras.',ph:'Ej.: se dañó el carro en la vía',boton:'SIGUIENTE',luego:function(t){mandar('otro',t)}})};
+  var mot={inundacion:'lluvia',acceso:'camino'}[motivo];if(mot)return mandar(mot);
+  pantalla({atras:inicio,e:'⛔🚗',h1:'¿Por qué NO puede llegar?',ops:[['🚓 INSEGURIDAD','r',function(){mandar('inseguridad')}],['🌊 LLUVIA O INUNDACIÓN','r',function(){mandar('lluvia')}],
+    ['🚧 CAMINO CERRADO / SIN TRANSPORTE','a',function(){mandar('camino')}],['📝 OTRO','b',otro]]})}
+// ---- 🚗 viaje dentro de la app (modo GitHub): la app sigue el camino sola, no se cierra
+var TR=null;
+function hoyS(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function trClave(){return 'mon_viaje_'+(E&&E.codigo)}
+function trCargar(){try{var x=JSON.parse(localStorage.getItem(trClave())||'null');if(x&&x.dia===hoyS())return x}catch(e){}return null}
+function trGuardar(){try{if(TR)localStorage.setItem(trClave(),JSON.stringify(TR))}catch(e){}}
+function trBorrar(){try{localStorage.removeItem(trClave())}catch(e){}}
+function destC(){if(TR&&TR.dest==='cpe'&&!E.capacitacion)return E.cpe?[E.cpe[0],E.cpe[1],E.cpe[2]||300]:null;return E.co?[E.co[0],E.co[1],E.lim||300]:null}
+function destNom(){return TR&&TR.dest==='cpe'&&!E.capacitacion?'el CPE':'su recinto'}
+function horaDe(ms){var d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())}
+function minutos(){return TR?Math.round((Date.now()-TR.ini)/60000):0}
+function explicar(u,d){   // por qué no lo deja: compara con cómo va el viaje
+  var l=[],c=destC();if(d==null&&c)d=metros(c[0],c[1],u.lat,u.lon);
+  if(u&&u.acc>100)l.push('📶 Su GPS está <b>débil</b> (±'+Math.round(u.acc)+' m): salga a un lugar abierto, espere 1 minuto y pruebe otra vez.');
+  if(TR&&TR.pts&&TR.pts.length){var p0=TR.pts[0],mov=metros(p0[1],p0[2],u.lat,u.lon),m=minutos();
+    if(m>=5&&mov<200)l.push('🤔 <b>No se ha movido'+(mov<15?' ni un metro':'')+'</b> desde que inició el viaje a las '+horaDe(TR.ini)+' (hace '+m+' min; sigue a '+Math.round(mov)+' m de donde salió).');
+    else l.push('🚗 Salió hace <b>'+m+' min</b> y ha recorrido <b>'+km((TR.km||0)*1000)+'</b>.');
+    if(TR.min!=null&&d!=null&&d>TR.min+500)l.push('↩️ <b>Se está alejando</b>: llegó a estar a '+km(TR.min)+' y ahora está a '+km(d)+'.')}
+  if(d!=null)l.push('📍 Le faltan <b>'+km(d)+'</b> para '+destNom()+'.');
+  return l.join('<br>')}
+function viajeBot(dest){
+  if(dest){TR={dia:hoyS(),dest:dest,ini:Date.now(),pts:[],km:0,min:null,cerca:0};trGuardar()}else TR=TR||trCargar();
+  if(!TR)return home();
+  pararViaje();F={tipo:'viaje'};
+  pantalla({titulo:'En camino',e:'<span class="girar">📍</span>',h1:'Buscando dónde está…',p:'Si el teléfono pregunta, toque <b>Permitir</b>.'});
+  puntoViaje(true);reloj=setInterval(function(){puntoViaje(false)},30000)}
+var WATCH=null;
+function seguirGPS(){if(WATCH!=null||!navigator.geolocation)return;
+  try{WATCH=navigator.geolocation.watchPosition(function(p){ULT={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,ts:Date.now()}},function(){},{enableHighAccuracy:true,maximumAge:15000,timeout:60000})}catch(e){}}
+function soltarGPS(){try{if(WATCH!=null)navigator.geolocation.clearWatch(WATCH)}catch(e){}WATCH=null}
+function puntoViaje(primero){seguirGPS();(primero?ubicacion():ubicacion(false)).then(function(u){
+    var now=Date.now(),p=TR.pts,ult=p[p.length-1];
+    if(!ult||metros(ult[1],ult[2],u.lat,u.lon)>=40||now/1000-ult[0]>=120){
+      if(ult&&u.acc<150)TR.km=(TR.km||0)+metros(ult[1],ult[2],u.lat,u.lon)/1000;
+      p.push([Math.round(now/1000),+u.lat.toFixed(6),+u.lon.toFixed(6)]);if(p.length>150)p.splice(1,1)}
+    var c=destC(),d=c?metros(c[0],c[1],u.lat,u.lon):null,m=minutos(),msg,mal=false;
+    if(!TR.anc||metros(TR.anc[1],TR.anc[2],u.lat,u.lon)>Math.max(40,Math.min(u.acc||0,100)))TR.anc=[now,u.lat,u.lon];
+    var quieto=Math.round((now-TR.anc[0])/60000),mov=Math.round(metros(TR.anc[1],TR.anc[2],u.lat,u.lon));
+    if(u.acc>150){msg='📶 Su GPS está <b>débil</b> (±'+Math.round(u.acc)+' m). Salga a un lugar abierto.';mal=true}
+    else if(d!=null&&TR.min!=null&&d>TR.min+500){msg='↩️ <b>Se está alejando</b> de '+destNom()+': estuvo a '+km(TR.min)+', ahora a '+km(d)+'. Revise la ruta.';mal=true}
+    else if(quieto>=5){msg='🤔 <b>No se ha movido'+(mov<15?' ni un metro':'')+'</b> en <b>'+quieto+' min</b> (desde las '+horaDe(TR.anc[0])+'). ¿Pasa algo? Si tiene un problema, toque <b>⚠️ PROBLEMA EN EL CAMINO</b>.';mal=true;vibra('mal')}
+    else msg='✅ <b>Va bien</b> · '+m+' min'+((TR.km||0)>=0.1?' · lleva '+km(TR.km*1000):'');
+    if(d!=null&&u.acc<150)TR.min=TR.min==null?d:Math.min(TR.min,d);
+    TR.u=u;TR.d=d;trGuardar();
+    if(d!=null&&d-Math.min(u.acc||0,50)<=c[2]){pararViaje();vibra('ok');
+      if(TR.dest==='cpe'&&!E.capacitacion){TR.enCpe=1;trGuardar();return pantalla({e:'🏢🎉',h1:'¡Llegó al CPE!',p:'Cuando salga hacia su recinto, toque el botón.',ops:[['🚗 YA SALGO A MI RECINTO','g',function(){viajeBot('recinto')}]]})}
+      TR.llego=1;trGuardar();pantalla({e:'🎉',h1:'¡Llegó!',p:'Ahora unas preguntas rápidas.'});return setTimeout(function(){llegada(u)},1500)}
+    if(d!=null&&d<=2000&&!TR.cerca&&TR.dest!=='cpe'){TR.cerca=1;trGuardar();vibra();return cerca(u,d)}
+    if(!F.problema)pantallaViaje(d,msg,mal)
+  }).catch(function(e){if(primero)return sinUbicacion(e,function(){viajeBot()});if(!F.problema)pantallaViaje(TR.d,'📶 No se pudo leer el GPS ahora. Seguimos intentando.',true)})}
+function pantallaViaje(d,msg,mal){
+  pantalla({titulo:'En camino',e:'🚗',extra:(d!=null?'<div class="grande">Faltan '+km(d)+'</div><p style="text-align:center;font-size:17px;color:#5a6577;margin:0 16px">para llegar a '+destNom()+'<br>Deje esta pantalla abierta: se actualiza sola.</p>':'')
+    ,aviso:msg,avisoMal:mal,ops:[['🏁 YA LLEGUÉ','g',yaLlegue],['⚠️ PROBLEMA EN EL CAMINO','a',camino],['⛔ NO PUEDO LLEGAR','r',function(){noLlego(TR&&TR.u)}],['📞 MI SUPERVISOR','n',supervisor,1]]})}
+function yaLlegue(fresca){pararViaje();cargando('Revisando dónde está…');
+  var c0=destC(),rapido=!fresca&&ULT&&c0&&Date.now()-ULT.ts<45000&&metros(c0[0],c0[1],ULT.lat,ULT.lon)-Math.min(ULT.acc||0,50)<=c0[2];
+  ubicacion(rapido?false:true).then(function(u){var c=destC(),d=c?metros(c[0],c[1],u.lat,u.lon):null;
+    if(d==null||d-Math.min(u.acc||0,50)<=c[2]){TR.llego=1;trGuardar();return llegada(u)}
+    vibra('mal');pantalla({titulo:'En camino',e:'📍⛔',h1:'Todavía NO llega',aviso:explicar(u,d),avisoMal:true,
+      ops:[['🚗 SEGUIR EL VIAJE','g',function(){viajeBot()}],['🔄 PROBAR OTRA VEZ','b',function(){yaLlegue(true)}],['⛔ NO PUEDO LLEGAR','r',function(){noLlego(u)}]]
+        .concat(E.demo?[['🧪 SEGUIR IGUAL (solo en prueba)','n',function(){TR.llego=1;trGuardar();F={tipo:'llegada',check:{}};F.u={lat:u.lat,lon:u.lon,acc:u.acc};F.dist=d;pregunta(0)},1]]:[])})
+  }).catch(function(e){sinUbicacion(e,yaLlegue)})}
+function supTxt(){var s=(E&&E.supervisores)||[];return s.length?'<div class="sup">'+s.map(function(x){return esc(x.nombre)+'<br><a href="tel:'+esc(x.celular)+'">'+esc(x.celular)+'</a>'}).join('<br>')+'</div>':''}
+
+// ------------------------------------------------------------------ 📍 llegada
+function llegada(u){pararViaje();F={tipo:'llegada',check:{}};
+  var validar=function(u){cargando('Revisando que esté en su recinto…');accion({accion:'ubic',para:'llegada',lat:u.lat,lon:u.lon,acc:u.acc}).then(function(r){
+    if(!r.ok){vibra('mal');return pantalla({atras:inicio,e:'📍⛔',h1:'Todavía no está en su recinto',p:esc(r.error),aviso:BOT?explicar(u,r.distancia_m):'',avisoMal:true,
+      ops:[['🔄 YA ESTOY, PROBAR OTRA VEZ','b',function(){llegada()}],['⛔ NO PUEDO LLEGAR','r',function(){noLlego(u)}]].concat(r.demo?[['🧪 SEGUIR IGUAL (solo en prueba)','n',function(){F.dist=r.distancia_m;pregunta(0)},1]]:[])})}
+    F.dist=r.distancia_m;vibra('ok');pregunta(0)}).catch(function(e){error(e.message)})};
+  if(u)return validar(u);
+  pantalla({paso:[1,10],e:'<span class="girar">📍</span>',h1:'Buscando dónde está…',p:'Si el teléfono pregunta, toque <b>Permitir</b>.'});
+  ubicacion().then(validar).catch(function(e){sinUbicacion(e,function(){llegada()})})}
+function fotoEntrada(){pantalla({atras:function(){pregunta(0)},paso:[3,10],e:'📷🏫',h1:'Foto de la ENTRADA',p:'Que se vea el lugar.',ops:[['📷 TOMAR LA FOTO','b',function(){camara('llegada','LLEGADA',function(){pregunta(1)})}]]})}
+var PREG=[['abierta','🏫','¿La escuela está ABIERTA?','Mire la puerta principal',[['✅ SÍ, ESTÁ ABIERTA','g','si'],['🔒 NO, ESTÁ CERRADA','r','no']]],
+  ['inundacion','🌊','¿Hay INUNDACIÓN?','',[['✅ NO HAY INUNDACIÓN','g','no'],['🌊 SÍ HAY INUNDACIÓN','r','si']]],
+  ['corte','🏘️💡','¿El BARRIO tiene LUZ?','Mire afuera: postes, casas y tiendas de alrededor',[['💡 SÍ, EL BARRIO TIENE LUZ','g','no'],['🕯️ NO, EL BARRIO ESTÁ SIN LUZ','r','si']]]];
+var SINFOTO=function(){return BOT&&!RELAY};   // sin servidor de fotos: las fotos se piden después en el chat
+function pregunta(i){var P=PREG[i];pantalla({atras:i?function(){pregunta(i-1)}:inicio,paso:[2+i*2,10],e:P[1],h1:P[2],p:P[3],
+  ops:P[4].map(function(b){return [b[0],b[1],function(){F.check[P[0]]=b[2];
+    var sig=function(){if(i<PREG.length-1)return pregunta(i+1);militares()};
+    if(P[0]==='abierta'&&b[2]==='no')return SINFOTO()?mandarLlegada():fotoCerrada();          // 🔒 cerrada: foto y aviso rápido
+    if(P[0]==='abierta')return SINFOTO()?sig():fotoEntrada();                                 // abierta: foto de la entrada
+    if(P[0]==='inundacion'&&b[2]==='si'&&!SINFOTO())return fotoInundacion(sig);              // 🌊 solo si HAY inundación
+    sig()}]})})}
+function fotoCerrada(){pantalla({atras:function(){pregunta(0)},paso:[3,10],e:'📷🔒',h1:'Foto de la escuela CERRADA',p:'Que se vea la puerta cerrada. Se avisa enseguida a su supervisor.',
+  ops:[['📷 TOMAR LA FOTO','r',function(){camara('llegada','ESCUELA CERRADA',mandarLlegada)}]]})}
+function fotoInundacion(luego){pantalla({atras:function(){pregunta(1)},paso:[5,10],e:'📷🌊',h1:'Foto de la INUNDACIÓN',p:'Sin arriesgarse.',
+  ops:[['📷 TOMAR LA FOTO','b',function(){camara('inundacion','INUNDACIÓN',luego)}]]})}
+function militares(){if(BOT&&!RELAY)return equipos();pantalla({atras:function(){pregunta(PREG.length-1)},paso:[7,10],e:'🪖📦',h1:'Foto con los MILITARES',p:'Busque a los militares y tome una foto recibiendo el equipo.',
+  ops:[['📷 TOMAR LA FOTO','b',function(){camara('militares','ENTREGA DEL EQUIPO (MILITARES)',equipos)}]]})}
+function equipos(){pantalla({atras:BOT&&!RELAY?function(){pregunta(PREG.length-1)}:militares,paso:[8,10],e:'🚶➡️🖥️',h1:'¿Los EQUIPOS están prendidos?',p:'Vaya a donde están los equipos.',
+  ops:[['🟢 PRENDIDOS','g',function(){F.equipos='si';F.prendieron='';fotoEquipos()}],['⚫ APAGADOS','r',function(){F.equipos='no';prender()}]]})}
+function prender(){pantalla({atras:equipos,paso:[8,10],e:'🔌👆',h1:'Préndalos ahora',p:'Botón de encendido. Espere un momento.',
+  ops:[['🟢 SÍ, YA PRENDIERON','g',function(){F.prendieron='si';fotoEquipos()}],['⛔ NO PRENDEN','r',function(){F.prendieron='no';fotoEquipos()}]]})}
+function fotoEquipos(){if(SINFOTO())return luz();var est=F.equipos==='si'?'PRENDIDOS':F.prendieron==='si'?'PRENDIDOS (los prendió)':'APAGADOS (no prenden)';
+  pantalla({atras:equipos,paso:[9,10],e:'📷🖥️',h1:'Foto de los EQUIPOS',p:'Que se vea si están <b>'+est.split(' ')[0].toLowerCase()+'</b> (las luces del equipo).',
+    ops:[['📷 TOMAR LA FOTO','b',function(){camara('punto','EQUIPOS '+est,luz)}]]})}
+function luz(){pantalla({atras:equipos,paso:[10,10],e:'🏫💡',h1:'¿La ESCUELA tiene luz?',p:'Aunque el barrio no tenga, la escuela puede tener.',
+  ops:[['💡 SÍ TIENE LUZ','g',function(){F.luz='si';mandarLlegada()}],['🕯️ NO TIENE LUZ','r',function(){F.luz='no';mandarLlegada()}]]})}
+function fotoPunto(){if(BOT&&!RELAY)return mandarLlegada();pantalla({atras:luz,paso:[10,10],e:'🖥️📷',h1:'Foto del PUNTO',p:'Que se vean los equipos.',ops:[['📷 TOMAR LA FOTO','b',function(){camara('punto','PUNTO OPERATIVO',mandarLlegada)}]]})}
+function mandarLlegada(){cargando('Enviando…');accion({accion:'llegada',llegada:'si',check:F.check,equipos:F.equipos,prendieron:F.prendieron,luz:F.luz}).then(function(r){
+  if(r.resultado==='cerrada'){vibra('mal');return pantalla({e:'🔒📞',h1:'Escuela CERRADA',p:'Ya se avisó a su supervisor. Por favor <b>comuníquese con su supervisor o administrador</b>.',extra:supTxt(),ops:[['🏠 INICIO','n',inicio]]})}
+  vibra('ok');pantalla({e:r.resultado==='operativo'?'✅🎉':'⚠️',h1:r.resultado==='operativo'?'¡PUNTO OPERATIVO!':'Llegada guardada',
+    p:r.resultado==='operativo'?'Ya no tiene que hacer nada hasta la <b>prueba de conexión 1</b>.':'Su supervisor ya fue avisado y le dirá qué hacer.',ops:[['🏠 LISTO','g',inicio]]})})
+  .catch(function(e){error(e.message,mandarLlegada)})}
+
+// ------------------------------------------------------------------ 📶 prueba
+function prueba(n){F={tipo:'prueba',n:n};
+  pantalla({paso:[1,3],titulo:'Prueba '+n,e:'<span class="girar">📍</span>',h1:'¿Está en el punto?',p:'Revisando su ubicación…'});
+  ubicacion().then(function(u){return accion({accion:'ubic',para:'prueba',lat:u.lat,lon:u.lon,acc:u.acc}).then(function(r){
+    if(!r.ok){vibra('mal');return pantalla({atras:inicio,e:'📍⛔',h1:'No está en el punto',p:esc(r.error)+'<br>La prueba se hace en el punto.',ops:[['🔄 PROBAR OTRA VEZ','b',function(){prueba(n)}]].concat(r.demo?[['🧪 SEGUIR IGUAL (solo en prueba)','n',function(){F.dist=r.distancia_m;pantallaPrueba()},1]]:[]).concat([['🏠 Inicio','n',inicio,1]])})}
+    F.dist=r.distancia_m;pantallaPrueba()})}).catch(function(e){sinUbicacion(e,function(){prueba(n)})})}
+function pantallaPrueba(){pantalla({atras:inicio,paso:[2,3],titulo:'Prueba '+F.n,e:'💻👀',h1:'¿Qué salió en la PANTALLA?',p:'Haga la prueba en el equipo y toque el mismo mensaje.',ops:[
+  ['✅ «Test realizado con éxito»','g',function(){F.test='ok';fotoPantalla()}],['⚠️ «Su usuario ya realizó el test»','a',function(){F.test='ya';fotoPantalla()}],
+  ['⛔ «El servidor rechazó la solicitud»','r',function(){F.test='rechazo';fotoPantalla()}],['❌ NO HAY INTERNET / NO ABRE','r',function(){F.test='sin';fotoPantalla()}],
+  ['〰️ MUY LENTO O SE CORTA','a',function(){F.test='lento';fotoPantalla()}]]})}
+function fotoPantalla(){if(BOT&&!RELAY)return F.test==='sin'||F.test==='lento'?equipoMal():mandarPrueba();pantalla({atras:pantallaPrueba,paso:[3,3],titulo:'Prueba '+F.n,e:'📷💻',h1:'Foto de la PANTALLA',p:'Que se lea el mensaje.',
+  ops:[['📷 TOMAR LA FOTO','b',function(){camara('prueba','PRUEBA DE CONEXIÓN '+F.n,function(){F.test==='sin'||F.test==='lento'?equipoMal():mandarPrueba()})}]]})}
+function equipoMal(){pantalla({atras:BOT&&!RELAY?pantallaPrueba:fotoPantalla,titulo:'Prueba '+F.n,e:'🔎🖥️',h1:'¿Cómo está el EQUIPO?',ops:[
+  ['🔌 NO PRENDE','r',function(){F.causa='noenciende';mandarPrueba()}],['🔴 PRENDE PERO SIN INTERNET','r',function(){F.causa='rojo';mandarPrueba()}],['🌐 PRENDE PERO NO TIENE IP','r',function(){F.causa='sinip';mandarPrueba()}],
+  ['💡 NO HAY LUZ EN LA ESCUELA','a',function(){F.causa='sinluz';mandarPrueba()}],['❓ NO SÉ','b',function(){F.causa='nosabe';mandarPrueba()}]]})}
+function mandarPrueba(){cargando('Enviando…');accion({accion:'prueba',n:F.n,test_msg:F.test,causa:F.causa||''}).then(function(r){
+  if(r.resultado==='bien'){vibra('ok');return pantalla({e:'✅📶',h1:'¡Prueba '+r.n+' lista!',p:esc(r.atraso||''),ops:[['🏠 LISTO','g',inicio]]})}
+  vibra('mal');pantalla({e:'📨🔧',h1:'Su supervisor ya sabe',p:'Apague el equipo, espere <b>30 segundos</b>, préndalo y repita la prueba.',ops:[['🏠 LISTO','g',inicio]]})})
+  .catch(function(e){error(e.message,mandarPrueba)})}
+
+// ------------------------------------------------------------------ 📷 cámara (en vivo; si no, la del teléfono)
+var stream=null,blob=null,camCfg=null;
+function camara(parte,titulo,luego){camCfg={parte:parte,titulo:titulo,luego:luego};blob=null;
+  $('camTit').textContent='📷 '+titulo;$('cam').classList.remove('oculto');$('prev').classList.add('oculto');$('vid').classList.remove('oculto');
+  $('bTomar').classList.remove('oculto');$('bRev').classList.add('oculto');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return camaraTelefono();
+  navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}})
+   .then(function(s){stream=s;$('vid').srcObject=s;var p=$('vid').play();if(p&&p.catch)p.catch(function(){})})
+   .catch(function(){navigator.mediaDevices.getUserMedia({video:true}).then(function(s){stream=s;$('vid').srcObject=s}).catch(camaraTelefono)})}
+function cerrarCam(){if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}$('cam').classList.add('oculto')}
+function camaraTelefono(){cerrarCam();$('archivo').value='';$('archivo').click()}
+$('archivo').onchange=function(e){var f=e.target.files&&e.target.files[0];if(!f)return;
+  if(Date.now()-(f.lastModified||Date.now())>5*60*1000){return error('Esa foto es vieja (de la galería). Tome una foto NUEVA.',function(){camara(camCfg.parte,camCfg.titulo,camCfg.luego)})}
+  var img=new Image();img.onload=function(){$('cam').classList.remove('oculto');procesar(img,img.naturalWidth,img.naturalHeight)};img.src=URL.createObjectURL(f)};
+function marca(ctx,w,h){var l=['CNE · MONITOREO TÉCNICO 2027 · foto en el sitio',E.codigo+' · '+E.escuela,camCfg.titulo+' · '+ahora(),E.quien+(F.dist!=null?' · a '+F.dist+' m':'')];
+  var fs=Math.max(16,Math.round(w/50)),alto=fs*1.35*l.length+fs;ctx.fillStyle='rgba(0,0,0,0.62)';ctx.fillRect(0,h-alto,w,alto);
+  ctx.fillStyle='#fff';ctx.font='bold '+fs+'px Arial, sans-serif';ctx.textBaseline='top';
+  l.forEach(function(t,i){while(ctx.measureText(t).width>w-fs&&t.length>8)t=t.slice(0,-2);ctx.fillText(t,fs/2,h-alto+fs/2+i*fs*1.35)})}
+function procesar(src,sw,sh){var k=Math.min(1,1280/Math.max(sw,sh)),w=Math.round(sw*k),h=Math.round(sh*k),cv=$('cv');cv.width=w;cv.height=h;
+  var ctx=cv.getContext('2d');ctx.drawImage(src,0,0,w,h);marca(ctx,w,h);
+  cv.toBlob(function(b){blob=b;$('prev').src=URL.createObjectURL(b);$('prev').classList.remove('oculto');$('vid').classList.add('oculto');
+    $('bTomar').classList.add('oculto');$('bRev').classList.remove('oculto')},'image/jpeg',0.78)}
+$('disparo').onclick=function(){var v=$('vid');if(!v.videoWidth)return;vibra();procesar(v,v.videoWidth,v.videoHeight)};
+$('repetir').onclick=function(){vibra();if(stream){$('prev').classList.add('oculto');$('vid').classList.remove('oculto');$('bTomar').classList.remove('oculto');$('bRev').classList.add('oculto')}else camaraTelefono()};
+$('camCancel').onclick=function(){cerrarCam()};
+function subirRelay(parte,b){   // la foto pasa por un servidor gratis de paso (se borra sola en 3 h); la PC la baja y la borra
+  return postRelay(E.ff||E.fr,E.ft,{method:'PUT',headers:{'Filename':parte+'.jpg','Title':E.codigo+' '+parte},body:b,ms:35000,alt:E.ff?E.ffs:ALT})
+    .then(function(x){var r=x.r;
+      return r.json().then(function(j){if(!r.ok||!j.attachment||!j.attachment.url)throw new Error(j.error||'No se pudo subir');
+      F.fotos=F.fotos||{};F.fotos[parte]=j.attachment.url+'#'+j.id;return j})})
+    .catch(function(e){if(e.lleno){LLENO=true;throw e}throw new Error('No se pudo enviar la foto (revise el internet). Toque «Usar foto» otra vez.')})}
+$('usar').onclick=function(){if(!blob)return;var b=$('usar');b.disabled=true;b.textContent='Enviando…';
+  var listo=function(){b.disabled=false;b.textContent='✅ Usar foto';cerrarCam();vibra('ok');camCfg.luego()};
+  var guardar=function(){return fotoSinSenal(camCfg.parte,blob).then(function(){aviso1('📦 Sin señal: la foto quedó guardada en el teléfono');listo()})};
+  if(BOT&&RELAY&&(F.pend||navigator.onLine===false))return guardar();      // 📦 sin señal: la foto se guarda y se manda después
+  (BOT?subirRelay(camCfg.parte,blob):api('/tg/app/foto?parte='+camCfg.parte,blob,'image/jpeg')).then(listo)
+   .catch(function(e){if(e.lleno){aviso1('📷 Mucha gente a la vez: el bot le pedirá esta foto por el chat');return listo()}
+     if(BOT&&RELAY)return guardar();b.disabled=false;b.textContent='✅ Usar foto';cerrarCam();error(e.message,function(){camara(camCfg.parte,camCfg.titulo,camCfg.luego)})})};
+
+window.__app={inicio:inicio,home:home,llegada:llegada,prueba:prueba,viaje:viaje,colaLeer:colaLeer,enviarCola:enviarCola};
+inicio();
+if(BOT){setTimeout(function(){enviarCola()},2500);
+  try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}}
+})();
+</script>
+<style id="bienv2026">.bienv{margin:4px 16px 16px;padding:16px 18px;border-radius:18px;background:var(--g-glass,rgba(17,29,54,.74));border:1px solid var(--g-line2,rgba(120,170,255,.34));font-size:16.5px;line-height:1.5;color:var(--txt);box-shadow:0 12px 30px -16px rgba(0,0,0,.8)}
+.bienv>div{margin:2px 0}.bienv .f{color:#8fd8ff;font-weight:800;font-size:18px}
+.bienv .m{margin-top:10px;padding-top:10px;border-top:1px solid rgba(120,170,255,.2)}
+.bienv .d{margin-top:10px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(34,197,94,.18),rgba(34,211,238,.12));border:1px solid rgba(34,211,238,.35);text-align:center}
+</style>
+<style id="emo2026c">img.emo{width:1.22em;height:1.22em;vertical-align:-.26em;display:inline-block;margin:0 .04em;object-fit:contain;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;max-width:none}
+img.emo[alt="👥"],img.emo[alt="👤"],img.emo[alt="⚫"],img.emo[alt="🕴️"],img.emo[alt="🖤"],img.emo[alt="📞"],img.emo[alt="🔌"]{filter:brightness(1.7) saturate(1.1)}
+img.emo-g{filter:drop-shadow(0 8px 18px rgba(34,211,238,.35)) drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+@media (prefers-reduced-motion:no-preference){img.emo-g{animation:emo-f 3.2s ease-in-out infinite}img.emo-g+img.emo-g{animation-delay:-1.6s}@keyframes emo-f{50%{transform:translateY(-5px)}}}</style>
+<script id="emo2026">
+/* ✨ Íconos 3D: cambia los emoticones por dibujos 3D (Fluent Emoji de Microsoft, licencia MIT, guardados en /emo).
+   SOLO aspecto: no cambia nada de cómo funciona. Si un dibujo no carga, usa el de Google (Noto); si tampoco, queda el emoticón normal. */
+(function(){
+var OK=new Set(["1f195", "1f302", "1f305", "1f30a", "1f30e", "1f310", "1f31f", "1f321", "1f324", "1f325", "1f326", "1f327", "1f32b", "1f333", "1f389", "1f396", "1f39b", "1f3a4", "1f3ab", "1f3af", "1f3b5", "1f3c1", "1f3c6", "1f3d8", "1f3d9", "1f3da", "1f3db", "1f3de", "1f3e0", "1f3e2", "1f3eb", "1f3f7", "1f422", "1f440", "1f441", "1f446", "1f447", "1f449", "1f44b", "1f44c", "1f44d", "1f464", "1f465", "1f46e", "1f475", "1f477", "1f4a1", "1f4a7", "1f4a8", "1f4aa", "1f4ac", "1f4bb", "1f4bc", "1f4bd", "1f4be", "1f4c4", "1f4c5", "1f4c8", "1f4c9", "1f4ca", "1f4cb", "1f4cc", "1f4cd", "1f4ce", "1f4cf", "1f4d1", "1f4da", "1f4db", "1f4dc", "1f4dd", "1f4de", "1f4e1", "1f4e2", "1f4e3", "1f4e4", "1f4e5", "1f4e6", "1f4e7", "1f4e8", "1f4e9", "1f4ed", "1f4f0", "1f4f1", "1f4f2", "1f4f5", "1f4f6", "1f4f7", "1f4f8", "1f500", "1f501", "1f504", "1f50b", "1f50c", "1f50d", "1f50e", "1f510", "1f511", "1f512", "1f513", "1f514", "1f517", "1f522", "1f526", "1f527", "1f52e", "1f533", "1f534", "1f550", "1f551", "1f552", "1f558", "1f56f", "1f573", "1f574", "1f5a4", "1f5a5", "1f5a8", "1f5bc", "1f5c2", "1f5d1", "1f5d3", "1f5e3", "1f5f3", "1f5fa", "1f634", "1f64b", "1f64c", "1f64f", "1f680", "1f693", "1f697", "1f69a", "1f6a6", "1f6a7", "1f6a8", "1f6a9", "1f6aa", "1f6ab", "1f6b6", "1f6d1", "1f6e0", "1f6e1", "1f6e3", "1f6f0", "1f7e0", "1f7e1", "1f7e2", "1f7e9", "1f914", "1f916", "1f937", "1f9d1_200d_1f4bb", "1f9d1_200d_1f4bc", "1f9d1_200d_2708", "1f9e0", "1f9ea", "1f9ed", "1f9f0", "1f9f5", "1f9f9", "1f9fe", "1fa7a", "1fa96", "1faaa", "2139", "21a9", "231b", "2328", "23e9", "23ed", "23f0", "23f1", "23f3", "23f8", "25b6", "25c0", "2600", "2601", "260e", "2611", "267b", "2699", "26a0", "26a1", "26aa", "26ab", "26c5", "26c8", "26d4", "26f0", "2705", "2708", "2709", "270b", "270d", "270f", "2714", "2716", "2728", "274c", "274e", "2753", "2754", "2757", "2795", "2796", "27a1", "2b05", "2b06", "2b07", "2b1c", "2b50", "3030"]),FAIL=new Set(),NOTO='https://fonts.gstatic.com/s/e/notoemoji/latest/';
+var P='(?:[\\u{1F1E6}-\\u{1F1FF}]{2}|[#*0-9]\\uFE0F?\\u20E3|\\p{Extended_Pictographic}(?:\\uFE0F|[\\u{1F3FB}-\\u{1F3FF}])?(?:\\u200D\\p{Extended_Pictographic}(?:\\uFE0F|[\\u{1F3FB}-\\u{1F3FF}])?)*)';
+var RE,HAY;try{RE=new RegExp(P,'gu');HAY=new RegExp(P,'u')}catch(x){return}
+var MAL=/^[©®™]/,SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,SELECT:1,OPTION:1,TITLE:1,NOSCRIPT:1,CODE:1,PRE:1,CANVAS:1,VIDEO:1,svg:1};
+function cod(e){var a=[];for(var ch of e){var h=ch.codePointAt(0).toString(16);if(h!=='fe0f')a.push(h)}return a.join('_')}
+function grande(el){try{return parseFloat(getComputedStyle(el).fontSize)>=34}catch(x){return false}}
+function hacer(e,c,big){var i=new Image();i.className='emo'+(big?' emo-g':'');i.alt=e;i.draggable=false;i.decoding='async';
+ var fluent=OK.has(c);i.src=fluent?('https://lync13140.github.io/emo/'+(big?'g/':'')+c+'.webp'):(NOTO+c+'/emoji.svg');
+ i.onerror=function(){if(fluent&&!this.dataset.f){this.dataset.f='1';this.src=NOTO+c+'/emoji.svg';return}
+  FAIL.add(c);if(this.parentNode)this.parentNode.replaceChild(document.createTextNode(e),this)};
+ return i}
+function txt(n){var v=n.nodeValue,p=n.parentNode;if(!v||!p||SKIP[p.nodeName]||!HAY.test(v))return;
+ if(p.closest&&p.closest('svg,[data-noemo]'))return;
+ var big=grande(p),f=document.createDocumentFragment(),last=0,m,hay=false;RE.lastIndex=0;
+ while((m=RE.exec(v))){var e=m[0],c=cod(e);if(MAL.test(e)||FAIL.has(c))continue;
+  if(m.index>last)f.appendChild(document.createTextNode(v.slice(last,m.index)));f.appendChild(hacer(e,c,big));last=m.index+e.length;hay=true}
+ if(!hay)return;if(last<v.length)f.appendChild(document.createTextNode(v.slice(last)));p.replaceChild(f,n)}
+function scan(r){if(!r)return;if(r.nodeType===3)return txt(r);if(r.nodeType!==1||SKIP[r.nodeName])return;
+ var w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT),a=[];while(w.nextNode())a.push(w.currentNode);a.forEach(txt)}
+function ini(){scan(document.body);new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')txt(m.target);else m.addedNodes.forEach(scan)})})
+ .observe(document.body,{childList:true,subtree:true,characterData:true})}
+if(document.body)ini();else document.addEventListener('DOMContentLoaded',ini)})();
+</script>
+</body>
+</html>

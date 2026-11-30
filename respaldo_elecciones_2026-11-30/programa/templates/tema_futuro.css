@@ -1,0 +1,301 @@
+/* ============================================================================
+   TEMA FUTURO · Monitoreo CNE — «centro de control electoral del futuro»
+   Solo aspecto. No cambia estructura, tamaños de letra ni comportamiento.
+   Se carga al FINAL del <head> de cada pantalla (/tema_futuro.css).
+   ============================================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root{--t-bg:#050a17;--t-bg2:#0a1430;--t-glass:rgba(14,25,48,.80);--t-glass2:rgba(23,38,70,.85);--t-line:rgba(120,170,255,.18);--t-line2:rgba(120,170,255,.34);
+ --t-cyan:#22d3ee;--t-blue:#3b82f6;--t-vio:#8b5cf6;--t-tx:#e9f1ff;--t-mu:#a3b5d6;
+ --t-grad:linear-gradient(135deg,#3b82f6 0%,#22d3ee 100%);--t-grad2:linear-gradient(135deg,#6d5dfc 0%,#3b82f6 55%,#22d3ee 100%);
+ --t-glow:0 0 0 1px rgba(34,211,238,.35),0 8px 30px -8px rgba(34,211,238,.45);
+ --t-sh:0 10px 30px -12px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.05);
+ --t-font:'Inter','Segoe UI',system-ui,-apple-system,Arial,sans-serif;--t-head:'Space Grotesk','Inter','Segoe UI',system-ui,sans-serif;
+ --t-red:#f43f5e;--t-amber:#f59e0b;--t-green:#22c55e;
+ --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--r-sm:9px;--r-md:12px;--r-lg:16px;--ring:0 0 0 3px rgba(34,211,238,.28);--t-fast:.15s;--t-med:.25s}
+
+html{background:var(--t-bg)}
+
+/* ---------- fondo: aurora + rejilla finísima (fijos, sin capturar clics) ---------- */
+@supports selector(:has(a)){
+ body:not(:has(#cam.cam)){font-family:var(--t-font);color:var(--t-tx);-webkit-font-smoothing:antialiased;background:transparent!important}
+ body:not(:has(#cam.cam))::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(1100px 600px at 8% -10%,rgba(59,130,246,.22),transparent 60%),
+  radial-gradient(900px 520px at 100% 0%,rgba(139,92,246,.17),transparent 60%),
+  radial-gradient(800px 600px at 50% 120%,rgba(34,211,238,.11),transparent 60%),
+  linear-gradient(rgba(120,170,255,.035) 1px,transparent 1px) 0 0/40px 40px,
+  linear-gradient(90deg,rgba(120,170,255,.035) 1px,transparent 1px) 0 0/40px 40px,
+  transparent;transform:translateZ(0)}  /* el color base lo pone html{background:var(--t-bg)}: igual que antes si no cargan las fotos */
+ html:has(body:not(:has(#cam.cam))){background:var(--t-bg)}
+}
+::selection{background:rgba(34,211,238,.35);color:#fff}
+h1,h2,h3,.brand{font-family:var(--t-head);letter-spacing:.2px}
+h1{color:#f3f8ff;text-shadow:0 0 22px rgba(34,211,238,.30)}
+a{transition:color .15s}
+
+/* ---------- encabezado de vidrio con hilo de luz animado ---------- */
+header{background:
+  linear-gradient(90deg,transparent 0%,rgba(34,211,238,.8) 30%,rgba(139,92,246,.8) 70%,transparent 100%) 0 100%/100% 1px no-repeat,
+  linear-gradient(180deg,rgba(10,20,45,.95),rgba(8,15,34,.93))!important;
+ backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+ border-image:none!important;border-bottom:1px solid var(--t-line)!important;
+ box-shadow:0 10px 30px -18px rgba(34,211,238,.35),inset 0 1px 0 rgba(255,255,255,.05)}
+.brand{font-weight:800;background:var(--t-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-transform:uppercase;letter-spacing:1.2px}
+header a{transition:color .15s,background .2s}
+
+/* ---------- menú: pastillas con subrayado neón ---------- */
+nav{gap:4px!important}
+nav a{position:relative;border-radius:999px!important;border:1px solid transparent;transition:background .2s,color .2s,box-shadow .2s,border-color .2s}
+nav a:hover{background:rgba(59,130,246,.14)!important;color:#fff!important;border-color:var(--t-line2)}
+nav a.on,nav a.act,nav a.activo{background:linear-gradient(135deg,rgba(59,130,246,.36),rgba(34,211,238,.20))!important;color:#fff!important;border-color:rgba(34,211,238,.55);
+ box-shadow:0 0 0 1px rgba(34,211,238,.25),0 8px 24px -10px rgba(34,211,238,.55)}
+nav a.on::after,nav a.act::after,nav a.activo::after{content:"";position:absolute;left:22%;right:22%;bottom:-1px;height:2px;border-radius:2px;background:var(--t-grad);box-shadow:0 0 8px rgba(34,211,238,.8)}
+
+/* ---------- paneles / tarjetas de vidrio (sin blur repetido: más rápido) ---------- */
+.panel,.metric,.tech,.site,.card,.kpi,.kp,.pn,.k,.gclima,.box:not(.k):not(.c){
+ background:var(--t-glass)!important;border:1px solid var(--t-line)!important;box-shadow:var(--t-sh);
+ border-radius:16px;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.k,.kp{border-radius:14px}
+.panel,.pn{position:relative}
+.panel::before,.pn::before,.metric::before,.kpi::before{content:"";position:absolute;inset:0 18px auto 18px;height:1px;background:linear-gradient(90deg,transparent,rgba(34,211,238,.55),transparent);pointer-events:none;border-radius:1px}
+.pn>h2,.panel>h2{font-family:var(--t-head)}
+.metric,.kpi,.tech,.kp,.k{position:relative;transition:transform .18s ease,border-color .2s}
+.metric:hover,.kpi:hover,.tech:hover,.kp:hover{border-color:rgba(34,211,238,.5)!important}
+.metric b,.kpi b,.kp b,.k b{font-family:var(--t-head);letter-spacing:-.3px}
+.kp.sel,.kpi.on{border-color:rgba(34,211,238,.85)!important;background:linear-gradient(160deg,rgba(59,130,246,.24),rgba(14,25,48,.85))!important;box-shadow:var(--t-glow)}
+.card{border-left-width:4px!important}
+.kpis{gap:10px}
+
+/* ---------- botones (no tocamos los botones grandes del operador/cámara) ---------- */
+button:not(.op):not(.atras):not(.disparo),.btn{font-family:var(--t-font);font-weight:600;letter-spacing:.2px;border-radius:11px!important;
+ border:1px solid var(--t-line2)!important;background:linear-gradient(180deg,rgba(40,64,110,.95),rgba(28,46,84,.95));color:#eaf4ff;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 16px -10px rgba(0,0,0,.8);transition:transform .12s ease,box-shadow .2s ease,filter .2s ease,border-color .2s}
+button:not(.op):not(.atras):not(.disparo):hover,.btn:hover{border-color:rgba(34,211,238,.7)!important;box-shadow:var(--t-glow);filter:brightness(1.12)}
+button:not(.op):not(.atras):not(.disparo):active,.btn:active{transform:translateY(1px) scale(.97)}
+button:focus-visible,.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--t-cyan)!important;outline-offset:2px}
+button.pri,.btn.pri,button.primario{background:var(--t-grad2)!important;border-color:rgba(125,211,252,.6)!important;color:#fff!important;text-shadow:0 1px 1px rgba(0,0,0,.35);
+ box-shadow:0 8px 24px -10px rgba(59,130,246,.85),inset 0 1px 0 rgba(255,255,255,.25)}
+button.pri:hover,.btn.pri:hover{box-shadow:0 0 0 1px rgba(34,211,238,.5),0 10px 30px -8px rgba(34,211,238,.6)}
+button.ok,.btn.ok{background:linear-gradient(135deg,#15803d,#22c55e)!important;border-color:rgba(134,239,172,.5)!important;color:#fff!important}
+button.mal,button.danger,button.peligro,.btn.danger,.btn.peligro{background:linear-gradient(135deg,#b4233a,#7a1f3d)!important;border-color:rgba(255,120,140,.55)!important;color:#fff!important}
+button.mal:hover,button.danger:hover,button.peligro:hover,.btn.danger:hover{box-shadow:0 0 0 1px rgba(255,120,140,.45),0 8px 26px -8px rgba(244,63,94,.6)}
+button.on,.acc button.on,.est button.on{border-color:rgba(34,211,238,.8)!important;background:linear-gradient(135deg,rgba(59,130,246,.55),rgba(34,211,238,.30))!important}
+button:disabled,.btn[disabled]{opacity:.5;cursor:not-allowed;filter:grayscale(.4);transform:none!important;box-shadow:none}
+
+/* ---------- casilleros: vidrio oscuro con aro cian ---------- */
+input,select,textarea{font-family:var(--t-font);background:rgba(6,12,28,.78);border:1px solid var(--t-line2);color:#fff;border-radius:11px;transition:border-color .2s,box-shadow .2s,background .2s}
+input:hover,select:hover,textarea:hover{border-color:rgba(125,211,252,.55)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--t-cyan);box-shadow:0 0 0 3px rgba(34,211,238,.20),0 0 18px -4px rgba(34,211,238,.5);background:rgba(8,16,36,.92)}
+input::placeholder,textarea::placeholder{color:#8ea3c7;opacity:1}
+input[type=checkbox],input[type=radio]{accent-color:var(--t-cyan)}
+input[type=range]{accent-color:var(--t-cyan);background:transparent;border:0;box-shadow:none}
+option{background:#0c1630;color:#eaf1ff}
+
+/* ---------- tablas ---------- */
+table{border-collapse:separate;border-spacing:0}
+th,td{padding:10px 12px;line-height:1.4;font-variant-numeric:tabular-nums}
+th{font-family:var(--t-head);font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:#8fb4e8;background:rgba(14,28,58,.96);border-bottom:1px solid rgba(34,211,238,.30)}
+.tabla th,.tbl th,.panel th{position:sticky;top:0;z-index:2}
+td{border-bottom:1px solid rgba(120,170,255,.10)}
+tbody tr:nth-child(even) td{background:rgba(120,170,255,.025)}
+table tr{transition:background .15s}
+table tr:hover td{background:rgba(34,211,238,.07)}
+td a,.site a{color:#7dd3fc;text-decoration:none}td a:hover,.site a:hover{color:#fff;text-decoration:underline}
+
+/* ---------- chips / avisos translúcidos (los colores de estado se conservan) ---------- */
+.chip.r{background:rgba(244,63,94,.20);color:#ffc2cc;border-color:rgba(244,63,94,.45)}
+.chip.g{background:rgba(34,197,94,.18);color:#bbf7d0;border-color:rgba(34,197,94,.42)}
+.chip.a{background:rgba(245,158,11,.20);color:#fde68a;border-color:rgba(245,158,11,.45)}
+.notice,.good,.empty{border-radius:14px}
+.muted,small{color:var(--t-mu)}
+.bar{border-radius:999px}.bar i{border-radius:999px}
+#vivo,.modo{box-shadow:0 0 12px -3px currentColor}
+
+/* ---------- ventanas modales: único lugar con desenfoque junto al encabezado ---------- */
+dialog,.modal,.modal-box{border:1px solid var(--t-line2);border-radius:16px;box-shadow:0 30px 80px -20px rgba(0,0,0,.9),0 0 0 1px rgba(34,211,238,.12)}
+.modal,.overlay,.velo,.fondo-modal{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+dialog::backdrop{background:rgba(3,7,18,.7);backdrop-filter:blur(5px)}
+
+/* ---------- barras de desplazamiento finas ---------- */
+*{scrollbar-width:thin;scrollbar-color:rgba(59,130,246,.55) transparent}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,rgba(59,130,246,.7),rgba(34,211,238,.6));border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+
+/* ---------- mapas: conservan su fondo; solo esquinas redondeadas ---------- */
+#mapa,.leaflet-container{border-radius:14px}
+
+/* ---------- sala (pantalla de pared): sin tocar tamaños de letra ---------- */
+.k.r b{text-shadow:0 0 18px rgba(244,63,94,.45)}
+.k.a b{text-shadow:0 0 18px rgba(245,158,11,.35)}
+.k.g b{text-shadow:0 0 18px rgba(34,197,94,.35)}
+#tick{border-radius:12px}
+.it.r{background:rgba(244,63,94,.12)}
+
+/* ---------- operador (celular, tema claro): solo un toque en la cabecera ---------- */
+.top{background:linear-gradient(135deg,#123a6b 0%,#1d4ed8 60%,#0e7490 100%)}
+
+/* ---------- entrada suave de los paneles (sin animar sombras) ---------- */
+@media (prefers-reduced-motion:no-preference){
+ .panel{animation:tf-in .25s ease both}
+ @keyframes tf-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+/* ============================================================================
+   REFINAMIENTO (ui-ux-pro-max): accesibilidad, objetivos táctiles, legibilidad,
+   rendimiento y móvil. Solo CSS: no cambia HTML, ids, clases ni textos.
+   ============================================================================ */
+
+/* [ux Accesibilidad] foco visible claro y consistente (aro cian 2px + halo, >=3:1) */
+:focus-visible{outline:2px solid var(--t-cyan)!important;outline-offset:2px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.btn:focus-visible{box-shadow:var(--ring)}
+summary:focus-visible,[tabindex]:focus-visible,[onclick]:focus-visible,nav a:focus-visible{outline:2px solid var(--t-cyan)!important;outline-offset:2px;border-radius:var(--r-sm)}
+
+/* [typography] cifras tabulares: KPIs, contadores, horas y columnas no «bailan» al refrescar */
+.metric b,.kpi b,.kp b,.k b,.tkt b,.czst,.chip,.bar+*,#tick,time,.n,td.n,th.n,#vivo,[id^="n"],[id^="cl"]{font-variant-numeric:tabular-nums}
+.metric b,.kpi b,.kp b,.k b{line-height:1.15}
+
+/* [ux Táctil] objetivos >=32px en escritorio (nav, botones, campos); filas de tabla más cómodas */
+button:not(.op):not(.atras):not(.disparo),.btn,input:not([type=checkbox]):not([type=radio]):not([type=range]),select{min-height:36px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2)}
+nav a{display:inline-flex;align-items:center;min-height:36px}
+header .who a{display:inline-block;padding:8px 4px;margin:-8px -4px}
+a.chip{display:inline-flex;align-items:center;min-height:32px}
+summary{padding-block:6px!important;min-height:32px;cursor:pointer}
+td a:not(.btn),.lnk{display:inline-block;padding:8px 3px;margin:-8px -3px}
+input[type=checkbox],input[type=radio]{width:18px;height:18px}
+.leaflet-control-attribution{background:rgba(6,12,28,.82)!important;color:#b9c8e2!important}.leaflet-control-attribution a{color:#9cc2ff!important}
+
+/* [Layout] ningún hijo de rejilla/flex fuerza ancho: evita desbordes horizontales */
+input,select,textarea{min-width:0;max-width:100%}
+.panel,.pn,.card,.box,.metric,.tech,.site,.kp,.k,.grid>*,.grid2>*,.cards>*,.metrics>*,.flecha>*,.paso>*{min-width:0}
+.box{box-sizing:border-box}
+td,th{overflow-wrap:break-word}
+img,svg,canvas,video{max-width:100%}
+
+/* [Rendimiento] listas largas: el navegador no pinta lo que está fuera de pantalla; sin desenfoques repetidos */
+.notice,.good,.empty,.puentebar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.kp,.metric,.tech{will-change:auto}
+
+/* [Contraste >=4.5:1] colores de estado inline que quedaban bajos sobre fondo oscuro */
+.tb-izq b[style*="#666"]{color:#c3cfe3!important}
+td [style*="color:#e5484d"],.panel [style*="color:#e5484d"]{color:#ff8a90!important}
+td [style*="color:#30a46c"],.panel [style*="color:#30a46c"]{color:#4ade9a!important}
+td [style*="color:#f5a524"],.panel [style*="color:#f5a524"]{color:#fbbf4a!important}
+.muted,small,.who{color:var(--t-mu)}
+
+/* [Contraste alto] si el sistema lo pide, bordes más marcados */
+@media (prefers-contrast:more){:root{--t-line:rgba(160,200,255,.5);--t-line2:rgba(160,200,255,.7);--t-mu:#c8d6ee}}
+
+/* ---------- móvil / táctil: objetivos 44px, sin desborde horizontal ---------- */
+@media (max-width:900px){
+ .grid{grid-template-columns:minmax(0,1fr)!important}
+}
+@media (max-width:700px),(pointer:coarse){
+ button:not(.op):not(.atras):not(.disparo),.btn,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,nav a,.tkt{min-height:44px}
+ summary{min-height:44px;padding-block:12px!important;display:list-item}
+ td a:not(.btn),.lnk{padding:14px 4px;margin:-14px -4px}
+ a.chip{min-height:44px}
+ header .who a{padding:14px 6px;margin:-14px -6px}
+ input[type=checkbox],input[type=radio]{width:22px;height:22px}
+ nav a{padding:8px 12px}
+ th,td{padding:10px 8px}
+}
+@media (max-width:700px){
+ html,body{overflow-x:clip}
+ .paso{flex-wrap:wrap}.paso b{min-width:0}.paso input{flex:1 1 220px}
+ .tools,.acc,.est,.cz,.res,.kpis{min-width:0}
+ .pn,.panel,.card{overflow-wrap:break-word}
+ table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .tbl,.tabla{max-width:100%}
+ header{padding-left:var(--s4);padding-right:var(--s4)}
+ h1{overflow-wrap:break-word}
+ button,.btn{max-width:100%}
+}
+
+/* ============================================================================
+   FONDOS CON FOTOS DE GUAYAQUIL (solo aspecto, solo CSS). 8 fotos x 40 s, fundido suave entre dos capas
+   (html::before / html::after, fijas, detras de todo y sin capturar clics). Las fotos se ven al 50% y encima va una capa
+   oscura degradada (body::before) + paneles de vidrio semitransparentes, para que los textos sigan legibles. Si no hay internet y
+   no cargan, las capas quedan transparentes y la pagina se ve exactamente como antes.
+   Con "reducir movimiento": una sola foto fija.
+   ============================================================================ */
+html::before,html::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-size:cover;background-position:center;background-repeat:no-repeat;will-change:opacity}
+html::before{background-image:url("https://lync13140.github.io/fondos/hd/01.webp");opacity:0.5}
+html::after{background-image:url("https://lync13140.github.io/fondos/hd/16.webp");opacity:0}
+@media (prefers-reduced-motion:no-preference){
+ html::before{animation:fx-fotoA 320s linear infinite}
+ html::after{animation:fx-fotoB 320s linear infinite}
+}
+@keyframes fx-fotoA{
+ 0%{opacity:0.5;background-image:url("https://lync13140.github.io/fondos/hd/01.webp");}
+ 12%{opacity:0.5;}
+ 12.5%{opacity:0;}
+ 18.74%{background-image:url("https://lync13140.github.io/fondos/hd/01.webp");}
+ 18.75%{background-image:url("https://lync13140.github.io/fondos/hd/04.webp");}
+ 24.5%{opacity:0;}
+ 25%{opacity:0.5;}
+ 37%{opacity:0.5;}
+ 37.5%{opacity:0;}
+ 43.74%{background-image:url("https://lync13140.github.io/fondos/hd/04.webp");}
+ 43.75%{background-image:url("https://lync13140.github.io/fondos/hd/12.webp");}
+ 49.5%{opacity:0;}
+ 50%{opacity:0.5;}
+ 62%{opacity:0.5;}
+ 62.5%{opacity:0;}
+ 68.74%{background-image:url("https://lync13140.github.io/fondos/hd/12.webp");}
+ 68.75%{background-image:url("https://lync13140.github.io/fondos/hd/03.webp");}
+ 74.5%{opacity:0;}
+ 75%{opacity:0.5;}
+ 87%{opacity:0.5;}
+ 87.5%{opacity:0;}
+ 93.74%{background-image:url("https://lync13140.github.io/fondos/hd/03.webp");}
+ 93.75%{background-image:url("https://lync13140.github.io/fondos/hd/01.webp");}
+ 99.5%{opacity:0;}
+ 100%{opacity:0.5;}
+}
+@keyframes fx-fotoB{
+ 0%{opacity:0;background-image:url("https://lync13140.github.io/fondos/hd/16.webp");}
+ 6.24%{background-image:url("https://lync13140.github.io/fondos/hd/19.webp");}
+ 6.25%{background-image:url("https://lync13140.github.io/fondos/hd/16.webp");}
+ 12%{opacity:0;}
+ 12.5%{opacity:0.5;}
+ 24.5%{opacity:0.5;}
+ 25%{opacity:0;}
+ 31.24%{background-image:url("https://lync13140.github.io/fondos/hd/16.webp");}
+ 31.25%{background-image:url("https://lync13140.github.io/fondos/hd/06.webp");}
+ 37%{opacity:0;}
+ 37.5%{opacity:0.5;}
+ 49.5%{opacity:0.5;}
+ 50%{opacity:0;}
+ 56.24%{background-image:url("https://lync13140.github.io/fondos/hd/06.webp");}
+ 56.25%{background-image:url("https://lync13140.github.io/fondos/hd/20.webp");}
+ 62%{opacity:0;}
+ 62.5%{opacity:0.5;}
+ 74.5%{opacity:0.5;}
+ 75%{opacity:0;}
+ 81.24%{background-image:url("https://lync13140.github.io/fondos/hd/20.webp");}
+ 81.25%{background-image:url("https://lync13140.github.io/fondos/hd/19.webp");}
+ 87%{opacity:0;}
+ 87.5%{opacity:0.5;}
+ 99.5%{opacity:0.5;}
+ 100%{opacity:0;}
+}
+
+/* ---- fotos bien visibles pero con texto legible: capa oscura degradada encima de la foto ---- */
+@supports selector(:has(a)){
+ body:not(:has(#cam.cam))::before{background:
+  radial-gradient(1100px 600px at 8% -10%,rgba(59,130,246,.16),transparent 60%),
+  radial-gradient(900px 520px at 100% 0%,rgba(139,92,246,.12),transparent 60%),
+  linear-gradient(rgba(120,170,255,.03) 1px,transparent 1px) 0 0/40px 40px,
+  linear-gradient(90deg,rgba(120,170,255,.03) 1px,transparent 1px) 0 0/40px 40px,
+  linear-gradient(180deg,rgba(4,9,22,.58) 0%,rgba(4,9,22,.34) 40%,rgba(4,9,22,.62) 100%),
+  transparent}
+}
+/* paneles: un poco mas transparentes para que se intuya la foto; en pantalla grande, desenfoque suave */
+.panel,.metric,.tech,.site,.card,.kpi,.kp,.pn,.k,.gclima,.box:not(.k):not(.c){background:rgba(11,21,42,.72)!important}
+@media (min-width:900px) and (hover:hover){
+ .panel,.metric,.kpi,.kp,.pn{backdrop-filter:blur(7px) saturate(125%)!important;-webkit-backdrop-filter:blur(7px) saturate(125%)!important}
+}

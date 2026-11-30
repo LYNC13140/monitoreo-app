@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Panel del supervisor</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--fondo:#fff8ec;--azul:#123a6b;--txt:#1b2333;--mut:#5a6577;--verde:#2e9e5b;--rojo:#d64545;--ambar:#e39a19;--celeste:#2f80ed;--gris:#e2d6c0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--fondo);color:var(--txt);font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#app{min-height:100vh;padding:0 0 calc(18px + env(safe-area-inset-bottom))}
+.top{background:var(--azul);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:2}
+.top .atras{font-size:26px;background:none;border:0;color:#fff;padding:0 6px 0 0}
+.top b{font-size:18px;line-height:1.2;display:block}.top small{font-size:13px;opacity:.85}
+.q{text-align:center;padding:12px 16px 4px}.q .e{font-size:66px;line-height:1.1}.q h1{font-size:25px;line-height:1.15;color:var(--azul);margin:8px 0 4px}.q p{font-size:16px;color:var(--mut);margin:0}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:10px 14px}
+.k{background:#fff;border:3px solid var(--gris);border-radius:16px;padding:9px 6px;text-align:center}.k b{font-size:28px;display:block;color:var(--azul)}.k span{font-size:14px;color:var(--mut);font-weight:700}
+.k.v{border-color:#9fd8b6;background:#eaf8ef}.k.v b{color:var(--verde)}.k.r{border-color:#f0b0b0;background:#fdeeee}.k.r b{color:var(--rojo)}.k.a{border-color:#f1d08a;background:#fff6df}.k.a b{color:#b87700}
+.ops{padding:6px 14px 0}
+.op{display:block;width:100%;border:0;border-radius:20px;padding:17px 12px;margin:0 0 12px;color:#fff;font-size:21px;font-weight:800;line-height:1.2;box-shadow:0 5px 0 rgba(0,0,0,.2);text-align:center;font-family:inherit;position:relative}
+.op:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.op.g{background:var(--verde)}.op.r{background:var(--rojo)}.op.a{background:var(--ambar)}.op.b{background:var(--celeste)}.op.n{background:#5b6b82}
+.op.chico{font-size:17px;padding:13px 10px}
+.badge{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:#fff;color:var(--rojo);border-radius:14px;padding:2px 11px;font-size:18px}
+.fil{display:flex;gap:6px;padding:10px 12px 2px;flex-wrap:wrap}
+.fil button{background:#fff;border:2px solid var(--gris);border-radius:14px;padding:7px 11px;font-weight:700;font-size:15px;font-family:inherit;color:var(--txt)}
+.fil .on{background:var(--azul);color:#fff;border-color:var(--azul)}
+.lista{padding:8px 12px}
+.esc{display:block;width:100%;text-align:left;background:#fff;border:0;border-radius:16px;padding:11px 12px;margin-bottom:9px;border-left:9px solid var(--verde);box-shadow:0 2px 0 rgba(0,0,0,.08);font-family:inherit;color:var(--txt)}
+.esc.r{border-left-color:var(--rojo)}.esc.a{border-left-color:var(--ambar)}.esc.n{border-left-color:#aab}
+.esc b{font-size:16px;color:var(--azul)}.esc .s{font-size:16px;margin-top:4px}.esc .m{font-size:13px;color:var(--mut);margin-top:2px}
+.esc input{width:24px;height:24px;vertical-align:middle;margin-right:8px}
+.lin{display:flex;gap:10px;padding:7px 16px;font-size:17px;align-items:flex-start}.lin i{font-style:normal;font-size:22px;width:30px;flex:0 0 30px}.lin small{color:var(--mut);display:block;font-size:14px}
+h3{margin:14px 16px 4px;color:var(--azul);font-size:17px}
+.av{margin:10px 14px 0;padding:12px;border-radius:16px;background:#fdeeee;border:3px dashed #e88;font-size:16px;text-align:center;line-height:1.35}
+.av.am{background:#fff3cd;border-color:#e0b84a}.av.ok{background:#eaf8ef;border-color:#9fd8b6}
+.av b.t{font-size:19px;display:block}
+.fila2{display:flex;gap:8px;padding:8px 14px 0}.fila2 .op{margin:0;font-size:16px;padding:12px 6px}
+.seg{display:flex;gap:8px;padding:6px 14px}.seg button{flex:1;padding:15px 0;border-radius:16px;background:#fff;border:3px solid var(--gris);font-size:22px;font-weight:800;color:var(--azul);font-family:inherit}
+.seg .on{background:var(--azul);color:#fff;border-color:var(--azul)}
+.nota{font-size:14px;color:var(--mut);text-align:center;padding:10px 16px}
+.girar{display:inline-block;animation:g 1.2s linear infinite}@keyframes g{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+var tg=window.Telegram&&window.Telegram.WebApp,D=null,F={};
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function vibra(t){try{if(t==='ok')tg.HapticFeedback.notificationOccurred('success');else if(t==='mal')tg.HapticFeedback.notificationOccurred('error');else tg.HapticFeedback.impactOccurred('medium')}catch(e){}}
+if(tg){try{tg.ready();tg.expand();if(tg.setHeaderColor)tg.setHeaderColor('#123a6b');if(tg.setBackgroundColor)tg.setBackgroundColor('#fff8ec')}catch(e){}}
+
+function pantalla(o){window.scrollTo(0,0);
+  var h=(D&&D.dv?'<div style="background:#e39a19;color:#fff;text-align:center;font-weight:800;padding:6px">🧪 VIENDO COMO '+esc(D.dv).toUpperCase()+'</div>':'')+'<div class="top">'+(o.atras?'<button class="atras" id="bAtras">↩</button>':'')+'<div><b>'+(o.tit||'Supervisor · '+esc(D.g))+'</b><small>'+(o.sub||('Hola, '+esc(D.nm)+' · datos de las '+esc(D.h)+edad()))+'</small></div></div>';
+  if(o.e||o.h1)h+='<div class="q">'+(o.e?'<div class="e">'+o.e+'</div>':'')+(o.h1?'<h1>'+o.h1+'</h1>':'')+(o.p?'<p>'+o.p+'</p>':'')+'</div>';
+  h+=o.html||'';
+  if(o.ops){h+='<div class="ops">';o.ops.forEach(function(b,i){h+='<button class="op '+(b[1]||'b')+(b[3]?' chico':'')+'" data-i="'+i+'">'+b[0]+(b[4]?'<span class="badge">'+b[4]+'</span>':'')+'</button>'});h+='</div>'}
+  if(o.nota)h+='<div class="nota">'+o.nota+'</div>';
+  $('app').innerHTML=h;
+  [].forEach.call(document.querySelectorAll('.op[data-i]'),function(el){el.onclick=function(){vibra();o.ops[+el.dataset.i][2]()}});
+  [].forEach.call(document.querySelectorAll('[data-f]'),function(el){el.onclick=function(){vibra();o.fn[el.dataset.f](el)}});
+  if(o.atras)$('bAtras').onclick=function(){vibra();o.atras()};
+}
+function alBot(d){pantalla({e:'📨',h1:'Enviando…',p:'Siga en el chat del bot.'});
+  try{if(!tg||!tg.sendData)throw 0;tg.sendData(JSON.stringify(d))}
+  catch(e){vibra('mal');pantalla({e:'⚠️',h1:'Ábralo desde el bot',p:'Toque <b>📱 ABRIR MI PANEL</b> en el menú de abajo del chat.'})}}
+
+// 🔁 canal de ida y vuelta: la app NO se cierra (el pedido va a la PC por el servidor de paso y la respuesta vuelve aquí)
+var ALT=[];   // servidores de reserva (si el de casa está lleno o caído)
+function postRelay(FR,path,opt){var l=[FR].concat((opt.alt||ALT).filter(function(x){return x&&x!==FR})),i=0,lleno=false;
+  return new Promise(function(ok,mal){(function prueba(){var R=l[i];
+    var ctl=window.AbortController?new AbortController():null,tt=setTimeout(function(){if(ctl)ctl.abort()},opt.ms||20000);
+    fetch(R+'/'+path,{method:opt.method||'POST',headers:opt.headers||{},body:opt.body,signal:ctl?ctl.signal:undefined}).then(function(r){clearTimeout(tt);
+      if(r.ok)return ok({r:r,rel:R});if(r.status===429||r.status===413||r.status===507)lleno=true;sig(r.status)},function(){clearTimeout(tt);sig(0)});
+    function sig(st){i++;if(i<l.length)return prueba();var x=new Error(lleno?'lleno':st?'envío':'Sin señal');x.envio=!lleno;x.lleno=lleno;mal(x)}})()})}
+function canal(CH,CI,FR,d){ALT=(typeof D!=='undefined'&&D&&D.frs)||ALT;
+  var id=Math.random().toString(36).slice(2,10)+Date.now().toString(36),t0=Math.floor(Date.now()/1000)-3;
+  return postRelay(FR,CH.c,{body:JSON.stringify({chat:CI,k:CH.k,id:id,d:d})}).then(function(x){FR=x.rel;
+    return new Promise(function(ok,mal){var n=0;(function mira(){n++;
+      fetch(FR+'/'+CH.r+'/json?poll=1&since='+t0).then(function(r){return r.text()}).then(function(tx){var hallado=null;
+        tx.split('\n').forEach(function(l){try{var e=JSON.parse(l);if(e.event!=='message')return;
+          if(e.title===id&&e.attachment)hallado=fetch(e.attachment.url).then(function(r){return r.json()});
+          else{var m=JSON.parse(e.message);if(m.id===id)hallado=Promise.resolve(m)}}catch(x){}});
+        if(hallado)return hallado.then(ok,mal);
+        if(n>(d.accion==='texto'||d.accion==='cb'||d.accion==='mas'?40:32))return mal(new Error('La PC no respondió (¿está prendida?)'));setTimeout(mira,n<6?2000:n<15?4000:6000)})
+      .catch(function(){if(n>40)return mal(new Error('Sin internet'));setTimeout(mira,2500)})})()})})}
+
+function hacer(d){   // acciones del panel: con canal, se queda en la app y muestra el resultado
+  if(!D.ch)return alBot(d);
+  var t0=Date.now();pantalla({e:'<span class="girar">⏳</span>',h1:'Enviando…',p:'Su PC lo está haciendo.<br><span id="reloj" style="font-size:22px;font-weight:800">⏱️ 0:00</span><br><span id="relojTxt">Normalmente tarda menos de 30 segundos.</span>'});
+  var iv=setInterval(function(){var r=$('reloj');if(!r)return clearInterval(iv);var s=Math.floor((Date.now()-t0)/1000);r.textContent='⏱️ '+Math.floor(s/60)+':'+(s%60<10?'0':'')+(s%60);
+    if(s===20)$('relojTxt').innerHTML='Hay <b>mucha gente</b> usando el sistema a la vez.<br>Espere, <b>no cierre</b>: puede tardar 1 a 2 minutos.'},1000);
+  canal(D.ch,D.ci,D.fr,d).then(function(res){vibra(res.ok?'ok':'mal');
+    if(res.s&&!res.z){pantalla({e:'👷',h1:'Abriendo la pantalla del operador…'});location.replace('index.html?s='+res.s);return}
+    var imgs=(res.imgs||[]).map(function(i){return '<div style="margin:10px 14px 0"><img src="'+esc(i[0])+'" style="width:100%;border-radius:14px;display:block" loading="lazy"><div style="font-size:14px;color:#5a6577;padding:4px 2px">'+esc(i[1])+'</div></div>'}).join('');
+    pantalla({e:res.ok?'✅':'⚠️',h1:res.ok?'Listo':'No se pudo',html:'<div class="av '+(res.ok?'ok':'')+'" style="text-align:left;font-size:16px">'+(res.txt||'')+'</div>'+imgs,
+      ops:[['🏠 VOLVER AL PANEL','g',function(){if(!res.z)return inicio();cargarZ(res.z,function(d2){if(d2)D=d2;inicio()})}]]})})
+  .catch(function(e){vibra('mal');pantalla({e:'📶⚠️',h1:'No llegó la respuesta',p:esc(e.message),ops:[['🔄 INTENTAR OTRA VEZ','b',function(){hacer(d)}],['📨 Mandar por Telegram (se cierra la app)','n',function(){alBot(d)},1],['🏠 Volver','n',inicio,1]]})})}
+
+// ☰ Más opciones: el menú de antes, pero DENTRO de la app (los mensajes y botones del bot salen aquí)
+function masOpc(d){if(!D.ch)return alBot({accion:'mas'});
+  pantalla({tit:'☰ Más opciones',e:'<span class="girar">⏳</span>',h1:'Un momento…',p:'Su PC lo está preparando.'});
+  canal(D.ch,D.ci,D.fr,d).then(function(res){if(res.s&&!res.z){location.replace('index.html?s='+res.s);return}
+    if(res.z&&d.accion!=='mas')cargarZ(res.z,function(d2){if(d2)D=d2});
+    var B=[],h='';
+    (res.msgs||[]).forEach(function(m){h+='<div class="av" style="text-align:left;font-size:16px;line-height:1.4">'+m.t;
+      (m.b||[]).forEach(function(f){h+='<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">';
+        f.forEach(function(x){B.push(x);h+='<button data-f="b" data-i="'+(B.length-1)+'" style="flex:1 1 40%;min-height:48px;font-size:16px;font-weight:700;border-radius:12px;border:2px solid #1f6feb;background:#fff;color:#123a6b;padding:6px">'+esc(x[0])+'</button>'});h+='</div>'});
+      h+='</div>'});
+    if(!(res.msgs||[]).length&&res.txt)h+='<div class="av" style="text-align:left;font-size:16px">'+res.txt+'</div>';
+    (res.imgs||[]).forEach(function(i){h+='<div style="margin:10px 14px 0"><img src="'+esc(i[0])+'" style="width:100%;border-radius:14px;display:block" loading="lazy"><div style="font-size:14px;color:#5a6577;padding:4px 2px">'+esc(i[1])+'</div></div>'});
+    (res.docs||[]).forEach(function(x){B.push([x[1],'u',x[0]]);h+='<button data-f="b" data-i="'+(B.length-1)+'" class="op b" style="margin:10px 14px 0;width:calc(100% - 28px)">📥 DESCARGAR '+esc(x[1])+'</button>'+(x[2]?'<div class="nota">'+esc(x[2])+'</div>':'')});
+    h+='<div style="display:flex;gap:8px;margin:12px 14px"><input id="mt" placeholder="✍️ Escribir aquí (código, texto…)" style="flex:1;font-size:18px;padding:12px;border-radius:12px;border:2px solid #cfd6e2"><button data-f="env" style="font-size:17px;padding:0 14px;border-radius:12px;border:0;background:#1f6feb;color:#fff;font-weight:700">ENVIAR</button></div>';
+    pantalla({atras:inicio,tit:'☰ Más opciones',sub:'Todo aquí mismo, sin salir',html:h,
+      ops:[['☰ VOLVER A MÁS OPCIONES','n',function(){masOpc({accion:'mas'})},1],['🏠 VOLVER AL PANEL','g',function(){if(!res.z)return inicio();cargarZ(res.z,function(d2){if(d2)D=d2;inicio()})}]],
+      fn:{b:function(el){var x=B[+el.dataset.i];if(x[1]==='c')masOpc({accion:'cb',data:x[2]});else if(x[1]==='t'&&/^🏠 Panel/.test(x[2]))inicio();else if(x[1]==='t')masOpc({accion:'texto',t:x[2]});else{try{tg.openLink(x[2])}catch(e){location.href=x[2]}}},
+        env:function(){var t=($('mt').value||'').trim();if(t)masOpc({accion:'texto',t:t})}}})})
+  .catch(function(e){vibra('mal');pantalla({e:'📶⚠️',h1:'No llegó la respuesta',p:esc(e.message),ops:[['🔄 INTENTAR OTRA VEZ','b',function(){masOpc(d)}],['🏠 Volver','n',inicio,1]]})})}
+
+// ------------------------------------------------------------ datos
+function lee(cb){var m=location.search.match(/[?&]z=([^&]+)/);if(!m)return cb(null);cargarZ(m[1],cb)}
+function cargarZ(z,cb){
+  var t=z.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';
+  var b=atob(t),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+  if(!window.DecompressionStream)return cb(null,'Actualice Telegram o el teléfono para abrir el panel.');
+  new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).text().then(function(s){cb(JSON.parse(s))}).catch(function(){cb(null)})}
+function estadoEsc(x){var mal=x.e==='F'||x.ls==='cer'||x.ls==='no'||x.p.indexOf('m')>=0,am=x.ls==='nov'||x.cm||x.p.indexOf('f')>=0;return mal?'r':!x.ls?'n':am?'a':''}
+function chipsEsc(x){var l=x.l,s='';
+  s+=x.ls==='cer'?'📍🔒 cerrada':x.ls==='no'?'📍⛔ no llegó':l?'📍✅ '+l[0]:x.cm?'📍⬜ 🚧 problema en camino':'📍⬜ sin llegar';
+  x.p.forEach(function(e,i){s+=' · 📶'+(i+1)+' '+(e==='b'?'✅':e==='m'?'❌':e==='f'?'⏰':'⬜')});
+  return (x.e==='F'?'🔴 <b>CAÍDO '+(x.es!=null?'hace '+dura(x.es):x.ed||'')+'</b> · ':x.e==='A'?'🟢 · ':'')+s}
+function notaEsc(x){var n=[];if(x.o)n.push(esc(x.o));
+  var i=x.p.indexOf('m');if(i>=0&&x.pd)n.push('prueba '+(i+1)+': '+esc(x.pd[i][2]||'con problema'));
+  else{i=x.p.indexOf('f');if(i>=0&&x.pd&&x.pd[i][1])n.push('prueba '+(i+1)+' atrasada '+esc(x.pd[i][1]))}
+  if(x.ls==='nov')n.push('llegó con novedades');if(x.cm)n.push('🚧 '+esc(x.cm[1]));return n.join(' · ')}
+function unicas(){var v={};return D.f.filter(function(x){if(v[x.c])return false;v[x.c]=1;return true})}
+var TKE={por_autorizar:'⏳ por autorizar',consulta_op:'📞 preguntando al operador',por_crear:'🆕 por crear',creado:'🎫 creado',seguimiento:'🔁 seguimiento',intermitente:'〰️ intermitente',reabrir:'↩️ se reabre',en_revision:'🔎 en revisión'};
+function dura(seg){if(seg==null)return '';var m=Math.round(seg/60),h=Math.floor(m/60),d=Math.floor(h/24);return d?d+' d '+(h%24)+' h':h?h+' h '+(m%60)+' min':m+' min'}
+function tkTxt(x){return x.tk?'🎫 '+(x.tk[1]?'<b>'+esc(x.tk[1])+'</b> · ':'')+(TKE[x.tk[0]]||esc(x.tk[0])):(x.e==='F'?'🚫 <b>sin ticket</b>':'')}
+function busca(c,pt){return D.f.filter(function(x){return x.c===c&&(!pt||x.pt===pt)})[0]}
+
+// ------------------------------------------------------------ 1 · inicio
+function modoHtml(){if(D.jm===undefined)return '';var M={prueba:'🧪 PRUEBA',simulacro:'🎯 SIMULACRO',elecciones:'🗳️ ELECCIONES',ensayo:'🧪 ENSAYO'};
+  return D.jm?'<div class="av ok" style="text-align:center"><b>'+(M[D.jm]||esc(D.jm))+'</b> activado: ya se pueden pedir los tests.</div>'
+    :'<div class="av" style="text-align:center;border-color:#c0392b"><b>⛔ No hay simulacro ni prueba activado.</b><br>Los tests se piden cuando el administrador activa el modo.</div>'}
+window.verFaltan=function(k){var p=D.ps||{},L={sin:[p.sin_l,'⚠️ Escuelas SIN nadie contratado','No tienen ni operador ni asistente.'],
+    sop:[p.sop_l,'👷 Escuelas SIN operador CDA','Falta contratar el operador.'],sas:[p.sas_l,'🧑‍🤝‍🧑 Escuelas SIN asistente','Falta contratar el asistente.']}[k];
+  var l=L[0]||[];pantalla({atras:inicio,tit:'👥 Personal contratado',e:l.length?'📋':'✅',h1:L[1]+' ('+l.length+')',p:l.length?L[2]:'Todas tienen.',
+    html:l.map(function(x){return '<div class="av" style="text-align:left;font-size:16px;margin-top:8px"><b>🏫 '+esc(x[0])+'</b> · '+esc(x[1])+'<br><span style="color:#5a6577">👥 Grupo '+esc(x[2])+'</span></div>'}).join(''),
+    nota:(p[k]>l.length)?'Se muestran las primeras '+l.length+'. La lista completa está en la página web.':'',
+    ops:[['🏠 VOLVER AL PANEL','g',inicio]]})};
+function personalHtml(){var p=D.ps;if(!p)return '';
+  var l=function(i,t,v,c,k){return '<div '+(k?'onclick="verFaltan(\''+k+'\')" ':'')+'style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #e6eaf0'+(k?';cursor:pointer':'')+'"><span>'+i+' '+t+(k?' <span style="color:#1f6feb">›</span>':'')+'</span><b style="color:'+(c||'#123a6b')+'">'+v+'</b></div>'};
+  return '<div class="av" style="text-align:left;font-size:16px;border:2px solid #cfd6e2;background:#fff"><b style="font-size:17px">👥 PERSONAL CONTRATADO</b>'
+    +l('👷','Operadores CDA',p.op)+(p.sop?l('','↳ Escuelas sin operador (ver cuáles)',p.sop,'#c0392b','sop'):'')
+    +l('🧑‍🤝‍🧑','Asistentes',p.as)+(p.sas?l('','↳ Escuelas sin asistente (ver cuáles)',p.sas,'#c0392b','sas'):'')
+    +l('🏫','Enlaces con personal',p.con+' de '+p.enl)+(p.sin?l('⚠️','Enlaces SIN nadie contratado (ver cuáles)',p.sin,'#c0392b','sin'):'')
+    +l('📱','Operadores en el bot',p.reg)
+    +l('🧑‍✈️','Supervisores de grupo',p.sg)+l('🧑‍💼','Supervisores nacionales',p.sn)
+    +(p.cpe?l('🖥️','Personal del CPE',p.cpe)+(p.cpe_c||[]).map(function(c){return '<div style="font-size:14px;color:#5a6577;padding:2px 0 2px 26px">'+esc(c[0])+': '+c[1]+'</div>'}).join('')
+      :l('🖥️','Personal del CPE','sin cargar','#c0392b'))+'</div>'}
+var CZN={sin_luz:'💡 Sin luz',inundacion:'🌊 Inundación',equipo_mojado:'💧 Equipo mojado',luz_volvio:'🔌 Volvió la luz, sigue caído',sin_ip:'🌐 Sin IP / configuración',equipo_apagado:'⚫ Equipo apagado',fibra:'🧵 Fibra rota',equipo:'🖥️ Equipo dañado',proveedor:'📡 Proveedor',lluvia:'🌧️ Lluvia',otro:'❓ Otro'},CZK=Object.keys(CZN),CZ_CREA=['fibra','equipo','proveedor','equipo_mojado','luz_volvio','sin_ip'];
+function czF(x){return x.czf&&x.czf.length?x.czf:(x.cz?[x.cz]:[])}
+function czTxt(x){return czF(x).map(function(k){return CZN[k]||k}).join(' + ')}
+function czDec(x){var f=czF(x);if(!f.length)return '';return f.some(function(k){return CZ_CREA.indexOf(k)>=0})?'crear':'no'}
+function hm(sg){sg=sg||0;var h=Math.floor(sg/3600),m=Math.floor(sg%3600/60);return h?h+' h '+m+' min':m+' min'}
+function luzHtml(){var sl=D.sl||[],vl=D.vl||[],ap=D.ap||[];if(!sl.length&&!vl.length&&!ap.length)return '';
+  return '<div style="margin:6px 14px;font-size:14px;background:#fff;border-radius:12px;padding:8px 10px">'
+   +(sl.length?'<b>💡 Sin luz ahora ('+sl.length+')</b>'+sl.map(function(x){return '<div>• '+esc(x[0])+' '+esc(x[1])+' · <b>'+hm(x[2])+'</b> sin luz</div>'}).join(''):'')
+   +(vl.length?'<div style="margin-top:6px"><b style="color:#1a7f37">🔌 Volvió la luz (24 h): '+vl.length+'</b></div>'+vl.map(function(x){return '<div>• '+esc(x[0])+' '+esc(x[1])+' · volvió hace <b>'+hm(x[2])+'</b> (estuvo '+hm(x[3])+' sin luz)</div>'}).join(''):'')
+   +(ap.length?'<div style="margin-top:6px"><b>⚫ Equipos apagados (24 h): '+ap.length+'</b></div>'+ap.map(function(x){return '<div>• '+esc(x[0])+' '+esc(x[1])+' · '+esc(x[2])+'</div>'}).join(''):'')+'</div>'}
+function czHtml(){var c=D.czc||{},N=CZN;var k=Object.keys(c);
+  var sin=(D.f||[]).filter(function(x){return x.e==='F'&&!x.cz&&(x.pt||1)===1}).length;if(!k.length&&!sin)return '';
+  return '<div style="margin:6px 14px;font-size:15px">🏷️ <b>¿Por qué se cayeron?</b> '+k.map(function(x){return '<span style="display:inline-block;background:#fff;border-radius:10px;padding:2px 8px;margin:2px">'+(N[x]||x)+': <b>'+c[x]+'</b></span>'}).join('')+(sin?' <span style="display:inline-block;background:#fff4dc;border-radius:10px;padding:2px 8px;margin:2px">sin marcar: <b>'+sin+'</b></span>':'')+'</div>'}
+function inicio(){F={};
+  pantalla({e:'🧑‍✈️📊',h1:'Así va tu grupo',p:'Datos de las <b>'+esc(D.h)+'</b>'+edad(),
+    html:'<div class="kp"><div class="k v"><b>'+D.t.act+'/'+D.t.esc+'</b><span>🟢 Enlaces activos</span></div><div class="k '+(D.t.cai?'r':'v')+'"><b>'+D.t.cai+'</b><span>🔴 Enlaces caídos</span></div>'
+      +'<div class="k '+(D.t.lleg?'v':'')+'"><b>'+D.t.lleg+'/'+D.t.esc+'</b><span>📍 Operadores llegaron</span></div><div class="k '+(D.pr.length?'r':'v')+'"><b>'+(D.npr||D.pr.length)+'</b><span>🚨 Problemas</span></div></div>'+czHtml()+luzHtml()+modoHtml()+personalHtml(),
+    ops:[['🚨 PROBLEMAS','r',problemas,0,(D.npr||D.pr.length)||''],['🔴 ENLACES CAÍDOS ('+D.t.cai+')','r',function(){escuelas('cai')}],['🏫 MIS ESCUELAS ('+D.t.esc+')','b',function(){escuelas('todas')}],].concat([['🎫 TICKETS · OTRS','b',tickets],['🔎 BUSCAR (escuela, kit, persona, ticket)','b',buscarTodo],['📦 KITS (a quién se le dio)','b',function(){kitPedir({accion:'kits'})}]]).concat(D.pp?[['🎛️ CAMBIAR EL MODO ('+modoNom()+')','n',modos]].concat(D.om?[['🎫 TICKETS A OTRS: '+(D.om.m==='crear'?'🤖 AUTOMÁTICO':'✋ MANUAL'),'n',otrsEnvio,0,D.om.n||'']]:[]).concat([[activarTxt(),'g',activar],['📢 Pedir test solo a unas escuelas','g',pedir,1]]):[]).concat([
+      ['📥 POR AUTORIZAR','a',autorizar,0,D.pa.length||''],['🛠️ REPORTAR DAÑO (TICKET)','n',function(){elegirDanio()},1],D.dv?['🚪 SALIR DE LA PRUEBA (volver a mi panel)','r',function(){hacer({accion:'salir'})}]:['🧪 VER COMO LO VE…','n',verComo,1],['☰ MÁS OPCIONES (incidencias, reportes, QR…)','n',function(){masOpc({accion:'mas'})},1]]),
+    nota:'Para ver datos nuevos, cierre y vuelva a tocar <b>📱 ABRIR MI PANEL</b>.'})}
+
+// ------------------------------------------------------------ 📶 activar test 1 → 2 → 3 (solo supervisor nacional y administrador)
+function sigTest(){var h={};(D.ord||[]).forEach(function(o){h[o[0]]=o[1]});for(var n=1;n<=3;n++)if(!h[n])return n;var m=3;for(var k in h)m=Math.max(m,+k);return m+1}
+function activarTxt(){var n=sigTest();return (n<=3?'📶 ACTIVAR TEST DE CONEXIÓN '+n:'➕ ACTIVAR TEST EXTRA '+n)}
+function edad(){if(!D||!D.ts)return '';var m=Math.round((Date.now()/1000-D.ts)/60);if(m<3)return '';   // datos viejos: se dice claro
+  return ' · <b style="color:#ffd27a">⚠️ hace '+(m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' día(s)')+'</b>'}
+function modoNom(){var M={prueba:'🔧 prueba',simulacro:'🧪 simulacro',elecciones:'🗳️ elecciones',ensayo:'🧰 ensayo'};return D.jm?(M[D.jm]||D.jm):'⛔ normal'}
+function modos(){   // 🎛️ solo supervisor nacional / administrador (el servidor lo vuelve a revisar)
+  var c=function(m,t,e,p){return function(){
+    // ⚠️ dos pasos para todo, menos la PRUEBA (activar prueba, o salir de una prueba, es un solo paso)
+    var dos=!(m==='prueba'||(m==='normal'&&(D.jm==='prueba'||D.jm==='ensayo')));
+    var hazlo=function(){hacer({accion:'modo',m:m})};
+    var segundo=function(){vibra('mal');pantalla({atras:modos,tit:'🎛️ Cambiar el modo',e:'⚠️',h1:'¿ESTÁ USTED SEGURO?',
+      p:'Va a <b>'+esc(t.toLowerCase())+'</b>.'+(D.jm?'<br><br>Se <b>cierra</b> el modo actual ('+modoNom()+'): lo que se hizo hasta ahora queda <b>guardado</b> en la página web → Jornada y <b>se empieza de cero</b>.':'')
+        +(m!=='normal'?'<br><br>📢 Se le avisa a <b>todo el personal</b> por Telegram.':'<br><br>Ya no se podrán pedir tests y los operadores no enviarán reportes.')
+        +'<br><br><b style="color:#c0392b">Esto no se puede deshacer.</b>',
+      ops:[['⚠️ SÍ, ESTOY SEGURO','r',hazlo],['❌ NO, CANCELAR','n',modos,1]]})};
+    pantalla({atras:modos,tit:'🎛️ Cambiar el modo',e:e,h1:t+'?',p:p,
+      ops:[['✅ SÍ, '+t.toUpperCase(),'g',dos?segundo:hazlo],['❌ No','n',modos,1]]})}};
+  pantalla({atras:inicio,tit:'🎛️ Cambiar el modo',e:'🎛️',h1:'Modo de hoy: '+modoNom(),p:'Solo el <b>supervisor nacional</b> o el <b>administrador</b> pueden cambiarlo. Al activar un modo se avisa a todo el personal.',
+    ops:[['🔧 PRUEBA TÉCNICA','b',c('prueba','Activar PRUEBA TÉCNICA','🔧','Los tickets son de prueba (no van a OTRS). Ya se podrán pedir los tests de conexión.')],
+         ['🧪 SIMULACRO','b',c('simulacro','Activar SIMULACRO','🧪','Se cuenta todo como simulacro. Tickets a los 30 minutos de caído (máx. 1 día para autorizar).')],
+         ['🗳️ ELECCIONES','r',c('elecciones','Activar ELECCIONES','🗳️','<b>Día de elecciones:</b> los tickets se mandan a los 30 minutos de caído, sin preguntar.')],
+         ['⛔ VOLVER A MODO NORMAL','n',c('normal','Volver a MODO NORMAL','⛔','Se cierra y se guarda la jornada de hoy (informe en la página web). Ya no se pedirán tests.')]].filter(function(o){return !(D.jm===''&&/NORMAL/.test(o[0]))||true})})}
+function otrsEnvio(){   // 🎫 manual / automático: solo supervisor nacional y administrador (el servidor lo vuelve a revisar). La clave NUNCA se pone aquí.
+  var o=D.om||{},auto=o.m==='crear';
+  var p='<b>'+(auto?'🤖 AUTOMÁTICO':'✋ MANUAL')+'</b> · '+(auto?'el programa crea, revisa y da seguimiento a los tickets solo.':'el programa prepara el ticket y una persona lo sube a OTRS desde la página web.')
+    +(o.sim?'<br><br>🧪 Ahora está en <b>modo prueba</b>: los tickets se SIMULAN (no van a OTRS).':'')
+    +'<br><br>📦 Autorizados esperando: <b>'+(o.n||0)+'</b>'+(o.pa?' · ⏳ por autorizar: <b>'+o.pa+'</b>':'')
+    +(o.k?'':'<br><br>⚠️ <b>Falta la clave de OTRS</b>: se pone solo en la PC (página web → Tickets).')
+    +(o.e?'<br><br>⚠️ Última conexión: '+esc(o.e):'');
+  var aAuto=function(){vibra('mal');pantalla({atras:otrsEnvio,tit:'🎫 Tickets a OTRS',e:'⚠️',h1:'¿ESTÁ USTED SEGURO?',
+      p:'Con el modo <b>🤖 AUTOMÁTICO</b> el programa crea tickets <b>REALES</b> en OTRS (soporteelectoral) con el usuario configurado.'
+        +(o.n?'<br><br>📦 Hay <b>'+o.n+'</b> ticket(s) autorizados esperando: <b>empiezan a salir en unos minutos</b> (de 5 en 5).':'')
+        +'<br><br>🛡️ Antes de crear, siempre revisa en OTRS: si el enlace ya tiene un ticket abierto, <b>NO crea otro</b>.',
+      ops:[['⚠️ SÍ, ACTIVAR AUTOMÁTICO','r',function(){hacer({accion:'otrs_modo',m:'crear'})}],['❌ NO, CANCELAR','n',otrsEnvio,1]]})};
+  pantalla({atras:inicio,tit:'🎫 Tickets a OTRS',e:auto?'🤖':'✋',h1:'Envío de tickets: '+(auto?'AUTOMÁTICO':'MANUAL'),p:p,
+    ops:(auto?[['✋ PASAR A MANUAL','b',function(){hacer({accion:'otrs_modo',m:'manual'})}]]
+             :(o.k?[['🤖 ACTIVAR AUTOMÁTICO','g',function(){pantalla({atras:otrsEnvio,tit:'🎫 Tickets a OTRS',e:'🤖',h1:'¿Activar el envío AUTOMÁTICO?',
+                  p:'Los tickets autorizados se mandan solos a OTRS.',ops:[['✅ SÍ, CONTINUAR','g',aAuto],['❌ No','n',otrsEnvio,1]]})}]]:[]))
+        .concat([['🏠 VOLVER AL PANEL','n',inicio,1]])})}
+
+var TK=null;
+function tkPedir(d,msg){   // 🎫 tickets: se pide a la PC y se muestra aquí mismo (no se sale de la app)
+  if(!D.ch){pantalla({atras:inicio,tit:'🎫 Tickets',e:'⚠️',h1:'No disponible',p:'Abra el panel otra vez desde el chat.'});return}
+  var t0=Date.now();pantalla({atras:inicio,tit:'🎫 Tickets',e:'<span class="girar">⏳</span>',h1:msg||'Leyendo los tickets…',p:'<span id="reloj" style="font-size:22px;font-weight:800">⏱️ 0:00</span>'});
+  var iv=setInterval(function(){var r=$('reloj');if(!r)return clearInterval(iv);var s=Math.floor((Date.now()-t0)/1000);r.textContent='⏱️ '+Math.floor(s/60)+':'+(s%60<10?'0':'')+(s%60)},1000);
+  canal(D.ch,D.ci,D.fr,d).then(function(res){clearInterval(iv);if(res.tk)TK=res.tk;tkVer(res.tkmsg||'')},function(e){clearInterval(iv);
+    pantalla({atras:inicio,tit:'🎫 Tickets',e:'⚠️',h1:'No se pudo',p:esc(e.message||'')+'<br>Toque 🔄 para intentar otra vez.',ops:[['🔄 INTENTAR OTRA VEZ','b',function(){tkPedir(d,msg)}],['🏠 VOLVER AL PANEL','n',inicio,1]]})})}
+window._tkVer=function(t,d){if(d)D=d;TK=t;tkVer('')};   // para revisar la pantalla sin la PC
+
+function causaPanel(x,k,volver){if(!D.ch)return alert('Abra el panel otra vez desde el chat');pantalla({e:'<span class="girar">⏳</span>',h1:'Guardando…'});
+  canal(D.ch,D.ci,D.fr,{accion:'tk_causa_'+k,cod:x.c}).then(function(res){var f=czF(x).slice();if(k==='quitar')f=[];else if(f.indexOf(k)>=0)f.splice(f.indexOf(k),1);else{if(k==='sin_luz')f=f.filter(function(z){return z!=='luz_volvio'});if(k==='luz_volvio')f=f.filter(function(z){return z!=='sin_luz'});f.push(k)}x.czf=f;x.cz=f[0]||'';
+    pantalla({atras:volver,e:'🏷️',h1:k==='quitar'?'Causas quitadas':'Guardado',html:'<div class="av ok" style="text-align:left;font-size:16px">'+(res.tkmsg||'Listo')+'</div>',ops:[['↩ VOLVER A LA ESCUELA','g',volver],['🏠 VOLVER AL PANEL','n',inicio,1]]})},
+  function(e){pantalla({atras:volver,e:'⚠️',h1:'No se pudo',p:esc(e.message||''),ops:[['↩ VOLVER','n',volver]]})})}
+function tickets(){tkPedir({accion:'tickets'})}
+var BT=null,BTQ='';
+function buscarTodo(){pantalla({atras:inicio,tit:'🔎 Buscar',e:'🔎',h1:'¿Qué busca?',p:'Código o nombre de escuela, número de kit (469 / KIT-0469), nombre, cédula o celular de una persona, o N.º de ticket.',
+  html:'<div style="margin:8px 12px;display:flex;gap:6px"><input id="btq" value="'+esc(BTQ)+'" placeholder="Ej.: 5194, Balzar, 469, Pérez, 0991234567" style="flex:1;font-size:17px;padding:12px;border-radius:12px;border:1px solid #ccd"><button class="op b chico" style="margin:0" data-f="ir">Buscar</button></div>',
+  fn:{ir:function(){var q=($('btq').value||'').trim();if(q.length<2)return alert('Escriba al menos 2 letras o números');btPedir(q)}}});setTimeout(function(){var i=$('btq');if(i){i.focus();i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();var q=(i.value||'').trim();if(q.length>=2)btPedir(q)}}}},150)}
+function btPedir(q){if(!D.ch)return alert('Abra el panel otra vez desde el chat');BTQ=q;pantalla({atras:buscarTodo,tit:'🔎 Buscar',e:'<span class="girar">⏳</span>',h1:'Buscando «'+esc(q)+'»…'});
+  canal(D.ch,D.ci,D.fr,{accion:'buscar_todo',q:q}).then(function(res){BT=res.bt||{e:[],k:[],p:[]};btVer()},function(e){pantalla({atras:buscarTodo,tit:'🔎 Buscar',e:'⚠️',h1:'No se pudo',p:esc(e.message||''),ops:[['🔄 INTENTAR OTRA VEZ','b',function(){btPedir(q)}],['↩ VOLVER','n',buscarTodo,1]]})})}
+window._btVer=function(b,q,d){if(d)D=d;BT=b;BTQ=q||'';btVer()};
+function btVer(){var B=BT||{e:[],k:[],p:[]},h='',fn={};
+  if(B.e.length)h+='<div style="margin:10px 12px 4px;font-weight:800">🏫 Escuelas</div>'+B.e.map(function(x,i){fn['e'+i]=function(){if(busca(x[0]))escuela(x[0],null,btVer)};return '<button class="esc '+(x[3]==='FALLO'?'r':x[3]==='ACTIVO'?'v':'')+'" data-f="e'+i+'" style="text-align:left"><b>'+esc(x[0])+' · '+esc(x[1])+'</b><div class="s">'+esc(x[2])+' · '+(x[3]==='FALLO'?'🔴 CAÍDO'+(x[7]?' hace '+esc(x[7]):''):x[3]==='ACTIVO'?'🟢 ACTIVO':'⚪ '+esc(x[3]))+'</div>'+(x[4]?'<div class="m">🏷️ '+esc(x[4])+'</div>':'')+(x[5]?'<div class="m">🎫 '+esc(x[5])+' · '+esc(x[6])+'</div>':'')+'</button>'}).join('');
+  if(B.k.length)h+='<div style="margin:10px 12px 4px;font-weight:800">📦 Kits <span style="font-weight:400;font-size:13px">(toque para ver a la persona)</span></div>'+B.k.map(function(x,i){fn['k'+i]=function(){pfPedir({ced:x[2],kit:x[0]},btVer)};return '<div data-f="k'+i+'" style="cursor:pointer;margin:6px 12px;background:#fff;border-radius:12px;padding:10px;border-left:4px solid #4f8cff"><b>'+esc(x[0])+'</b> · '+esc(x[1])+'<div style="font-size:13px;color:#5a6577">'+esc(x[3])+' · '+esc(x[4])+' · 🧭 '+esc(x[5])+'</div>'+(x[6]?'<div style="font-size:13px">'+esc(x[6])+' '+esc(x[7])+'</div>':'')+(x[8]?'<div style="font-size:13px;color:#b45309">⚠️ '+esc(x[8])+'</div>':'')+'</div>'}).join('');
+  if(B.p.length)h+='<div style="margin:10px 12px 4px;font-weight:800">👤 Personas <span style="font-weight:400;font-size:13px">(toque para ver todo)</span></div>'+B.p.map(function(x,i){fn['p'+i]=function(){pfPedir({ced:x[5]||'',kit:x[4]||'',nom:x[0]},btVer)};return '<div data-f="p'+i+'" style="cursor:pointer;margin:6px 12px;background:#fff;border-radius:12px;padding:10px"><b>'+esc(x[0])+'</b> · '+esc(x[1])+' · escuela '+esc(x[2])+(x[4]?' · 📦 '+esc(x[4]):' · <span style="color:#b42318">sin kit</span>')+(x[3]?'<div><a href="tel:'+esc(x[3])+'" style="font-size:16px">📞 '+esc(x[3])+'</a></div>':'')+'</div>'}).join('');
+  if(!h)h='<div class="av">No encontré nada con «'+esc(BTQ)+'».</div>';
+  pantalla({atras:buscarTodo,tit:'🔎 «'+esc(BTQ)+'»',html:h,fn:fn,ops:[['🔎 BUSCAR OTRA COSA','b',buscarTodo],['🏠 VOLVER AL PANEL','n',inicio,1]]})}
+function pfPedir(q,volver){if(!D.ch)return alert('Abra el panel otra vez desde el chat');pantalla({atras:volver,tit:'👤 Persona',e:'<span class="girar">⏳</span>',h1:'Buscando…'});
+  canal(D.ch,D.ci,D.fr,{accion:'persona',ced:q.ced||'',kit:q.kit||''}).then(function(res){pfVer(res.pf||{},volver)},function(e){pantalla({atras:volver,tit:'👤 Persona',e:'⚠️',h1:'No se pudo',p:esc(e.message||''),ops:[['↩ VOLVER','n',volver]]})})}
+window._pfVer=function(f,d){if(d)D=d;pfVer(f,inicio)};
+function pfVer(f,volver){if(f.error)return pantalla({atras:volver,tit:'👤 Persona',e:'⚠️',h1:esc(f.error),ops:[['↩ VOLVER','n',volver]]});var e=f.escuela||{},tl=function(t){return t?'<a href="tel:'+esc(t)+'" style="font-size:18px">📞 '+esc(t)+'</a>':'—'};
+  var fila=function(a,b){return '<div style="margin:4px 12px;background:#fff;border-radius:10px;padding:8px 10px"><div style="font-size:12px;color:#5a6577">'+a+'</div><div style="font-size:16px">'+b+'</div></div>'};
+  var h=fila('🪪 Cédula','<b>'+esc(f.cedula)+'</b> · '+esc(f.rol||'')+(f.telegram?' · ✅ Telegram':' · ⛔ no está en Telegram'))+fila('📱 Celular',tl(f.celular))
+   +fila('🏠 Dónde vive',(f.domicilio?esc(f.domicilio):'<span style="color:#5a6577">sin registrar</span>')+(f.salida_hoy?'<div>📍 Hoy salió a las <b>'+esc(f.salida_hoy.hora)+'</b> desde <a href="'+esc(f.salida_hoy.mapa)+'">este punto (mapa)</a></div>':''))
+   +fila('🏫 Escuela','<b>'+esc(e.codigo)+' · '+esc(e.recinto)+'</b><div style="font-size:13px;color:#5a6577">'+esc(e.direccion||'')+(e.canton?' · '+esc(e.canton):'')+'</div><div>'+(e.enlace==='FALLO'?'🔴 CAÍDO':e.enlace==='ACTIVO'?'🟢 ACTIVO':'⚪')+'</div>')
+   +fila('🧭 Técnico',esc(f.tecnico&&f.tecnico.nombre||'—')+' '+(f.tecnico&&f.tecnico.celular?tl(f.tecnico.celular):''))
+   +fila('📦 Kit',f.kit?'<b>'+esc(f.kit)+'</b>'+(f.kit_ult?' · '+esc(f.kit_ult):'')+(f.kit_mov||[]).map(function(x){return '<div style="font-size:13px;color:#5a6577">'+esc(x.fecha.slice(5,16))+' · '+esc(x.accion_txt)+'</div>'}).join(''):'<span style="color:#b42318">sin kit</span>')
+   +fila('📋 Hoy',(f.llegada_hoy?'📍 Llegó a las <b>'+esc(f.llegada_hoy.hora)+'</b>'+(f.llegada_hoy.equipos?' · equipos '+esc(f.llegada_hoy.equipos):''):'todavía no reporta llegada')+(f.retiro_hoy?'<div>🚪 Se retiró a las <b>'+esc(f.retiro_hoy.hora)+'</b> · equipo '+(f.retiro_hoy.equipo==='apagado'?'⚫ APAGADO':'🟢 prendido')+'</div>':''));
+  pantalla({atras:volver,tit:'👤 '+esc(f.nombre||''),html:h,ops:[['↩ VOLVER','n',volver]]})}
+var KT=null;
+function kitPedir(d,msg){if(!D.ch){pantalla({atras:inicio,tit:'📦 Kits',e:'⚠️',h1:'No disponible',p:'Abra el panel otra vez desde el chat.'});return}
+  pantalla({atras:inicio,tit:'📦 Kits',e:'<span class="girar">⏳</span>',h1:msg||'Leyendo los kits…'});
+  canal(D.ch,D.ci,D.fr,d).then(function(res){if(res.kt)KT=res.kt;kitVer(res.kmsg||'')},function(e){pantalla({atras:inicio,tit:'📦 Kits',e:'⚠️',h1:'No se pudo',p:esc(e.message||''),ops:[['🔄 INTENTAR OTRA VEZ','b',function(){kitPedir(d,msg)}],['🏠 VOLVER AL PANEL','n',inicio,1]]})})}
+window._kitVer=function(t,d){if(d)D=d;KT=t;kitVer('')};
+function kitVer(msg){var T=KT||{k:[],s:[],m:[]};
+  var h=(msg?'<div class="av ok" style="text-align:left;font-size:15px">'+msg+'</div>':'')
+   +(T.sub?'':'<div class="av" style="background:#fff4dc">Todavía no se ha subido el Excel de kits (se sube en la página web → Personal).</div>')
+   +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 12px">'+[['📦 Con kit',T.n,'#4f8cff'],['🙋 SIN kit',T.ns,'#e5484d'],['🏫 Menos kits',T.nm,'#f5a524']].map(function(x){return '<div style="flex:1;min-width:90px;background:#fff;border-radius:12px;padding:8px 10px;border-left:4px solid '+x[2]+'"><div style="font-size:12px;color:#5a6577">'+x[0]+'</div><b style="font-size:22px">'+(x[1]||0)+'</b></div>'}).join('')+'</div>'
+   +'<div style="margin:8px 12px;display:flex;gap:6px"><input id="kq" placeholder="🔎 KIT-0469, 469, cédula, nombre o código" value="'+esc(T.q||'')+'" style="flex:1;font-size:16px;padding:10px;border-radius:10px;border:1px solid #ccd"><button class="op b chico" style="margin:0" data-f="kb">Buscar</button></div>';
+  if(T.s.length)h+='<div style="margin:10px 12px 4px;font-weight:800;color:#b42318">🙋 Operadores SIN kit (por asignar)</div>'+T.s.map(function(x,i){return '<div style="margin:6px 12px;background:#fff;border-radius:12px;padding:10px;border-left:4px solid #e5484d"><b>'+esc(x[1])+'</b><div style="font-size:13px;color:#5a6577">'+esc(x[2])+' · '+esc(x[3])+(x[4]?' · 📞 '+esc(x[4]):'')+'</div><button class="op r chico" style="margin:6px 0 0" data-f="as'+i+'">📦 Asignar kit</button></div>'}).join('');
+  if(T.m.length)h+='<div style="margin:10px 12px 4px;font-weight:800;color:#b45309">🏫 Escuelas con menos kits que operadores</div>'+T.m.map(function(x){return '<div style="margin:4px 12px;font-size:14px">'+esc(x[0])+' · '+esc(x[1])+' · operadores <b>'+x[2]+'</b> · kits <b style="color:#b42318">'+x[3]+'</b></div>'}).join('');
+  h+='<div style="margin:10px 12px 4px;font-weight:800">📦 '+(T.q?'Resultado de «'+esc(T.q)+'»':'Kits de su grupo')+' ('+T.n+')</div>'+(T.k.length?T.k.map(function(x,i){return '<div style="margin:6px 12px;background:#fff;border-radius:12px;padding:10px;border-left:4px solid #4f8cff"><b>'+esc(x[0])+'</b> · <a data-f="pf'+i+'" style="font-weight:700">'+esc(x[1])+' 🔎</a>'+'<div style="font-size:13px;color:#5a6577">'+esc(x[3])+' · '+esc(x[4])+' · 🧭 '+esc(x[5])+'</div>'+(x[6]?'<div style="font-size:13px;color:#b45309">⚠️ '+esc(x[6])+'</div>':'')+'<button class="op chico" style="margin:6px 0 0;background:#eef2f7;color:#1f2d3d" data-f="li'+i+'">↩ Liberar</button></div>'}).join('')+(T.n>T.k.length?'<div style="margin:6px 14px;font-size:13px;color:#5a6577">… y '+(T.n-T.k.length)+' más: use el buscador.</div>':''):'<div class="av">No hay kits con esa búsqueda.</div>');
+  var fn={kb:function(){kitPedir({accion:'kits',q:($('kq').value||'').trim()},'Buscando…')}};
+  T.s.forEach(function(x,i){fn['as'+i]=function(){var k=prompt('📦 Número de kit para '+x[1]+' (ej.: KIT-0469 o 469):','');if(!k)return;kitPedir({accion:'kit_asignar',kit:k.trim(),ced:x[0],q:T.q||''},'Asignando…')}});
+  T.k.forEach(function(x,i){fn['pf'+i]=function(){pfPedir({ced:x[2],kit:x[0]},function(){kitVer('')})}});
+  T.k.forEach(function(x,i){fn['li'+i]=function(){var m=prompt('↩ Liberar el '+x[0]+' de '+x[1]+'\n¿Por qué? (lo devolvió, cambio de operador…)','');if(m===null)return;kitPedir({accion:'kit_liberar',kit:x[0],m:m,q:T.q||''},'Liberando…')}});
+  pantalla({atras:inicio,tit:'📦 Kits',sub:'A quién se le entregó cada kit',html:h,fn:fn,ops:[['🔄 ACTUALIZAR','b',function(){kitPedir({accion:'kits',q:T.q||''})}],['🏠 VOLVER AL PANEL','n',inicio,1]]})}
+function tkBuscar(q){if(!D.ch)return;var t0=Date.now();pantalla({atras:tickets,tit:'🔎 Buscar tickets',e:'<span class="girar">⏳</span>',h1:'Buscando «'+esc(q)+'»…'});
+  canal(D.ch,D.ci,D.fr,{accion:'tk_buscar',q:q}).then(function(res){var L=res.tkb||[];
+    var h=L.length?L.map(function(e){return '<div style="margin:8px 12px;background:#fff;border-radius:14px;padding:10px 12px"><div style="font-size:16px"><b>'+esc(e.c)+'</b> '+esc(e.n)+'</div><div style="font-size:13px;color:#5a6577">'+e.nt+' ticket(s)'+(e.r?' · '+esc(e.r):'')+'</div>'
+      +e.t.slice().reverse().map(function(t){return '<div style="border-top:1px solid #eee;margin-top:6px;padding-top:4px;font-size:14px">🎫 <b>'+esc(t.t)+'</b> · '+esc(t.cr)+(t.m&&t.m!=='Normal'?' · '+esc(t.m):'')+'<br>'+(t.ce?'🔒 cerrado '+esc(t.ce):'⏳ <b>sin cerrar</b>')+' · '+esc(t.e)+(t.s?'<br>🛠️ '+esc(t.s):'')+'</div>'}).join('')+'</div>'}).join('')
+      :'<div class="av">No se encontró nada con «'+esc(q)+'».</div>';
+    pantalla({atras:tickets,tit:'🔎 Buscar tickets',sub:'«'+esc(q)+'» · '+L.length+' escuela(s)',html:h,ops:[['🔎 BUSCAR OTRA','b',tickets],['🏠 VOLVER AL PANEL','n',inicio,1]]})},
+  function(e){pantalla({atras:tickets,tit:'🔎 Buscar tickets',e:'⚠️',h1:'No se pudo',p:esc(e.message||''),ops:[['↩ VOLVER','n',tickets]]})})}
+
+function tkVer(msg){var T=TK||{l:[]};var col={por_autorizar:'#a855f7',reabrir:'#e5484d',por_crear:'#e5484d',seguimiento:'#f5a524',intermitente:'#f5a524',creado:'#4f8cff',en_revision:'#30a46c',consulta_op:'#a855f7'};
+  var h=(msg?'<div class="av ok" style="text-align:left;font-size:15px">'+msg+'</div>':'')
+   +(T.sd?'<div class="av" style="background:#fde2e1;font-size:15px">🛑 <b>Base madre SIN DATOS</b>: no se manda nada a OTRS hasta que vuelvan los datos.</div>':'')
+   +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 12px">'+[['📤 Pendientes',T.pend,'#e5484d'],['🎫 Abiertos',T.abiertos,'#4f8cff'],['⏳ Por autorizar',T.aut,'#a855f7']].map(function(x){return '<div style="flex:1;min-width:90px;background:#fff;border-radius:12px;padding:8px 10px;border-left:4px solid '+x[2]+'"><div style="font-size:12px;color:#5a6577">'+x[0]+'</div><b style="font-size:22px">'+(x[1]||0)+'</b></div>'}).join('')+'</div>'
+   +'<div style="margin:4px 14px;font-size:14px;color:#5a6577">Envío a OTRS: <b>'+(T.modo==='crear'?'🤖 AUTOMÁTICO':'✋ MANUAL')+'</b>'+(T.sim?' · 🧪 modo prueba (se simula)':'')+'</div>'
+   +'<div style="margin:8px 12px;display:flex;gap:6px"><input id="tkq" placeholder="🔎 Buscar: código, escuela o N.º de ticket" style="flex:1;font-size:16px;padding:10px;border-radius:10px;border:1px solid #ccd"><button class="op b chico" style="margin:0" data-f="buscar">Buscar</button></div>'
+   +(T.cola&&T.cola.total?'<div style="margin:8px 12px;background:#fff4dc;border-radius:12px;padding:8px 10px"><b>⏳ Sin cerrar en OTRS: '+T.cola.total+'</b>'+(T.cola.d3?' · <b style="color:#b42318">'+T.cola.d3+' con 3 días o más</b>':'')+T.cola.top.map(function(x){return '<div style="font-size:14px">'+(x[2]>=3?'🔴':'🟠')+' <b>'+esc(x[0])+'</b> · ticket '+esc(x[1])+' · <b>'+x[2]+' días</b></div>'}).join('')+'</div>':'')
+   +((T.al||[]).length?'<div style="margin:8px 12px;background:#fde2e1;border-radius:12px;padding:8px 10px"><b style="color:#b42318">🚨 Nunca atendidos</b>'+T.al.map(function(a){return '<div style="font-size:14px">'+(a[3]==='alta'?'🔴':'🟠')+' <b>'+esc(a[0])+'</b> '+esc(a[1])+' · '+a[2]+' sin atender</div>'}).join('')+'</div>':'')
+   +(T.env&&T.env.total?'<div style="margin:4px 14px;font-size:14px">📤 Último envío: '+(T.env.activo?'⏳ enviando '+T.env.hechos+'/'+T.env.total:'✅ '+T.env.creados+' creados · '+T.env.no_duplicados+' ya tenían ticket')+'</div>':'')
+   +(T.l.length?T.l.map(function(x,i){var pend=['por_crear','seguimiento','intermitente','reabrir'].indexOf(x.e)>=0,abierto=['creado','seguimiento','intermitente'].indexOf(x.e)>=0&&x.t;
+      return '<div style="margin:8px 12px;background:#fff;border-radius:14px;padding:10px 12px;border-left:5px solid '+(col[x.e]||'#8b949e')+'"><div style="font-size:16px"><b>'+esc(x.c)+'</b> '+esc(x.n)+'</div>'
+       +'<div style="font-size:13px;color:#5a6577">'+esc(x.g)+' · '+esc(x.et)+(x.m==='S'?' · 🧪 del simulacro':x.m==='E'?' · 🗳️ elecciones':'')+'</div>'
+       +'<div style="font-size:14px;margin-top:2px">'+(x.t?'🎫 <b>'+esc(x.t)+'</b>':'sin ticket todavía')+(x.o?' · OTRS: '+esc(x.o):'')+(x.h?' · 🔴 caído '+esc(x.h):x.up?' · 🟢 enlace arriba':'')+(x.i?' · 🔁 '+x.i+' insistencia(s)':'')+'</div>'
+       +(x.v?'<div style="font-size:13px;margin-top:2px">'+(x.v==='auto'?'🤖 <b>Enviado AUTOMÁTICO</b>':'✋ <b>Enviado MANUAL</b>')+'</div>':'')
+       +(x.au==='ok'?'<div style="font-size:13px;color:#1a7f37">🤖 el automático lo puede crear</div>':x.au==='causa'?'<div style="font-size:13px;color:#b45309">⛔ el automático NO lo crea ('+esc(czTxt(x))+'): decide el administrador</div>':x.au==='sin_causa'?'<div style="font-size:13px;color:#5a6577">⏸️ el automático espera que marquen qué pasó</div>':'')
+       +(x.h?'<div style="font-size:13px;margin-top:4px">🏷️ ¿Qué pasó? (varias a la vez) '+(czF(x).length?'<b>'+esc(czTxt(x))+'</b> → '+(czDec(x)==='crear'?'🎫 corresponde ticket':'✋ no se crea solo'):'<i>sin marcar</i>')+'</div><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">'+CZK.map(function(k){var on=czF(x).indexOf(k)>=0;return '<button class="op chico" style="margin:0;padding:4px 8px;font-size:13px;flex:0 0 auto;'+(on?'background:#1a7f37;color:#fff':'background:#eef2f7;color:#1f2d3d')+'" data-f="c'+i+'_'+k+'">'+(on?'✔ ':'')+CZN[k]+'</button>'}).join('')+'</div>':'')
+       +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">'
+       +(pend&&!T.sd?'<button class="op r chico" style="margin:0;flex:1" data-f="e'+i+'">📤 Enviar</button>':'')
+       +(abierto&&!x.up&&!T.sd?'<button class="op chico" style="margin:0;flex:1;background:#f5a524;color:#000" data-f="i'+i+'">🔁 Insistir</button>':'')
+       +(abierto?'<button class="op b chico" style="margin:0;flex:1" data-f="r'+i+'">🔎 Revisar</button>':'')+'</div></div>'}).join(''):'<div class="av ok">👍 No hay tickets abiertos.</div>');
+  var fn={};T.l.forEach(function(x,i){
+    fn['e'+i]=function(){if(confirm('📤 ¿Enviar a OTRS el ticket de '+x.c+'?'+(T.sim?' (modo prueba: se simula)':'\n\nAntes se revisa que no haya otro abierto.')))tkPedir({accion:'tk_enviar',cod:x.c},'Enviando a OTRS…')};
+    fn['i'+i]=function(){if(confirm('🔁 ¿Insistir en el ticket '+x.t+' ('+x.c+')?\n\nSe agrega una nota al MISMO ticket (no se crea otro). Una vez cada 30 min.'))tkPedir({accion:'tk_insistir',cod:x.c},'Insistiendo en OTRS…')};
+    fn['r'+i]=function(){tkPedir({accion:'tk_revisar',cod:x.c},'Revisando en OTRS…')};
+    CZK.forEach(function(k){fn['c'+i+'_'+k]=function(){tkPedir({accion:'tk_causa_'+k,cod:x.c},'Guardando…')}})});
+  fn.buscar=function(){var q=($('tkq').value||'').trim();if(q.length<2)return alert('Escriba al menos 2 letras o números');tkBuscar(q)};
+  var ops=[['🔄 ACTUALIZAR','b',tickets]];
+  if(T.nac&&T.cola&&T.cola.total)ops.push(['🔎 REVISAR EN OTRS LOS SIN CERRAR ('+T.cola.total+')','b',function(){tkPedir({accion:'tk_cola'},'Revisando la cola en OTRS…')}]);
+  if(T.nac){if(T.pend&&!T.sd)ops.push(['📤 ENVIAR TODOS LOS PENDIENTES ('+T.pend+')','r',function(){if(confirm('📤 ¿Enviar TODOS los '+T.pend+' tickets pendientes a OTRS?'+(T.sim?' (se simulan)':'\n\nSe crean de VERDAD, uno por uno, sin duplicar.'))&&confirm('⚠️ ¿Está seguro?'))tkPedir({accion:'tk_enviar'},'Enviando a OTRS…')}]);
+    if(T.abiertos)ops.push(['🔎 REVISAR TODOS EN OTRS ('+T.abiertos+')','b',function(){tkPedir({accion:'tk_revisar'},'Revisando en OTRS…')}])}
+  ops.push(['🏠 VOLVER AL PANEL','n',inicio,1]);
+  pantalla({atras:inicio,tit:'🎫 Tickets · OTRS',sub:(T.total||0)+' casos'+(T.l.length<(T.total||0)?' (se muestran '+T.l.length+')':''),html:h,fn:fn,ops:ops,nota:'El reporte completo (historial, soluciones, Excel) está en la página web → Tickets → 📑 Reporte.'})}
+function sinJornada(){vibra('mal');pantalla({atras:inicio,tit:'📶 Test de conexión',e:'⛔',h1:'No hay ningún simulacro activado',
+  p:'Las pruebas de conexión solo se pueden pedir cuando está activado un modo (🔧 Prueba, 🧪 Simulacro o 🗳️ Elecciones).<br><br>Mientras tanto no se le avisa a ningún operador.',ops:(D.pp?[['🎛️ ACTIVAR UN MODO AHORA','g',modos]]:[]).concat([['🏠 VOLVER AL PANEL','n',inicio,1]])})}
+function activar(){if(D.jm==='')return sinJornada();var n=sigTest(),hechos=(D.ord||[]).map(function(o){return '📶'+o[0]+' ✅ '+esc(o[1])}).join(' · ');
+  pantalla({atras:inicio,tit:'📶 Test de conexión',sub:'Les llega el aviso al instante',e:'📶📢',h1:'¿Activar el TEST '+n+' ahora?',
+    p:'Se avisa a los operadores que <b>ya están en su recinto</b>. De los que no llegaron le digo quiénes son, para que los llame.',
+    html:hechos?'<div class="av ok"><b>Ya activados hoy:</b><br>'+hechos+'</div>':'',
+    ops:[['✅ SÍ, ACTIVAR TEST '+n,'g',function(){hacer({accion:'pedir',n:n,cods:[]})}],['↩ No, volver','n',inicio,1]]})}
+
+// ------------------------------------------------------------ 🧪 ver como lo ve otro rol
+function verComo(){pantalla({atras:inicio,tit:'🧪 Ver como lo ve…',sub:'Es solo para revisar: no cambia nada de nadie',e:'🧪👀',h1:'¿Cómo quiere verlo?',
+  ops:[['👷 OPERADOR / ASISTENTE','b',function(){hacer({accion:'probar'})}],['🧑‍✈️ SUPERVISOR DE GRUPO','b',elegirGrupo]].concat(D.adm?[['🧑‍💼 SUPERVISOR NACIONAL','b',function(){hacer({accion:'ver_como',como:'nacional'})}]]:[])})}
+function elegirGrupo(){var h='<div class="lista">';(D.gl||[]).forEach(function(g,i){h+='<button class="esc n" data-f="g" data-i="'+i+'"><b>🧑‍✈️ '+esc(g)+'</b></button>'});
+  pantalla({atras:verComo,tit:'🧑‍✈️ Supervisor de grupo',sub:'¿Qué grupo?',html:h+'</div>',fn:{g:function(el){hacer({accion:'ver_como',como:'grupo',grupo:D.gl[+el.dataset.i]})}}})}
+
+// ------------------------------------------------------------ 2 · mis escuelas
+function escuelas(fl){var filtros=[['todas','Todas'],['cai','🔴 Caídos'],['mal','🚨 Problemas'],['atr','⏰ Atrasadas'],['sin','⬜ Sin llegar']];
+  var l=D.f.filter(function(x){var e=estadoEsc(x);return fl==='todas'||(fl==='cai'&&x.e==='F')||(fl==='mal'&&e==='r')||(fl==='atr'&&x.p.indexOf('f')>=0)||(fl==='sin'&&!x.ls)});
+  var orden={r:0,a:1,n:2,'':3};l.sort(function(a,b){return fl==='cai'?(a.es||0)-(b.es||0):orden[estadoEsc(a)]-orden[estadoEsc(b)]});
+  var h='<div style="display:flex;gap:8px;margin:0 14px 10px"><input id="bq" inputmode="numeric" placeholder="🔎 Código de la escuela" style="flex:1;font-size:19px;padding:12px;border-radius:12px;border:2px solid #cfd6e2"><button data-f="bq" style="font-size:18px;padding:0 16px;border-radius:12px;border:0;background:#1f6feb;color:#fff;font-weight:700">BUSCAR</button></div><div class="fil">'+filtros.map(function(f){return '<button data-f="fil" data-v="'+f[0]+'" class="'+(f[0]===fl?'on':'')+'">'+f[1]+'</button>'}).join('')+'</div><div class="lista">';
+  l.forEach(function(x){h+='<button class="esc '+estadoEsc(x)+'" data-f="ver" data-c="'+x.c+'" data-p="'+x.pt+'"><b>'+esc(x.c)+(x.pt>1?' (punto '+x.pt+')':'')+' · '+esc(x.n)+'</b><div class="s">'+chipsEsc(x)+'</div><div class="m">'+(notaEsc(x)||'&nbsp;')+(x.e==='F'||x.tk?'<br>'+tkTxt(x):'')+(x.e==='F'?'<br>'+(x.cz?'🏷️ <b>'+esc(czTxt(x))+'</b>':'🏷️ <b style="color:#b45309">¿por qué se cayó? → tocar para marcar</b>'):'')+'</div></button>'});
+  if(fl==='cai'&&l.length)h='<div class="av" style="text-align:left">🔴 <b>'+l.length+' caído(s)</b> · el que más lleva: <b>'+esc(l[0].c)+'</b> '+esc(l[0].n)+' — hace <b>'+dura(l[0].es)+'</b><br>🎫 con ticket: '+l.filter(function(x){return x.tk}).length+' · 🚫 sin ticket: '+l.filter(function(x){return !x.tk}).length+'</div>'+h;
+  if(!l.length)h+='<div class="av ok"><b class="t">✅ Nada por aquí</b></div>';
+  h+='</div>'+(D.mas?'<div class="nota">… y '+D.mas+' puntos más que están bien.</div>':'');
+  pantalla({atras:inicio,tit:'🏫 Mis escuelas ('+D.t.esc+')',sub:'Toque una para ver todo',html:h,
+    fn:{bq:function(){var c=(document.getElementById('bq').value||'').replace(/\D/g,'');if(!c)return;if(busca(c))escuela(c,1,function(){escuelas(fl)});else escuelaCod(c,function(){escuelas(fl)})},fil:function(el){escuelas(el.dataset.v)},ver:function(el){escuela(el.dataset.c,+el.dataset.p,function(){escuelas(fl)})}}})}
+
+// ------------------------------------------------------------ 3 · una escuela
+var SN={si:'sí',no:'no'};
+function escuela(c,pt,volver){var x=busca(c,pt);if(!x)return inicio();var l=x.l,h='';
+  h+='<div class="q" style="padding-top:8px"><div class="e" style="font-size:46px">👤</div><h1 style="font-size:21px">'+esc(x.o||'Sin operador en la lista')+'</h1><p>'+(x.e==='F'?'🔴 El monitoreo lo marca CAÍDO':x.e==='A'?'🟢 El monitoreo lo marca ACTIVO':'')+'</p></div><h3>Hoy</h3>';
+  if(l&&l[8])h+='<div class="lin"><i>🚗</i><div>Salió '+esc(l[8])+(l[9]?' · '+esc(l[9])+' km':'')+'</div></div>';
+  if(x.cm)h+='<div class="lin"><i>🚧</i><div>'+esc(x.cm[0])+' · '+esc(x.cm[1])+(x.cm[2]?'<small>km '+esc(x.cm[2])+' de su ruta</small>':'')+'</div></div>';
+  if(x.ls==='no')h+='<div class="lin"><i>⛔</i><div>No pudo llegar '+esc(l[0])+'<small>'+esc(l[10])+'</small></div></div>';
+  else if(l)h+='<div class="lin"><i>'+(x.ls==='cer'?'🔒':'📍')+'</i><div>Llegó '+esc(l[0])+(l[1]!=null?' · a '+esc(l[1])+' m':'')+'<small>'
+    +(x.ls==='cer'?'ESCUELA CERRADA':'Abierta · acceso '+(l[3]==='no'?'⛔ difícil':'fácil')+' · inundación '+(l[4]==='si'?'⚠️ sí':'no')+' · corte en el sector '+(l[5]==='si'?'⚠️ sí':'no')
+    +' · luz en la escuela '+(l[6]==='no'?'⛔ NO':'sí')+' · equipos '+(l[7]==='si'?'prendidos':l[7]==='no/si'?'apagados → ya prendieron':l[7]==='no/no'?'⛔ NO prenden':'—'))+'</small></div></div>';
+  else h+='<div class="lin"><i>⬜</i><div>Todavía no llega</div></div>';
+  x.p.forEach(function(e,i){var d=(x.pd||[])[i]||['','',''];
+    h+='<div class="lin"><i>'+(e==='b'?'✅':e==='m'?'❌':e==='f'?'⏰':'⬜')+'</i><div>Prueba '+(i+1)+(d[0]?' · '+esc(d[0]):'')+(d[1]?' ('+esc(d[1])+')':'')
+      +'<small>'+(e==='b'?'Bien':e==='m'?esc(d[2]||'Con problema'):e==='f'?'Ya le tocaba y no la hace':'Todavía no le toca')+'</small></div></div>'});
+  if(x.e==='F'){var CZ=CZN,fz=czF(x),dz=czDec(x);
+    h+='<div style="margin:10px 12px;padding:10px 12px;border-radius:14px;border:2px solid '+(fz.length?'#1a7f37':'#e39a19')+';background:'+(fz.length?'#e8f5ec':'#fff4dc')+'"><b style="font-size:17px">🏷️ ¿Por qué se cayó?</b>'
+      +(fz.length?' <b style="color:#1a7f37">'+esc(czTxt(x))+'</b><div style="font-weight:700;margin-top:4px;color:'+(dz==='crear'?'#c62828':'#1a7f37')+'">'+(dz==='crear'?'🎫 CORRESPONDE TICKET':'✋ NO se crea ticket solo (decide el administrador)')+'</div>':' <b style="color:#b45309">sin marcar</b>')
+      +'<div style="font-size:13px;color:#5a6577;margin:4px 0">Puede marcar <b>varias</b> (toque otra vez para quitar). 🎫 Crea ticket: fibra, equipo dañado, proveedor, <b>equipo mojado</b>, <b>volvió la luz y sigue caído</b>. ✋ No crea: solo sin luz, inundación con equipo seco, lluvia.</div>'
+      +'<div style="display:flex;gap:6px;flex-wrap:wrap">'+CZK.map(function(k){var on=fz.indexOf(k)>=0;return '<button class="op chico" style="margin:0;flex:1 1 45%;padding:10px 6px;font-size:15px;'+(on?'background:#1a7f37;color:#fff':'background:#fff;color:#1f2d3d;border:1px solid #ccd')+'" data-f="cz_'+k+'">'+(on?'✔ ':'')+CZ[k]+'</button>'}).join('')+'</div>'
+      +(fz.length?'<button class="op chico" style="margin:6px 0 0;padding:6px 10px;font-size:13px;background:#eef2f7;color:#1f2d3d" data-f="cz_quitar">✖ Quitar todo</button>':'')+'</div>'}
+  var sig=x.p.indexOf('m')>=0?x.p.indexOf('m')+1:x.p.indexOf('f')>=0?x.p.indexOf('f')+1:Math.min(3,x.p.lastIndexOf('b')+2||1);
+  var fnz={};CZK.concat(['quitar']).forEach(function(k){fnz['cz_'+k]=function(){causaPanel(x,k,function(){escuela(c,pt,volver)})}});
+  pantalla({fn:fnz,atras:volver||inicio,tit:esc(x.c)+' · '+esc(x.n),sub:'Punto '+x.pt,html:h,
+    ops:[['📞 LLAMAR AL OPERADOR','g',function(){hacer({accion:'llamar',cod:x.c})}],['📷 VER LAS FOTOS','b',function(){hacer({accion:'fotos',cod:x.c})}],
+      ].concat(D.pp?[['📢 PEDIRLE LA PRUEBA '+sig,'a',function(){if(D.jm==='')return sinJornada();hacer({accion:'pedir',n:sig,cods:[x.c]})}]]:[]).concat([['🛠️ REPORTAR DAÑO (TICKET)','r',function(){danio(x.c,function(){escuela(c,pt,volver)})}]]),
+    nota:D.ch?'Teléfonos y fotos se ven aquí mismo.':'Teléfonos y fotos le llegan en el chat del bot.'})}
+
+function escuelaCod(c,volver){
+  pantalla({atras:volver,tit:'🏫 Escuela '+esc(c),e:'🏫',h1:'Escuela '+esc(c),p:'Esta escuela está bien, por eso no sale en la lista. Igual puede:',
+    ops:[['📞 LLAMAR AL OPERADOR','g',function(){hacer({accion:'llamar',cod:c})}],['📷 VER LAS FOTOS','b',function(){hacer({accion:'fotos',cod:c})}]]
+      .concat(D.pp?[['📢 PEDIRLE UNA PRUEBA','a',function(){if(D.jm==='')return sinJornada();hacer({accion:'pedir',n:D.nx>3?3:D.nx,cods:[c]})}]]:[]).concat([['🛠️ REPORTAR DAÑO (TICKET)','r',function(){danio(c,function(){escuelaCod(c,volver)})}]])})}
+
+// ------------------------------------------------------------ 4 · problemas
+function problemas(){var h='';
+  if(!D.pr.length)h='<div class="av ok"><b class="t">✅ Sin problemas</b>Todo su grupo va bien.</div>';
+  D.pr.forEach(function(p,i){var am=p[1]==='⚠️'||p[1]==='⏰'||p[1]==='🚧';var tk=p[1]==='❌'||p[1]==='🔴';
+    h+='<div class="av '+(am?'am':'')+'"><b class="t">'+p[1]+' '+esc(p[2])+'</b>'+esc(p[0])+' · '+esc(p[3])+'</div>'
+      +'<div class="fila2"><button class="op g" data-f="llamar" data-c="'+p[0]+'">📞 LLAMAR</button><button class="op b" data-f="ver" data-c="'+p[0]+'">🔎 VER</button>'
+      +(tk?'<button class="op r" data-f="tk" data-c="'+p[0]+'">🛠️ TICKET</button>':'<button class="op n" data-f="ok" data-c="'+p[0]+'">✅ RESUELTO</button>')+'</div>'});
+  if((D.npr||0)>D.pr.length)h+='<div class="nota">Se muestran los '+D.pr.length+' más urgentes. Vea todos en 🏫 Mis escuelas → 🔴 Caídos.</div>';
+  pantalla({atras:inicio,tit:'🚨 Problemas ('+(D.npr||D.pr.length)+')',sub:'Lo más urgente primero',html:h+'<div style="height:10px"></div>',
+    fn:{llamar:function(el){hacer({accion:'llamar',cod:el.dataset.c})},ver:function(el){escuela(el.dataset.c,0,problemas)},
+        tk:function(el){danio(el.dataset.c,problemas)},ok:function(el){hacer({accion:'resuelto',cod:el.dataset.c})}}})}
+
+// ------------------------------------------------------------ 5 · pedir prueba
+function pedir(){if(D.jm==='')return sinJornada();F.n=F.n||1;F.cods=F.cods||null;
+  var ns=[1,2,3,D.nx],h='<div class="seg">'+ns.map(function(n,i){return '<button data-f="n" data-n="'+n+'" class="'+(F.n===n?'on':'')+'">'+(i===3?'➕'+n:n)+'</button>'}).join('')+'</div>';
+  var falta=D.f.filter(function(x){return x.p[Math.min(F.n,3)-1]!=='b'}).length;
+  h+='<h3>¿A quién?</h3>';
+  pantalla({atras:inicio,tit:'📢 Pedir prueba',sub:'Les llega el aviso al instante',e:'📢📶',h1:'¿Qué prueba?',p:'La prueba empieza cuando usted la activa (no hay horas fijas).',html:h,
+    ops:[['👥 A TODOS<br><small style="font-weight:600">(solo a los que ya están en su recinto; de los demás le digo quiénes son)</small>','b',function(){confirma('todo su grupo',null)}],
+      ['🏫 ELEGIR ESCUELAS','n',elegir]],fn:{n:function(el){F.n=+el.dataset.n;pedir()}}})}
+function elegir(){F.sel=F.sel||{};var h='<div class="lista">';
+  unicas().forEach(function(x){h+='<button class="esc '+estadoEsc(x)+'" data-f="t" data-c="'+x.c+'"><b>'+(F.sel[x.c]?'☑️':'⬜')+' '+esc(x.c)+' · '+esc(x.n)+'</b><div class="s">'+chipsEsc(x)+'</div></button>'});
+  var n=Object.keys(F.sel).length;
+  pantalla({atras:pedir,tit:'🏫 Elegir escuelas',sub:'Prueba '+F.n+' · toque para marcar',html:h+'</div>',
+    ops:n?[['✅ PEDIR A '+n+' ESCUELA'+(n>1?'S':''),'g',function(){confirma(n+' escuela(s)',Object.keys(F.sel))}]]:[],
+    fn:{t:function(el){var c=el.dataset.c;if(F.sel[c])delete F.sel[c];else F.sel[c]=1;var y=window.scrollY;elegir();window.scrollTo(0,y)}}})}
+function confirma(a,cods){pantalla({atras:pedir,tit:'📢 Pedir prueba',e:'📢',h1:'¿Pedir la PRUEBA '+F.n+' ahora?',p:'A '+esc(a)+'.',
+  ops:[['✅ SÍ, ENVIAR AHORA','g',function(){hacer({accion:'pedir',n:F.n,cods:cods||[]})}],['↩ No, volver','n',pedir,1]]})}
+
+// ------------------------------------------------------------ 6 · por autorizar
+var TIPO={fibra:'🧵 Fibra',equipo:'🖥️ Equipo',enlace:'📡 Enlace caído',otro:'❓ Otro',luz:'💡 Sin luz',lluvia:'🌧️ Lluvia',mojado:'💧 Equipo mojado',inundacion:'🌊 Inundación (equipo seco)',sinip:'🌐 Sin IP / configuración',apagado:'⚫ Equipo apagado'};
+function autorizar(){var h='';
+  if(!D.pa.length)h='<div class="av ok"><b class="t">✅ Nada por autorizar</b>Ningún operador reportó daños.</div>';
+  D.pa.forEach(function(p){h+='<div class="av am" style="text-align:left"><b>'+esc(p[0])+' · '+esc(p[1])+'</b><br>👤 '+esc(p[4])+': '+(TIPO[p[2]]||'')+(p[3]?' <i>«'+esc(p[3])+'»</i>':'')
+    +'<br>📡 El monitoreo marca: <b>'+esc(p[5]||'—')+'</b> · espera '+esc(p[6])+'</div>'
+    +'<div class="fila2"><button class="op g" data-f="a" data-v="si" data-c="'+p[0]+'">✅ CREAR</button><button class="op r" data-f="a" data-v="no" data-c="'+p[0]+'">❌ NO</button><button class="op n" data-f="a" data-v="lu" data-c="'+p[0]+'">⏸️ DESPUÉS</button></div>'});
+  pantalla({atras:inicio,tit:'📥 Por autorizar ('+D.pa.length+')',sub:'Daños que reportaron los operadores',e:D.pa.length?'🛠️🌐':'',h1:D.pa.length?'¿Se crea el ticket?':'',html:h+'<div style="height:10px"></div>',
+    fn:{a:function(el){hacer({accion:'autorizar',cod:el.dataset.c,val:el.dataset.v})}}})}
+
+// ------------------------------------------------------------ 🛠️ daño
+function elegirDanio(){var h='<div class="lista">';
+  unicas().forEach(function(x){h+='<button class="esc '+estadoEsc(x)+'" data-f="c" data-c="'+x.c+'"><b>'+esc(x.c)+' · '+esc(x.n)+'</b><div class="s">'+chipsEsc(x)+'</div></button>'});
+  pantalla({atras:inicio,tit:'🛠️ Reportar daño',sub:'¿En qué escuela?',html:h+'</div>',fn:{c:function(el){danio(el.dataset.c,elegirDanio)}}})}
+function danio(c,volver){var x=busca(c)||{n:''};
+  pantalla({atras:volver,tit:'🛠️ '+esc(c)+' · '+esc(x.n),sub:'El ticket se genera solo',e:'🛠️❓',h1:'¿Qué se dañó?',
+    p:'🧵 Fibra / 🖥️ Equipo / 💧 Equipo mojado / 🌐 Sin IP / 📡 Enlace / ❓ Otro → se crea el ticket. 💡 Sin luz / 🌧️ Lluvia / 🌊 Inundación con equipo seco → NO se crea ticket: solo queda marcado.',
+    ops:[['🧵 FIBRA','r',function(){danioOk(c,'fibra',volver)}],['🖥️ EQUIPO','r',function(){danioOk(c,'equipo',volver)}],['💧 EQUIPO MOJADO (inundación)','r',function(){danioOk(c,'mojado',volver)}],
+      ['🌐 SIN IP / CONFIGURACIÓN','r',function(){danioOk(c,'sinip',volver)}],['📡 ENLACE CAÍDO','a',function(){danioOk(c,'enlace',volver)}],
+      ['💡 SIN LUZ (no se crea ticket)','b',function(){luzOk(c,'luz',volver)}],['🌧️ LLUVIA (no se crea ticket)','b',function(){luzOk(c,'lluvia',volver)}],['🌊 INUNDACIÓN, EQUIPO SECO (no ticket)','b',function(){luzOk(c,'inundacion',volver)}],['⚫ EQUIPO APAGADO (lo apagaron · no ticket)','b',function(){luzOk(c,'apagado',volver)}],['❓ OTRO','n',function(){danioOk(c,'otro',volver)}]]})}
+function luzOk(c,t,volver){pantalla({atras:function(){danio(c,volver)},tit:'🛠️ '+esc(c),e:t==='luz'?'💡':t==='inundacion'?'🌊':t==='apagado'?'⚫':'🌧️',h1:t==='luz'?'¿Marcar SIN LUZ?':t==='inundacion'?'¿Marcar INUNDACIÓN (equipo seco)?':t==='apagado'?'¿Marcar EQUIPO APAGADO?':'¿Marcar LLUVIA?',p:'En la escuela <b>'+esc(c)+'</b>. <b>No se crea ticket</b>: queda guardado como causa de la caída.',
+  ops:[['✅ SÍ, MARCAR','g',function(){hacer({accion:'danio',cod:c,tipo:t})}],['↩ No, volver','n',function(){danio(c,volver)},1]]})}
+function danioOk(c,t,volver){pantalla({atras:function(){danio(c,volver)},tit:'🛠️ '+esc(c),e:'🎫',h1:'¿Generar el ticket?',p:esc(TIPO[t])+' en la escuela <b>'+esc(c)+'</b>.',
+  html:D.otrs?'<div class="av am" style="text-align:left;font-size:15px">'+D.otrs.replace(/\n/g,'<br>')+'</div>':'',
+  ops:[['✅ SÍ, GENERAR TICKET','g',function(){hacer({accion:'danio',cod:c,tipo:t})}],['↩ No, volver','n',function(){danio(c,volver)},1]]})}
+
+window.__sup={inicio:inicio};
+var REFR=false,EN_INICIO=false;
+function refrescar(){if(REFR||!D||!D.ch)return;REFR=true;var b=document.querySelector('.top small');if(b&&EN_INICIO)b.innerHTML='🔄 Actualizando datos…';
+  canal(D.ch,D.ci,D.fr,{accion:'refrescar'}).then(function(res){if(!res.z){REFR=false;if(EN_INICIO)inicio();return}cargarZ(res.z,function(d2){REFR=false;if(d2){D=d2;if(EN_INICIO)inicio()}})}).catch(function(){REFR=false;if(EN_INICIO)inicio()})}
+var _inicio0=inicio;inicio=function(){var r=_inicio0.apply(this,arguments);EN_INICIO=true;return r};
+var _pant0=pantalla;pantalla=function(o){EN_INICIO=false;return _pant0.apply(this,arguments)};
+lee(function(d,err){if(!d){$('app').innerHTML='<div class="q" style="padding-top:60px"><div class="e">📱</div><h1>Abra el panel desde el bot</h1><p>'+(err||'En Telegram, toque <b>📱 ABRIR MI PANEL</b>.')+'</p></div>';return}D=d;inicio();
+  if(D.ch&&(!D.ts||Date.now()/1000-D.ts>90||D.jm===undefined))refrescar();     // el botón puede tener datos viejos: se actualiza solo
+  setInterval(function(){if(EN_INICIO&&D&&D.ch&&Date.now()/1000-(D.ts||0)>180)refrescar()},60000)});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+GUARDIÁN DEL BOT (para que el bot NUNCA se quede mudo)
+=======================================================
+
+¿Qué hace?
+  Corre en Google (gratis), aunque la PC del monitoreo esté apagada.
+  Cada minuto revisa si el bot está atendiendo. Si hay mensajes esperando más de 2½ minutos:
+   • a cada persona que escribió le contesta: "El sistema no está respondiendo, motivo: ...,
+     su mensaje NO se procesó, intente en unos minutos o llame a su supervisor".
+   • a los administradores les avisa UNA vez por caída, con el motivo:
+       - "la PC no da señal desde las HH:MM: apagada, programa cerrado o sin internet", o
+       - "el programa está abierto pero TRABADO".
+  Cuando la PC vuelve, el guardián se queda quieto solo.
+
+Instalación (una sola vez, 5 minutos)
+  1. Abra https://script.google.com con su cuenta de Google → «Nuevo proyecto».
+  2. Póngale de nombre: Guardián Monitoreo CNE.
+  3. Borre lo que trae y PEGUE todo el contenido del archivo GUARDIAN_TELEGRAM.gs. Guarde (💾).
+  4. Engranaje ⚙️ «Configuración del proyecto» → abajo «Propiedades del script» → «Agregar propiedad»:
+        TOKEN   →  el token del bot (el mismo que está en Configuración del Monitoreo)
+        ADMINS  →  su chat id de Telegram (y el de otros administradores separados por coma)
+     (El token queda solo en su cuenta de Google. NO lo ponga dentro del código.)
+  5. Vuelva al editor (<>), arriba elija la función «instalar» y toque ▶ Ejecutar.
+     Google le pedirá permisos (conectarse a servicios externos y ejecutarse cada minuto): Aceptar.
+  6. En «Registro de ejecución» debe salir:  ✅ Guardián instalado para @Guayas_bot · latido de la PC: visto
+
+Prueba
+  Cierre la ventana negra del Monitoreo, escriba «hola» al bot desde otro teléfono y espere 3-4 minutos:
+  le llega el aviso, y a usted el aviso de administrador. Vuelva a abrir el Monitoreo.
+
+Para quitarlo: en script.google.com → el proyecto → Activadores (reloj) → borrar el activador.

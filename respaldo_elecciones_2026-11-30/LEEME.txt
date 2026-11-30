@@ -1,0 +1,23 @@
+MONITOREO TECNICO CNE 2027
+==========================
+
+PARA ABRIRLO: doble clic en INSTALAR_Y_INICIAR.bat  (ingreso: admin / CAMBIAR_ESTA_CLAVE)
+Deja la ventana negra abierta mientras se use. El bot de Telegram funciona solo mientras este abierta.
+
+QUE HAY EN CADA CARPETA
+  programa\        Archivos del sistema (no tocar).
+  configuracion\   config.json (ajustes, token del bot), credenciales-google.json (clave privada: NO compartir),
+                   distributivo.json (grupos y recintos de Guayas).
+  usuarios\        personal.json (operadores, asistentes, supervisores con su celular),
+                   usuarios_cne.json (usuario CNE de cada cedula),
+                   usuarios_del_monitoreo.json (quien entra a la pagina; claves cifradas),
+                   telegram_registros.json (quien entro al bot), telegram_intentos.json (numeros rechazados).
+  reportes\        reportes_campo.json (todos los reportes del bot), historial_enlaces.csv (cambios ACTIVO/FALLO),
+                   estado_enlaces.json, tickets_cnt.json,
+                   por_dia\AAAA-MM-DD_reportes_campo.csv  <- LO QUE LLEGO CADA DIA (abrir con Excel).
+  fotos\           AAAA-MM-DD\  <- las fotos del bot, una carpeta por dia.
+  respaldos\       Archivos viejos que ya no se usan (se pueden borrar si todo funciona).
+
+ACCESO DESDE OTROS EQUIPOS: http://NOMBRE-DE-LA-PC  o  http://monitoreo.local
+Si no carga: ejecutar UNA VEZ ABRIR_FIREWALL_RED_LOCAL.bat como administrador.
+OLVIDE LA CLAVE DE ADMIN: CAMBIAR_CLAVE.bat (la deja en CAMBIAR_ESTA_CLAVE).

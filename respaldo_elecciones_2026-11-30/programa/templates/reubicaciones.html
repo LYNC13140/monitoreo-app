@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reubicaciones de recintos · CNE Guayas</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#07101f;--pn:#0d1a33;--ln:#21365f;--tx:#e9f1ff;--mu:#93a8cf;--r:#ff4d6a;--a:#ffb020;--g:#22c55e;--b:#3b82f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,Segoe UI,Arial}
+header{position:sticky;top:0;z-index:1000;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#0b1a3d;border-bottom:1px solid var(--ln);padding:10px 16px}
+header h1{margin:0;font-size:20px}header a{color:#bcd3ff;text-decoration:none;font-weight:700}header .sp{margin-left:auto;color:var(--mu);font-size:13px}
+main{max-width:1250px;margin:0 auto;padding:14px 16px 60px;display:grid;gap:14px}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px}
+.pn>h2{margin:0 0 10px;font-size:17px;display:flex;gap:8px;align-items:center}.pn>h2 small{margin-left:auto;color:var(--mu);font-weight:600;font-size:13px}
+.ayuda{color:var(--mu);font-size:13px;margin:0 0 10px}
+.card{border:1px solid var(--ln);border-left:5px solid var(--a);border-radius:12px;padding:12px;margin-bottom:10px;background:#0a1529}
+.card .t{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-weight:800}.card .cod{background:#1e3a8a;border-radius:8px;padding:2px 8px;font:800 13px ui-monospace,Consolas,monospace}
+.flecha{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:10px 0}
+.flecha>div{border-radius:10px;padding:8px 10px}.viejo{background:#2a0d1a;border:1px solid #5b1a2c}.viejo b{text-decoration:line-through;text-decoration-color:#ff4d6a99}
+.nuevo{background:#0d2a1c;border:1px solid #1f5c3a}.flecha small{display:block;color:var(--mu);font-size:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{display:inline-block;padding:3px 9px;border-radius:999px;background:#16274a;font-size:13px}
+.chip.r{background:#4a1020}.chip.g{background:#14432a}.chip.a{background:#4a3410}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:8px 12px;cursor:pointer;background:#1f3463;color:#fff}
+button:hover{filter:brightness(1.2)}button.pri{background:#2563eb}button.ok{background:#15803d}button.mal{background:#b91c1c}button.sel{outline:3px solid #ffd400}
+button:disabled{opacity:.5;cursor:default}
+.acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+input,select,textarea{font:inherit;background:#081226;color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:8px 10px;width:100%}
+label{display:block;font-weight:700;font-size:13px;color:#c9d8f5;margin:10px 0 4px}
+.paso{border:1px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:10px}.paso h3{margin:0 0 6px;font-size:15px}
+.paso h3 span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#2563eb;margin-right:6px;font-size:13px}
+.lista{max-height:260px;overflow:auto;border:1px solid var(--ln);border-radius:10px;margin-top:6px}
+.op{padding:8px 10px;border-bottom:1px solid #15264d;cursor:pointer;display:flex;gap:8px;align-items:center}.op:hover{background:#13254a}.op.on{background:#1d3a75}
+.op .km{margin-left:auto;color:var(--mu);font:700 13px ui-monospace,Consolas,monospace;white-space:nowrap}
+.elegido{background:#13254a;border:1px solid #2b4a85;border-radius:10px;padding:8px 10px;margin-top:6px}
+.tabs{display:flex;gap:6px;margin:6px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#mapa{height:380px;border-radius:12px;border:1px solid var(--ln);margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 8px;border-bottom:1px solid #15264d;text-align:left;vertical-align:top}th{color:var(--mu);font-size:12px}
+.vacio{color:var(--mu);padding:10px}.msg{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#14532d;color:#fff;padding:12px 18px;border-radius:12px;font-weight:800;z-index:5000;display:none;max-width:92vw}
+.msg.err{background:#991b1b}
+@media(max-width:760px){.flecha{grid-template-columns:1fr}.flecha .fl{transform:rotate(90deg);justify-self:center}.grid2{grid-template-columns:1fr}}
+</style><link rel="stylesheet" href="/tema_futuro.css"></head><body>
+<header><h1>🔀 Reubicaciones de recintos</h1><a href="/">← Volver al Monitoreo</a><span class="sp" id="quien"></span></header>
+<main>
+  <section class="pn"><h2>📍 Recintos reubicados ahora <small id="nAct"></small></h2>
+    <p class="ayuda">El recinto mantiene su código, su operador y su asistente: todo lo que reporten es del <b>lugar nuevo</b>. El recinto viejo sale del mapa, de los reportes y de las alertas. El enlace del lugar viejo no cuenta como caído hasta marcar «📡 Enlace trasladado».</p>
+    <div id="act"></div></section>
+
+  <section class="pn" id="form" hidden><h2 id="fTit">➕ Reubicar un recinto</h2>
+    <div class="paso"><h3><span>1</span>¿Qué recinto se reubica?</h3>
+      <input id="qOrg" placeholder="Escriba código, nombre o cantón (ej. 976, 24 de Mayo, Milagro)" autocomplete="off">
+      <div class="lista" id="lOrg" hidden></div><div id="eOrg"></div></div>
+    <div class="paso"><h3><span>1b</span>¿Qué tipo de cambio es?</h3>
+      <div class="chips" id="tiposCambio"><button data-t="contingencia" class="sel" onclick="tipoCambio('contingencia')">🛟 Contingencia (valen los dos lugares)</button><button data-t="reubicacion" onclick="tipoCambio('reubicacion')">🔀 Reubicación (solo el lugar nuevo)</button></div>
+      <div class="ayuda" id="tcAyuda" style="margin-top:6px">Contingencia: el operador puede marcar llegada en el lugar nuevo O en su escuela original.</div></div>
+    <div class="paso"><h3><span>2</span>¿Por qué?</h3>
+      <div class="chips" id="motivos"></div>
+      <input id="motTxt" placeholder="Detalle del motivo (opcional, obligatorio si es «Otro»)" style="margin-top:8px">
+      <div class="grid2"><div><label>📄 Comunicado o disposición (opcional)</label><input id="comu" placeholder="Ej. Comunicado Delegación Guayas 24/11/2026"></div>
+      <div><label>🕙 Desde (fecha y hora de corte)</label><input id="corte" type="datetime-local"></div></div></div>
+    <div class="paso"><h3><span>3</span>¿A dónde va?</h3>
+      <div class="tabs"><button id="tRec" class="sel" onclick="tipoDest('recinto')">🏫 A otro recinto</button><button id="tDir" onclick="tipoDest('direccion')">📍 A otra dirección</button></div>
+      <div id="dRec"><input id="qDst" placeholder="Busque el recinto por código o nombre" autocomplete="off">
+        <div class="ayuda" style="margin-top:6px" id="cercaTit"></div><div class="lista" id="lDst" hidden></div></div>
+      <div id="dDir" hidden><div class="grid2"><div><label>Nombre del lugar</label><input id="dNom" placeholder="Ej. Escuela Luis Felipe Quirola Bonilla Extensión Balao"></div>
+        <div><label>Dirección</label><input id="dDire" placeholder="Calle, referencia"></div></div>
+        <div style="display:flex;gap:8px;margin-top:8px"><input id="qGeo" placeholder="Buscar la dirección en el mapa (ej. Universidad Estatal de Milagro)"><button onclick="buscarGeo()">🔎 Buscar</button></div>
+        <div class="lista" id="lGeo" hidden></div>
+        <p class="ayuda" style="margin-top:6px">👆 También puede tocar el mapa para poner el punto exacto.</p></div>
+      <label>Bloque, aula o detalle (opcional)</label><input id="dDet" placeholder="Ej. PRIMER BLOQUE CONTINGENCIA">
+      <div id="eDst"></div>
+      <div id="mapa"></div></div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:15px"><input type="checkbox" id="avisar" checked style="width:auto"> 📣 Avisar por Telegram al operador, al asistente y al supervisor</label>
+    <div class="acc"><button class="pri" id="bGuardar" onclick="guardar()">🔀 Reubicar</button><button onclick="limpiar()">✖ Cancelar</button></div>
+  </section>
+
+  <section class="pn"><h2>📜 Historial <small>todo lo que se reubicó y devolvió</small></h2><div id="his"></div></section>
+</main>
+<div class="msg" id="msg"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
+let D=null,F={org:null,motivo:'',tc:'contingencia',tipo:'recinto',dst:null,lat:null,lon:null,editando:false},MAPA=null,MK={};
+function aviso(t,err){const m=$('msg');m.textContent=t;m.className='msg'+(err?' err':'');m.style.display='block';clearTimeout(m._t);m._t=setTimeout(()=>m.style.display='none',err?7000:4500)}
+async function api(u,b){const r=await fetch(u,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{});
+  if(r.status===401||r.redirected&&/login/.test(r.url)){location.href='/';throw new Error('sesión')}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Error '+r.status));return j}
+async function cargar(){try{D=await api('/api/reub')}catch(e){aviso('❌ '+e.message,1);return}
+  $('quien').textContent=D.admin?'Administrador: puede reubicar y devolver':'Solo consulta';$('form').hidden=!D.admin;
+  if(!$('motivos').children.length)$('motivos').innerHTML=Object.entries(D.motivos).map(([k,v])=>`<button data-m="${k}" onclick="motivo('${k}')">${esc(v)}</button>`).join('');
+  pintarAct();pintarHis()}
+function pintarAct(){const a=D.activas;$('nAct').textContent=a.length?a.length+' recinto(s)':'';
+  $('act').innerHTML=a.length?a.map(r=>{const o=r.original||{},de=r.destino||{};const enl=r.enlace_trasladado;
+  return `<div class="card"><div class="t"><span class="cod">${esc(r.codigo)}</span>${esc(r.grupo)} <span class="chip ${r.tipo_cambio==='contingencia'?'g':'a'}">${r.tipo_cambio==='contingencia'?'🛟 Contingencia · valen los dos lugares':'🔀 Reubicación · solo el lugar nuevo'}</span> <span class="chip a">${esc(r.motivo_txt_)}</span><span class="chip">🕙 desde ${esc(r.corte)}</span></div>
+  <div class="flecha"><div class="viejo"><small>❌ Ya no se trabaja en</small><b>${esc(o.recinto)}</b><small>${esc(o.direccion||'')} · ${esc(o.canton||'')}</small></div><div class="fl" style="font-size:26px">➡️</div>
+  <div class="nuevo"><small>✅ Ahora en ${de.tipo==='recinto'?'(recinto '+esc(de.codigo_ref)+')':'(otra dirección)'}</small><b>${esc(r.nombre_nuevo)}</b><small>${esc(de.direccion||'')} · ${esc(de.canton||'')}${r.maps?` · <a href="${esc(r.maps)}" target="_blank" style="color:#86efac">🗺️ mapa</a>`:' · ⚠️ sin punto en el mapa'}</small></div></div>
+  <div class="chips">${r.personal.length?r.personal.map(p=>`<span class="chip">👤 ${p.rol==='operador'?'Operador':'Asistente'}: ${esc(p.nombre)}</span>`).join(''):'<span class="chip r">Sin operador ni asistente</span>'}
+  <span class="chip ${r.en_telegram?'g':'r'}">📲 ${r.en_telegram} en Telegram</span><span class="chip ${enl?'g':'a'}">📡 ${enl?'Enlace trasladado: se vigila ('+esc(r.enlace)+')':'Enlace del recinto viejo: no cuenta como caído'}</span>
+  ${(r.avisos||[]).length?`<span class="chip">📣 último aviso ${esc(r.avisos[r.avisos.length-1].fecha)}</span>`:''}${r.comunicado?`<span class="chip">📄 ${esc(r.comunicado)}</span>`:''}<span class="chip">por ${esc(r.por)}</span></div>
+  ${D.admin?`<div class="acc"><button onclick="editar('${r.codigo}')">✏️ Cambiar a dónde va</button><button onclick="cambiarTipo('${r.codigo}','${r.tipo_cambio==='contingencia'?'reubicacion':'contingencia'}')">${r.tipo_cambio==='contingencia'?'🔀 Pasar a reubicación':'🛟 Pasar a contingencia'}</button><button onclick="avisar('${r.codigo}')">📣 Avisar por Telegram</button>
+  <button class="${enl?'':'ok'}" onclick="enlace('${r.codigo}',${!enl})">${enl?'📡 Enlace aún NO trasladado':'📡 Marcar enlace trasladado'}</button><button class="mal" onclick="devolver('${r.codigo}')">↩️ Devolver a su recinto</button></div>`:''}</div>`}).join(''):'<div class="vacio">✅ No hay recintos reubicados.</div>'}
+function pintarHis(){const h=D.historial;$('his').innerHTML=h.length?`<table><tr><th>Fecha</th><th>Código</th><th>Qué pasó</th><th>De</th><th>A</th><th>Motivo</th><th>Quién</th></tr>${h.map(x=>`<tr><td>${esc(x.fecha)}</td><td>${esc(x.codigo)}</td><td>${esc(x.accion)}</td><td>${esc(x.de)}</td><td>${esc(x.a)}</td><td>${esc(x.motivo)}</td><td>${esc(x.quien)}</td></tr>`).join('')}</table>`:'<div class="vacio">Todavía no hay movimientos.</div>'}
+// ── formulario ──
+function lineaRec(x,extra){return `<b>${esc(x.codigo)}</b> · ${esc(x.recinto)} <span style="color:var(--mu)">· ${esc(x.canton)} · ${esc(x.grupo)}</span>${extra||''}`}
+$('qOrg').oninput=()=>{const q=norm($('qOrg').value.trim());const l=$('lOrg');if(q.length<2){l.hidden=true;return}
+  const r=D.recintos.filter(x=>!x.reubicado&&(x.codigo===q||norm(x.codigo+' '+x.recinto+' '+x.canton+' '+x.parroquia).includes(q))).slice(0,40);
+  l.hidden=false;l.innerHTML=r.length?r.map(x=>`<div class="op" onclick="elegirOrg('${x.codigo}')">${lineaRec(x,` <span class="km">${x.personas} pers.</span>`)}</div>`).join(''):'<div class="vacio">No hay recintos con eso (los ya reubicados se cambian desde su tarjeta).</div>'};
+async function elegirOrg(c){const x=D.recintos.find(y=>y.codigo===c);F.org=x;$('lOrg').hidden=true;$('qOrg').value='';
+  $('eOrg').innerHTML=`<div class="elegido">🏫 ${lineaRec(x)}<br><small>${esc(x.direccion)} · ${x.personas} operador(es)/asistente(s) se van con el recinto</small></div>`;
+  ponerMarca('org',x.lat,x.lon,'🏫 '+x.recinto,'#ff4d6a');await cercanos()}
+async function cercanos(){if(!F.org)return;$('cercaTit').textContent='Buscando los recintos más cercanos…';
+  try{const s=await api('/api/reub/sugerir?codigo='+encodeURIComponent(F.org.codigo));F._cerca=s.cerca||[];
+  $('cercaTit').innerHTML=s.error?esc(s.error):'📍 Los más cercanos (⭐ = el que el sistema recomienda: enlace activo, sin problemas, menos riesgo):';
+  if(!$('qDst').value.trim())listaDst(F._cerca.map(x=>({...x,_best:x.codigo===s.mejor})))}catch(e){$('cercaTit').textContent=''}}
+function listaDst(r){const l=$('lDst');l.hidden=!r.length;l.innerHTML=r.map(x=>{const est=x.estado==='ACTIVO'?'🟢':x.estado==='FALLO'?'🔴':'⚪';
+  return `<div class="op${F.dst&&F.dst.codigo===x.codigo?' on':''}" onclick="elegirDst('${x.codigo}')">${x._best?'⭐ ':''}${est} ${lineaRec(x)}${x.malo?' <span class="chip r">⚠️ con problemas</span>':''}${x.km!=null?`<span class="km">${x.km} km</span>`:''}</div>`}).join('')}
+$('qDst').oninput=()=>{const q=norm($('qDst').value.trim());if(q.length<2){listaDst((F._cerca||[]));return}
+  listaDst(D.recintos.filter(x=>!x.reubicado&&(!F.org||x.codigo!==F.org.codigo)&&(x.codigo===q||norm(x.codigo+' '+x.recinto+' '+x.canton).includes(q))).slice(0,40))};
+function elegirDst(c){const x=D.recintos.find(y=>y.codigo===c)||(F._cerca||[]).find(y=>y.codigo===c);if(!x)return;F.dst=x;F.lat=x.lat;F.lon=x.lon;
+  $('eDst').innerHTML=`<div class="elegido">✅ Va a: ${lineaRec(x)}<br><small>${esc(x.direccion||'')}</small></div>`;ponerMarca('dst',x.lat,x.lon,'✅ '+x.recinto,'#22c55e');
+  $('qDst').oninput()}
+function tipoDest(t){F.tipo=t;$('tRec').classList.toggle('sel',t==='recinto');$('tDir').classList.toggle('sel',t==='direccion');$('dRec').hidden=t!=='recinto';$('dDir').hidden=t!=='direccion';
+  F.dst=null;F.lat=F.lon=null;$('eDst').innerHTML='';quitarMarca('dst');setTimeout(()=>MAPA&&MAPA.invalidateSize(),50)}
+function motivo(k){F.motivo=k;document.querySelectorAll('#motivos button').forEach(b=>b.classList.toggle('sel',b.dataset.m===k))}
+async function buscarGeo(){const q=$('qGeo').value.trim()||$('dNom').value.trim();if(!q)return aviso('Escriba qué buscar',1);const l=$('lGeo');l.hidden=false;l.innerHTML='<div class="vacio">Buscando…</div>';
+  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&countrycodes=ec&limit=8&q='+encodeURIComponent(q+(/guayas/i.test(q)?'':', Guayas'))).then(r=>r.json());
+  l.innerHTML=r.length?r.map(x=>`<div class="op" onclick="elegirGeo(${x.lat},${x.lon},this)">📍 ${esc(x.display_name)}</div>`).join(''):'<div class="vacio">No lo encontré: toque el mapa para poner el punto.</div>'}
+  catch(e){l.innerHTML='<div class="vacio">No hay conexión con el buscador de mapas: toque el mapa para poner el punto.</div>'}}
+function elegirGeo(la,lo,el){F.lat=+la;F.lon=+lo;ponerMarca('dst',F.lat,F.lon,'✅ '+($('dNom').value||'Lugar nuevo'),'#22c55e');MAPA.setView([la,lo],16);
+  if(el&&!$('dDire').value)$('dDire').value=el.textContent.replace('📍 ','').split(',').slice(0,3).join(',');$('lGeo').hidden=true;pintarPunto()}
+function pintarPunto(){if(F.tipo==='direccion')$('eDst').innerHTML=F.lat!=null?`<div class="elegido">📍 Punto: ${F.lat.toFixed(5)}, ${F.lon.toFixed(5)}</div>`:''}
+function iniciarMapa(){if(MAPA||typeof L==='undefined')return;MAPA=L.map('mapa').setView([-2.1,-79.9],9);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri'}).addTo(MAPA);
+  MAPA.on('click',e=>{if(F.tipo!=='direccion'){aviso('Para poner un punto a mano elija «📍 A otra dirección»');return}F.lat=e.latlng.lat;F.lon=e.latlng.lng;ponerMarca('dst',F.lat,F.lon,'✅ '+($('dNom').value||'Lugar nuevo'),'#22c55e',true);pintarPunto()})}
+function quitarMarca(k){if(MK[k]){MAPA.removeLayer(MK[k]);delete MK[k]}if(MK.lin){MAPA.removeLayer(MK.lin);delete MK.lin}}
+function ponerMarca(k,la,lo,t,c,noMover){iniciarMapa();if(!MAPA)return;quitarMarca(k);if(la==null)return;
+  MK[k]=L.circleMarker([la,lo],{radius:10,color:'#fff',weight:2,fillColor:c,fillOpacity:1}).addTo(MAPA).bindTooltip(t,{permanent:true,direction:'top'});
+  if(MK.org&&MK.dst){MK.lin=L.polyline([MK.org.getLatLng(),MK.dst.getLatLng()],{color:'#ffd400',dashArray:'6 6'}).addTo(MAPA);if(!noMover)MAPA.fitBounds(L.latLngBounds([MK.org.getLatLng(),MK.dst.getLatLng()]).pad(.4))}
+  else if(!noMover)MAPA.setView([la,lo],14)}
+function ahoraLocal(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
+function limpiar(){F={org:null,motivo:'',tc:'contingencia',tipo:'recinto',dst:null,lat:null,lon:null,editando:false};['qOrg','motTxt','comu','qDst','dNom','dDire','qGeo','dDet'].forEach(i=>$(i).value='');
+  $('eOrg').innerHTML=$('eDst').innerHTML='';$('lDst').hidden=$('lGeo').hidden=$('lOrg').hidden=true;$('qOrg').disabled=false;$('corte').value=ahoraLocal();$('fTit').textContent='➕ Reubicar un recinto';$('bGuardar').textContent='🔀 Reubicar';
+  motivo('');tipoCambio('contingencia');tipoDest('recinto');['org','dst'].forEach(quitarMarca)}
+function tipoCambio(t){F.tc=t;document.querySelectorAll('#tiposCambio button').forEach(b=>b.classList.toggle('sel',b.dataset.t===t));$('tcAyuda').textContent=t==='contingencia'?'Contingencia: el operador puede marcar llegada en el lugar nuevo O en su escuela original.':'Reubicación: solo vale el lugar nuevo (la escuela original ya no se usa).'}
+async function cambiarTipo(c,t){if(!confirm(t==='contingencia'?'¿Pasar a CONTINGENCIA? (valen los dos lugares)':'¿Pasar a REUBICACIÓN? (solo vale el lugar nuevo)'))return;try{await api('/api/reub/tipo',{codigo:c,tipo_cambio:t});aviso('✅ Listo');cargar()}catch(e){aviso("❌ "+e.message,1)}}
+function editar(c){const r=D.activas.find(x=>x.codigo===c);if(!r)return;limpiar();const o=r.original||{};
+  F.org={codigo:c,recinto:o.recinto,canton:o.canton,grupo:r.grupo,direccion:o.direccion,lat:o.lat,lon:o.lon};F.editando=true;$('qOrg').disabled=true;
+  $('eOrg').innerHTML=`<div class="elegido">🏫 ${lineaRec(F.org)} <span class="chip a">ya reubicado: se cambia a dónde va</span></div>`;
+  motivo(r.motivo);tipoCambio(r.tipo_cambio||'contingencia');$('motTxt').value=r.motivo_txt||'';$('comu').value=r.comunicado||'';$('corte').value=(r.corte||'').replace(' ','T').slice(0,16);
+  const de=r.destino||{};tipoDest(de.tipo||'recinto');$('dDet').value=de.detalle||'';
+  if(de.tipo==='recinto'){const x=D.recintos.find(y=>y.codigo===de.codigo_ref);if(x)elegirDst(x.codigo)}else{$('dNom').value=de.nombre||'';$('dDire').value=de.direccion||'';if(de.lat!=null){F.lat=de.lat;F.lon=de.lon;ponerMarca('dst',de.lat,de.lon,'✅ '+de.nombre,'#22c55e');pintarPunto()}}
+  ponerMarca('org',o.lat,o.lon,'🏫 '+o.recinto,'#ff4d6a');cercanos();$('fTit').textContent='✏️ Cambiar a dónde va el recinto '+c;$('bGuardar').textContent='💾 Guardar el cambio';$('form').scrollIntoView({behavior:'smooth'})}
+async function guardar(){if(!F.org)return aviso('1️⃣ Elija el recinto que se reubica',1);if(!F.motivo)return aviso('2️⃣ Elija el motivo',1);
+  let dest;if(F.tipo==='recinto'){if(!F.dst)return aviso('3️⃣ Elija el recinto a donde va',1);dest={tipo:'recinto',codigo_ref:F.dst.codigo,detalle:$('dDet').value.trim()}}
+  else{if(!$('dNom').value.trim())return aviso('3️⃣ Escriba el nombre del lugar nuevo',1);if(F.lat==null&&!confirm('El lugar nuevo no tiene punto en el mapa. ¿Guardar igual? (se puede poner después)'))return;
+    dest={tipo:'direccion',nombre:$('dNom').value.trim(),direccion:$('dDire').value.trim(),detalle:$('dDet').value.trim(),lat:F.lat,lon:F.lon}}
+  const nomN=(dest.tipo==='recinto'?F.dst.recinto:dest.nombre)+(dest.detalle?' – '+dest.detalle:'');
+  if(!confirm(`🔀 ${F.editando?'Cambiar':'Reubicar'}:\n\n❌ ${F.org.codigo} · ${F.org.recinto}\n➡️ ✅ ${nomN.toUpperCase()}\n\nMotivo: ${D.motivos[F.motivo]}${$('motTxt').value?' ('+$('motTxt').value+')':''}\n${$('avisar').checked?'📣 Se avisa por Telegram al operador, asistente y supervisor.':'Sin aviso por Telegram.'}\n\n¿Confirmar?`))return;
+  $('bGuardar').disabled=true;try{const r=await api('/api/reub/crear',{codigo:F.org.codigo,motivo:F.motivo,motivo_txt:$('motTxt').value.trim(),comunicado:$('comu').value.trim(),
+    corte:($('corte').value||'').replace('T',' '),tipo_cambio:F.tc,destino:dest,avisar:$('avisar').checked});
+    aviso(`✅ ${F.org.codigo} ${r.cambio?'actualizado':'reubicado'}${r.aviso?` · 📣 ${r.aviso.enviados} aviso(s) por Telegram${r.aviso.sin_telegram?` · ${r.aviso.sin_telegram} sin Telegram: llámelos`:''}`:''}`);limpiar();await cargar()}
+  catch(e){aviso('❌ '+e.message,1)}finally{$('bGuardar').disabled=false}}
+async function avisar(c){if(!confirm('📣 ¿Mandar por Telegram a dónde se van ahora (operador, asistente y supervisor)?'))return;
+  try{const r=await api('/api/reub/avisar',{codigo:c});aviso(`📣 ${r.enviados} aviso(s) enviados${r.sin_telegram?` · ${r.sin_telegram} sin Telegram: llámelos`:''}`);cargar()}catch(e){aviso('❌ '+e.message,1)}}
+async function enlace(c,t){if(!confirm(t?'📡 ¿El enlace ya está funcionando en el lugar nuevo? Desde ahora, si se cae, cuenta como caído.':'📡 ¿El enlace todavía NO está en el lugar nuevo? Deja de contar como caído.'))return;
+  try{await api('/api/reub/enlace',{codigo:c,trasladado:t});aviso('✅ Listo');cargar()}catch(e){aviso('❌ '+e.message,1)}}
+async function devolver(c){const r=D.activas.find(x=>x.codigo===c);if(!confirm(`↩️ El recinto ${c} vuelve a su lugar:\n${(r.original||{}).recinto}\n\n¿Confirmar?`))return;
+  const av=confirm('📣 ¿Avisar por Telegram al operador, asistente y supervisor que vuelven a su recinto?');
+  try{const x=await api('/api/reub/devolver',{codigo:c,avisar:av});aviso(`↩️ ${c} volvió a su recinto${av?` · 📣 ${x.avisados} aviso(s)`:''}`);cargar()}catch(e){aviso('❌ '+e.message,1)}}
+$('corte').value=ahoraLocal();iniciarMapa();cargar();setInterval(()=>{if(!F.org)cargar()},60000);
+</script></body></html>

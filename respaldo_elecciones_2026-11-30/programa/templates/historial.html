@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Historial de conexión · Monitoreo CNE</title>
+<style>
+:root{--bg:#0a1020;--card:#131f35;--line:#273a59;--tx:#eaf1ff;--mu:#9badca;--ok:#30a46c;--bad:#e5484d;--warn:#f5a524;--pri:#2f6fd6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,Segoe UI,Arial,sans-serif;font-size:15px}
+header{background:#0d1730;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0;flex:1;min-width:220px}a{color:#9cc2ff;text-decoration:none;font-weight:700}
+main{max-width:1250px;margin:0 auto;padding:14px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar input,.bar select{background:#0b1427;color:var(--tx);border:1px solid #3d5170;border-radius:10px;padding:9px 12px;font-size:15px}
+.bar input{flex:1;min-width:220px}
+.tabs button{background:#1a2944;color:#fff;border:2px solid #3d5170;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:14px}
+.tabs button.on{border-color:#fff;background:var(--pri)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+tr.fila{cursor:pointer}tr.fila:hover{background:#18284a}
+.mu{color:var(--mu);font-size:13px}.tl{padding:6px 4px 10px 10px;border-left:3px solid var(--pri);margin:4px 0 6px 6px;line-height:1.7}
+.tl b{color:#9cc2ff;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;background:#22324f}
+.pill.operador{background:#1d4ed8}.pill.asistente{background:#7c3aed}.pill.supervisor{background:#0f766e}
+.kp{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.kp div{background:#0b1427;border:1px solid var(--line);border-radius:12px;padding:8px 14px}.kp b{font-size:22px;display:block}
+@media(max-width:700px){th:nth-child(3),td:nth-child(3){display:none}}
+</style>
+<link rel="stylesheet" href="/tema_futuro.css"></head><body>
+<header><h1>📜 Historial de conexión</h1><a href="/">← Volver al tablero</a><a href="/conectados">📶 Conectados por comisión</a><a href="/api/historial_personas.xlsx" title="Reporte en Excel: por persona, historial por hora, nunca se conectaron y bloqueados">⬇ Descargar Excel</a></header>
+<main>
+<div class="card">
+<div class="kp" id="kp"></div>
+<div class="bar tabs" id="tabs"><button data-t="conectados" class="on">✅ Conectados</button><button data-t="nunca_se_conectaron">⏳ Nunca se conectaron</button><button data-t="bloqueados">⛔ Bloqueados</button><button data-t="todos">Todos</button></div>
+<div class="bar" style="margin-top:10px"><input id="q" placeholder="🔎 Buscar por nombre o código de recinto"><select id="rol"><option value="">Todos los roles</option><option value="operador">👷 Operadores</option><option value="asistente">👥 Asistentes</option><option value="supervisor">🧭 Supervisores</option></select><button id="ref" style="padding:9px 14px;border-radius:10px;border:1px solid #3d5170;background:#1a2944;color:#fff;cursor:pointer">↻ Actualizar</button></div>
+<div class="mu" id="rango" style="margin-top:8px"></div>
+</div>
+<div class="card"><div style="overflow:auto"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div><div class="mu" id="pie" style="margin-top:8px"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let D=null,TAB='conectados',ABIERTO={};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(u){const r=await fetch(u,{cache:'no-store'});if(r.status===401){location.href='/login';throw Error('sesión')}const j=await r.json();if(!r.ok)throw Error(j.error||('HTTP '+r.status));return j}
+async function cargar(){try{D=await api('/api/historial_personas');$('rango').textContent='Jornada: desde '+D.desde+' hasta '+D.hasta;pintar()}catch(e){$('tb').innerHTML='<tr><td>⛔ '+esc(e.message)+'</td></tr>'}}
+function filas(){let L=[];if(TAB==='todos')L=[].concat(D.conectados.map(x=>({...x,_e:'conectado'})),D.nunca_se_conectaron.map(x=>({...x,_e:'nunca'})),D.bloqueados.map(x=>({...x,_e:'bloqueado'})));
+ else L=(D[TAB]||[]).map(x=>({...x,_e:TAB==='conectados'?'conectado':TAB==='bloqueados'?'bloqueado':'nunca'}));
+ const q=$('q').value.trim().toLowerCase(),ro=$('rol').value;
+ return L.filter(x=>(!ro||x.rol===ro)&&(!q||(x.nombre+' '+x.codigo+' '+x.escuela).toLowerCase().includes(q)))}
+function pintar(){if(!D)return;const R=D.resumen;
+ $('kp').innerHTML=`<div><b>${R.conectados}</b>✅ conectados</div><div><b>${R.nunca_se_conectaron}</b>⏳ nunca se conectaron</div><div><b>${R.bloqueados}</b>⛔ bloqueados</div>`;
+ const L=filas();const bl=TAB==='bloqueados';
+ $('th').innerHTML=bl?'<tr><th>Nombre</th><th>Rol</th><th>Recinto</th><th>Bloqueado</th><th>Por / motivo</th></tr>':'<tr><th>Nombre</th><th>Rol</th><th>Recinto</th><th>Primera conexión</th><th>Último mensaje</th><th>Acciones</th></tr>';
+ $('tb').innerHTML=L.slice(0,600).map((x,i)=>{const rec=esc((x.codigo?x.codigo+' · ':'')+(x.escuela||''));const k=x._e+x.id+i;
+  const base=`<td><b>${esc(x.nombre||'(sin nombre)')}</b>${x._e==='bloqueado'?' <span class="pill" style="background:#7f1d1d">bloqueado</span>':''}${x.registrado===false?' <span class="pill">no inscrito</span>':''}</td><td><span class="pill ${esc(x.rol)}">${esc(x.rol||'—')}</span></td><td>${rec||'<span class="mu">—</span>'}</td>`;
+  const fila=x._e==='bloqueado'?`<tr class="fila">${base}<td>${esc(x.fecha)}</td><td>${esc(x.por)}${x.motivo?' · '+esc(x.motivo):''}</td></tr>`:
+   `<tr class="fila" data-i="${i}">${base}<td>${esc(x.primera_conexion||'—')}</td><td>${esc(x.ultimo_mensaje||'—')}</td><td>${x.n_acciones}</td></tr><tr class="det hidden" id="d${i}" style="display:none"><td colspan="6"></td></tr>`;return fila}).join('')||'<tr><td colspan="6" class="mu">Nadie con ese filtro.</td></tr>';
+ $('pie').textContent=L.length+' persona(s)'+(L.length>600?' · se muestran las primeras 600, use la búsqueda':'');
+ [].forEach.call(document.querySelectorAll('tr.fila[data-i]'),tr=>{tr.onclick=()=>abrir(+tr.dataset.i,L)})}
+async function abrir(i,L){const d=$('d'+i);if(!d)return;if(d.style.display!=='none'){d.style.display='none';return}
+ d.style.display='';const td=d.firstElementChild;td.innerHTML='<span class="mu">Cargando…</span>';const x=L[i];
+ try{const p=await api('/api/historial_personas?chat='+encodeURIComponent(x.id));const E=p.eventos||[];
+  td.innerHTML=E.length?'<div class="tl">'+E.map(e=>`<b>${esc(e[0])}</b> ${esc(e[1])}`).join(' · <br>').replace(/ · <br>/g,'<br>')+(p.eventos_total>E.length?`<br><span class="mu">… y ${p.eventos_total-E.length} más</span>`:'')+'</div>':'<span class="mu">Sin acciones en la jornada.</span>'}catch(e){td.textContent='⛔ '+e.message}}
+[].forEach.call($('tabs').children,b=>{b.onclick=()=>{TAB=b.dataset.t;[].forEach.call($('tabs').children,z=>z.classList.toggle('on',z===b));pintar()}});
+$('q').oninput=pintar;$('rol').onchange=pintar;$('ref').onclick=cargar;cargar();setInterval(()=>{if(!document.querySelector('tr.det:not([style*="none"])'))cargar()},60000);
+</script></body></html>
